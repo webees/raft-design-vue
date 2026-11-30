@@ -22,7 +22,8 @@ dialog/compositions/create-channel
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A small task in 1 to 5 fields (Create channel)                                       | Dialog                                                                                                                                                                                                                                                                                                                                                             |
 | A large form filled in one pass: registering or editing an app, configuring an agent | Dialog with `size="wide"`                                                                                                                                                                                                                                                                                                                                          |
-| Task details                                                                         | A workspace overlay on Dialog, 960px wide and full screen on a phone, outside the four sizes ([Tasks](../patterns/tasks.md))                                                                                                                                                                                                                    |
+| Task details; sending a prompt to an agent                                           | A workspace overlay on Dialog, 960px wide and full screen on a phone, outside the four sizes ([Variants](#variants), [Tasks](../patterns/tasks.md))                                                                                                                                                                                             |
+| A few ways to do one thing, each needing a line of explanation to choose between     | A chooser: a small Dialog of [ListRows](list-row.md), one per way ([A chooser](#a-chooser)). When the names alone are enough, a [DropdownMenu](dropdown-menu.md)                                                                                                                                                                      |
 | Confirming an action that cannot be undone, or that interrupts                       | Dialog with `size="sm"`, its confirm button colored by the consequence ([Rules](#rules)). [AlertDialog](alert-dialog.md) only where the product lists it: in Raft Chat, discarding unsaved edits to an agent's profile and opening a link that hands off to another app ([Raft Chat](../products/raft-chat/README.md#overlays)) |
 | An action that can be reversed in place                                              | No dialog: do it; when a [Toast](toast.md) offers Undo is in [Feedback](../patterns/feedback.md#confirming)                                                                                                                                                                                                                            |
 | Details or settings people look at and edit for a while                              | [Drawer](drawer.md)                                                                                                                                                                                                                                                                                                                                      |
@@ -36,10 +37,10 @@ Which overlay fits which job is in [Choosing a component](overview.md#overlays).
 - `DialogContent`: the centered surface, portaled, with the scrim (`DialogOverlay`) behind it. Required. On a desktop and a tablet, `placement="top"` puts its top edge near the top of the window instead of the middle ([At the top](#at-the-top)).
 - `DialogHeader`: the title row, with an optional `DialogClose` at its end. The × is pulled out so its icon box, not the button, ends on the dialog's margin (`--surface-inset`: 20px, 16px with a mouse) ([Alignment](../foundations/alignment.md#the-ends-of-a-header)).
 - `DialogTitle`: the title. Required.
-- `DialogDescription`: a sentence under the title or in the body.
-- `DialogBody`: the content. It scrolls when the dialog reaches the window height, natively, or under raft-ui's scrollbar with `unstable_scrollArea` ([Scrolling in a ScrollArea](#scrolling-in-a-scrollarea)).
+- `DialogDescription`: a helper sentence under the title or in the body, in `foreground-muted`, only for a consequence (`consequence`), who sees it or whom it affects (`audience`), or how to recover (`recovery`). It takes only a `HelperText`, made with `helperText(content, { why, about })`, and renders its `why` and `about` as `data-why` and `data-about` ([Writing › Helper text](../content/writing.md#helper-text)).
+- `DialogBody`: the content, in the base ink (`foreground`). Numbered steps ("Step 1 of 2: name the computer") are body text here, not a description. It scrolls when the dialog reaches the window height, natively, or under raft-ui's scrollbar with `unstable_scrollArea` ([Scrolling in a ScrollArea](#scrolling-in-a-scrollarea)).
 - `DialogFooter`: the buttons in one row at the end, with a note or a `TextLink` at its start. It stacks them only when they don't fit on one line ([The footer](#the-footer)).
-- `DialogFooterNote` (`@botiverse/raft-ui/wip`): one short line at the start of the footer that says what the commit button will do, in muted footnote text. Only in a `size="lg"` or `size="wide"` dialog. An empty note draws nothing.
+- `DialogFooterNote` (`@botiverse/raft-ui/wip`): one short line at the start of the footer that says what the commit button will do, in muted footnote text. It takes a `HelperText`, as `DialogDescription` does ("You'll be billed $8 for each new member", `consequence`). Only in a `size="lg"` or `size="wide"` dialog. An empty note draws nothing.
 - `DialogClose`: closes the dialog. Without children it is the × icon button; with `render` it turns a Cancel button into a close button.
 - `DialogNav`: the section list of a wide dialog.
 - `DialogSurface`: the dialog's frame without Base UI behind it, for a centered modal whose app owns the backdrop, Esc and focus, such as a step of the server setup. Prefer `DialogContent`: search moved off `DialogSurface` onto it (slock #14142).
@@ -63,7 +64,7 @@ Pick the size by what the dialog holds, not by what looks right. The four sizes 
 - `sm`, `md` and `lg` are the small dialog: its height follows its content, up to the window less 32px, and a click on the scrim closes it. `wide` is the large form dialog.
 - Set the width with `size` only. Product code never passes its own `max-w-*` to `DialogContent`. Content that fits none of the four sizes isn't a dialog: make it a page or a [Drawer](drawer.md).
 - Only these overlays have a width outside the four sizes, each set by its own rule. Nothing else may add one:
-  - Task details, 960px: a workspace overlay ([Tasks](../patterns/tasks.md)).
+  - Task details and Send prompt, 960px wide (or the window less 32px) and at most 900px or 86% of the window high, whichever is smaller, full screen on a phone: workspace overlays. Task details is in [Tasks](../patterns/tasks.md). Send prompt hands a prompt to one agent, drawn as the DM with it: the agent in the head with a switch to pick another, the last 5 messages of the DM, read only, and the real composer with the prompt filled in (cindyz, 2026-11-23, #proj-raft-ui:#297; slock #16396).
   - Search, 720px, a `DialogContent` with `placement="top"`, its top edge over the top bar's field through `--dialog-top` ([At the top](#at-the-top), [Search](search.md)).
   - The showcase frame, 720px wide and about 520px high, shared by steps 3 to 5 of onboarding, the Upgrade to Pro dialog and Pro's Add seats dialog (cindyz, 2026-10-26: adding seats is a paywall, like upgrading), and used by nothing else ([Onboarding](../products/raft-chat/onboarding.md)).
   - [AnnouncementDialog](announcement-dialog.md), 576px: its picture and one-paragraph text read best there; at 640px the text runs past 80 characters a line.
@@ -76,7 +77,19 @@ Deleting something large, such as an agent or a server, also asks for its name t
 dialog/compositions/typed-delete
 ```
 
-The large form dialog uses `bar` on `DialogHeader`, `DialogBody` and `DialogFooter`: the header and footer stay in place and the body scrolls between them. The body holds `DialogNav` on the left, a `line-seam` after it, and one [FormSection](form-section.md) per section on the right. Its structure and rules are in [Forms](../patterns/forms.md#the-large-form-dialog).
+The large form dialog uses `bar` on `DialogHeader`, `DialogBody` and `DialogFooter`: the header and footer stay in place and the body scrolls between them. The body holds `DialogNav` on the left, a `line-seam` after it, and one [FormSection](form-section.md) per section on the right, in a pane that scrolls and pads its content by `--surface-inset` on every side, the top included: a section starts flush, so the pane keeps the first one clear of the header. Its structure and rules are in [Forms](../patterns/forms.md#the-large-form-dialog).
+
+### A chooser
+
+A chooser is a small dialog whose only content is a short list of ways to do one thing, such as Add members › Add agent, with Create agent and Connect an external agent (Kirby, 2026-11-24, #triage:#619, asked for by cindyz).
+
+- Make each way a [ListRow](list-row.md) in an inset `ListRowGroup`: `variant="plain"`, a small icon, the way's name, a `ListRowSubtitle` that says what it is, and `ListRowChevron`.
+- Clicking a row closes the chooser and opens that way's own dialog: one dialog after another, never one stacked on the chooser.
+- Give it no footer: ×, Esc and a click on the scrim close it.
+- Title it with the label of the control that opened it ([Writing](../content/writing.md#actions-and-their-dialogs)).
+- Use it instead of a [DropdownMenu](dropdown-menu.md) when each way needs a line of explanation to choose between them. When the names alone are enough, a menu stays the choice.
+- When the follow-up dialog closes, focus returns to the control that opened the chooser.
+- On a phone it stays a centered dialog, as a few fixed choices with no typing do ([On a phone](#on-a-phone)). A follow-up dialog that is a sheet on a phone opens with ×, not Back: the chooser is closed, so it isn't an earlier step of the same flow.
 
 ## The footer
 
@@ -104,7 +117,7 @@ The footer stays one row on a phone, the same as on a desktop (stdrc, 2026-10-22
 
 Use a note only in a `size="lg"` or `size="wide"` dialog, and keep it to 40 characters. Put `DialogFooterNote` directly in `DialogFooter`, before the buttons: the footer then holds the buttons as one group. On a desktop the note is one line and never wraps, and it is never cut. It sits beside the buttons when both fit on the line; when they don't, it goes above them and the buttons stay one row at the end, so they never leave the footer's padding. A link at the start does the same. A smaller dialog has no room for a note beside its buttons: a development build warns when a note is in a `sm` or `md` dialog, the default included, unless a `className` sets the dialog's width instead (one of the exceptions in [Variants](#variants)). On a phone, above the buttons, the note has the footer's full width and may wrap to 2 lines. Anything longer belongs in the body.
 
-When the dialog is a sheet on a phone ([On a phone](#on-a-phone)), it has no footer, so the note, or a link written first, moves to the end of the body, in the same muted footnote text, left-aligned, at most 2 lines. The sheet's commit button in its head does what the note describes.
+When the dialog is a sheet on a phone ([On a phone](#on-a-phone)), it has no footer, so the note, or a link written first, moves to the end of the body. The note keeps the same muted footnote text, left-aligned, at most 2 lines; the sheet's commit button in its head does what the note describes. The link becomes a full-width outline button there ([The sheet](#the-sheet)).
 
 ## Behavior
 
@@ -153,7 +166,7 @@ dialog/compositions/create-agent
 - A scroll that reaches the body's end stops there, and a Mac trackpad or iOS still bounces the body (`overscroll="contain"`, as in a [Panel](panel.md#anatomy)).
 - For a header or a footer stuck inside the body (`position: sticky`), keep the scrollbar clear of it from the frame: `wrapperClassName="[--r-scroll-area-rail-inset-bottom:56px]"` ([Edge state](scroll-area.md#edge-state)).
 - The frame is a stacking context of its own, as every ScrollArea is: a popup given a `container` inside the body is drawn under the dialog's head. Leave popups where raft-ui portals them, beside the card.
-- In a phone sheet ([On a phone](#on-a-phone)) it is the same body: it scrolls under the head on the 16px margin, keeps the home indicator's inset, and holds the footer's note at its end.
+- In a phone sheet ([On a phone](#on-a-phone)) it is the same body: it scrolls under the head on the 16px margin, keeps the home indicator's inset, and holds the footer's note or link at its end.
 - A `bar` body ignores it. On a desktop a `bar` body doesn't scroll: the sections inside it do, and its `DialogNav` is a ScrollArea already. In a phone sheet a `bar` body still scrolls natively.
 
 ## On a phone
@@ -166,20 +179,23 @@ A dialog that stays centered keeps its footer in one row, as on a desktop. It st
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A decision: a statement and buttons, at most a few fixed choices, nothing typed (every confirmation; archive, stop, reset)                                          | The centered dialog, as on a desktop                                                                                                                                 |
 | One input or one text box and its buttons: a confirmation that asks for a typed name, naming a section, editing a display name or a description, a reason to reject | The centered dialog, as on a desktop. While the keyboard is open it moves up, so the keyboard doesn't cover the field or the buttons ([The keyboard](#the-keyboard)) |
-| Several fields, a long or searchable list to pick from, or steps: forms, pickers, wizards                                                                           | A sheet 90% of the screen tall                                                                                                                                       |
+| Several fields, a long or searchable list to pick from, or steps: forms, pickers, wizards                                                                           | A sheet as tall as its content, at most 90% of the screen                                                                                                            |
 | Content that is only read: role help, release notes, an app's details. It is short information, so it stays a dialog                                                | The centered dialog, as on a desktop                                                                                                                                 |
 
-The sheet:
+### The sheet
 
 - Rises from the bottom over the scrim, with `radius-dialog` on its top corners. The strip of page left above it shows that it is a layer over the page, not a new page.
+- Is as tall as its content, and at most 90% of the screen; a longer body scrolls inside it (artin, 2026-11-27, #proj-mobile:c2a6f94a). A sheet that was always 90% tall left the lower half of the screen empty under a step with one field. Neither platform opens every sheet at full height: Apple's guidelines say "In an iPhone app, consider supporting the medium detent to allow progressive disclosure" ([Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)), and Material's say a bottom sheet's first height "is capped at 50% of the screen height" ([Bottom sheets](https://m3.material.io/components/bottom-sheets/guidelines)). 90% stays the cap, so the strip of page above the tallest sheet is always there.
+- When its content changes height, such as the next step of a flow or a text box that grows as people type, the sheet moves to the new height over 200ms with `ease-slide`, growing or shrinking from its top edge, so a new step doesn't jump ([Motion](../foundations/motion.md#usage)). With reduced motion it changes at once. A change of the window or the keyboard isn't animated: only the content's.
 - Its head is a pushed page's head ([Navigation](../patterns/navigation.md)): × at the start, the title, and the dialog's one commit button at the end, at size `md` with the same color and words as on a desktop. It has no footer: × is Cancel. In a flow of steps the button at the end is the step's (Next, then the last step's action).
 - From the second step of a flow on, Back takes the place of × at the start of the head, with no × beside it (stdrc, 2026-10-22): the sheet is a stack of steps, and Back undoes one, as on a pushed page. Esc still closes the sheet from any step; on a touch screen, people go Back to the first step and close it with ×.
-- A footer note, or a link written first in the footer, moves to the end of the body, in muted footnote text, left-aligned ([The footer](#the-footer)).
+- A footer note moves to the end of the body, in muted footnote text, left-aligned ([The footer](#the-footer)).
+- A link written first in the footer moves to the end of the body as a full-width outline button (`Button`, `variant="default"`), 32px tall with a 44px hit area, as the commit button in the head (artin, 2026-11-27, #proj-mobile:c2a6f94a). There it is the only thing a finger must hit, which a TextLink can't be ([TextLink](text-link.md#behavior)): it has no box, and on a touch screen no hover underline, so it read as plain text. It keeps its words and what it does, a real link included.
 - The body scrolls under the head and keeps the phone's 16px margin and the home indicator's inset at the bottom.
 - × and Esc close it. A tap on the scrim doesn't, so a half-filled form isn't lost to a stray tap, as with a large form dialog on a desktop. When something has been typed, ask before closing ([Asking before closing](#asking-before-closing)).
 - Dragging the sheet down to close it is planned, for when the sheet moves onto Drawer's drag.
 - It slides up as it opens, like every bottom sheet, and its scrim fades in with it ([Motion](../foundations/motion.md#usage)). With reduced motion it is simply there.
-- With the on-screen keyboard up, the sheet shrinks to the space above it, so the head and its commit button stay in view.
+- With the on-screen keyboard up, the sheet sits on the keyboard and is at most the space above it, so the head and its commit button stay in view. A sheet shorter than that keeps its height.
 - An alert or a warning or destructive Banner that appears in the body after it opens, such as the error a failed commit adds, is scrolled into view: the button that caused it is at the top.
 
 ### The keyboard
@@ -217,14 +233,17 @@ Write the dialog as it is on a desktop and swap `DialogContent` for `DialogSheet
 - `DialogHeader` becomes the pushed page's head: its `DialogClose` goes first, as the head's ×, and its `DialogTitle` follows. Give the header a `DialogClose` as a direct child: it is the only way out of the sheet. One wrapped in a Tooltip, a Fragment or a component of your own isn't found and stays after the title; in development the head warns about it in the console.
 - The head has room for one line, the title. A `DialogDescription` goes at the top of `DialogBody` in a sheet dialog, not in `DialogHeader`.
 - `DialogCommit` moves to the end of the head at `size="md"`, with the same variant, words, disabled and loading state. A `type="submit"` button stays its form's default button: it is tied to the form it was written in by the form's `id`, so a click and Enter in a field still submit, and neither does while it is disabled. Give that `form` an `id` (or pass `form` to `DialogCommit`); without one a click still submits but Enter in a field doesn't, and only on a phone, so in development `DialogCommit` warns about it in the console, as it does when a submit `DialogCommit` has no form to submit.
-- `DialogFooter` is hidden, and with it Cancel and any other button in it, such as a step's Back. A `DialogFooterNote`, or a `TextLink` written first in the footer, moves to the end of `DialogBody` instead, left-aligned in muted footnote text; keep the note to 40 characters, so it is at most 2 lines there.
+- `DialogFooter` is hidden, and with it Cancel and any other button in it, such as a step's Back. A `DialogFooterNote` moves to the end of `DialogBody` instead, left-aligned in muted footnote text; keep the note to 40 characters, so it is at most 2 lines there. A `TextLink` written first in the footer, as its direct child and not inside a Fragment, moves there as a full-width `Button` with `variant="default"` and `size="md"`. It keeps the link's children, `render` (such as `<a href>`) and handlers, and drops its `variant` and `className`, which were for text. Nothing is passed for this.
 - `DialogBody` scrolls under the head on the phone's 16px margin, with the home indicator's inset at the bottom. A wide dialog's `bar` body does the same: its `DialogNav` is hidden and its sections follow one another.
+- The sheet takes its height from the content, so nothing in the body needs a height for the sheet. A part that fills what it is given, such as a `ChoiceList` with `fill` in a body laid out as a flex column, is as tall as its rows, and scrolls inside the sheet once the sheet reaches 90%. Don't give the body or a child a height in `vh` or `dvh` to fill the sheet: it would make every sheet that tall again.
 
 ```example
 dialog/compositions/sheet-form
 ```
 
 In a flow of steps, write each step's button as a `DialogCommit`: Next, then the last step's action. From the second step on, put a `DialogSheetBack` in `DialogHeader`: on a phone the head shows it at its start and leaves out the `DialogClose`, so a later step has Back and no ×; on a desktop it draws nothing and Back stays in the footer.
+
+In the example below, the first step has one field, so on a phone the sheet is short, and Next grows it to the second step's content. The first step's footer starts with a link, which on a phone ends the body as a full-width outline button.
 
 ```example
 dialog/compositions/sheet-steps
@@ -261,7 +280,7 @@ A dialog that stays centered on a phone keeps `DialogContent` and `Button`.
 ## Content
 
 - Title the dialog with the words of the button that opened it, or Edit and the item's name. A confirmation that only asks whether to go on, with nothing to fill in or choose, adds a question mark (Delete box?); a dialog with something to fill in or choose doesn't (Delete server) ([Writing](../content/writing.md#actions-and-their-dialogs)). Label its main button with the action it performs, without the object: usually the title's verb (Create channel → Create); an Edit title's button is Save, and the other one Cancel ([Writing](../content/writing.md#actions-and-their-dialogs)).
-- Set body text in `foreground-muted`, below a title in `foreground`. Their type styles are in [Typography](../foundations/typography.md).
+- Set body text in `foreground`, as the title is; only a `HelperText` in `DialogDescription` or `DialogFooterNote` is `foreground-muted`. Their type styles are in [Typography](../foundations/typography.md).
 
 ## Accessibility
 
