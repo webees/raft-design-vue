@@ -12,7 +12,7 @@ Color in Raft works in two ways. Surfaces get less color from the outside in: th
 
 - **Yellow goes on the frame only.** The frame is on every screen but nobody reads it, so color there costs almost nothing. Everything people read (messages, lists, cards, the content of pushed pages) sits on paper. The frame is the desktop rail, the web top bar and the top bar of a phone's top-level pages; see [Page structure](../patterns/page-structure.md).
 - **Each color has one meaning.** Yellow is you, pink is to do, cyan is this item, orange interrupts, red is irreversible. Status colors are fixed too; see [Meanings of color](#meanings-of-color).
-- **A block of brand color is a sticker.** It has a 1.5px ink edge and ink type on it, in both modes; see [Stickers](#stickers).
+- **A block of brand color is a sticker.** It has an ink edge and ink type on it, in both modes; see [Stickers](#stickers).
 - **Notices are neutral.** Toasts and tooltips are dark gray (`layer-hud`), not a brand color, and no button is yellow. A notice is an aside: a yellow toast would compete with selection, and yellow means only "you" (where you are, what you selected, what calls you). That yellow stays yellow in every theme, Boring Gray included: it is information, so it has its own tokens, `you` and `selected` ([Themes](themes.md#signals)).
 
 ## Tokens
@@ -32,7 +32,7 @@ layer
 | `layer-canvas` | Paper: the desktop main area, every phone screen |
 | `layer-card` | Raised containers: cards, inset groups, inputs, the composer, the tab bar |
 | `layer-popover` | Popups: menus, drawers, bottom sheets, dialogs, profile cards |
-| `fill-muted` | Sunken fills: tracks, inline code, skeletons, neutral tiles, reactions, thread previews |
+| `fill-muted` | Sunken fills: inline code, skeletons, neutral tiles, reactions, thread previews |
 | `layer-code` | Code blocks and command lines |
 | `layer-hud` | Toasts and tooltips; text on it is `foreground-on-hud` and `foreground-on-hud-muted` |
 | `layer-backdrop` | The scrim behind centered overlays, modal drawers, bottom sheets and the lightbox |
@@ -62,6 +62,7 @@ foreground
 | `foreground-disabled` | Disabled text and icons |
 | `foreground-link` | Links in running text |
 | `danger-strong` | Error text: the border and help text of an invalid input, a failed upload |
+| `success-strong`, `warning-strong`, `info-strong`, `attention-strong` | Text in a status color: done, a warning, information, something that waits for you ([Text](../components/text.md#variants)) |
 
 ### Lines
 
@@ -75,8 +76,8 @@ line
 | --- | --- | --- |
 | `line-hairline` | Inside content | List dividers, card outlines |
 | `line-seam` | Between regions | Rail and sidebar, a header and its content, the edge of a menu, drawer or dialog |
-| `line-strong` | This is a control | The 1.5px ink border of controls and the edge of stickers |
-| `line-field` | This is a field | The 1.5px ink frame of a field and the composer, the same ink and width as `line-strong` |
+| `line-strong` | This is a control | The ink border of controls and the edge of stickers; their widths are in [Shape](shape.md#stroke-widths) |
+| `line-field` | This is a field | The 1.5px ink frame of a field and the composer, the same ink and width as a control's `line-strong` border |
 
 Lines, secondary text and overlays are made from translucent steps of ink. Use the role tokens above; the steps are listed for reference.
 
@@ -128,13 +129,14 @@ inactive
 | Yellow | `brand`, `you`, `selected` | You | The frame, the location tile of the place you are in, your server (the workspace tile, yellow on ink): `brand`. A mention of you, search hits, the passage of the comment you opened: `you`. The selected item in navigation, an on switch: `selected` |
 | Pink | `attention` | To do | At most one primary button per screen; unread counts and attention dots |
 | Cyan | `info` | This item, information | In progress, runtimes, external agents, progress bars; `info-soft` for the item singled out in content, an active filter, an info banner |
-| Orange | `warning` | Interrupts | Buttons that stop, leave, archive or reset, and those actions' rows in a danger zone; warnings; Todo; the error presence light |
+| Orange | `warning` | Interrupts | Buttons that stop, leave, archive or reset (their rows in a danger zone stay ink); warnings; Todo; the error presence light |
 | Red | `danger` | Irreversible | Delete buttons, and a delete row in a danger zone |
 | Lime | `success` | Done | Done, online, success banners, a read mention (a bare check: `read-mark`, `palette-lime-700` in light mode, the online lime in dark mode) |
 | Lavender | `palette-lavender-*` | — | In review on older tasks, and people without a photo |
 | Stone | `inactive` | Closed | Closed, offline |
 
 - Use orange when something goes wrong: red is only for consequences that cannot be undone. An action that interrupts but can be undone, such as archiving, is warning (orange); one that cannot be undone is danger (red).
+- Keep warning and danger apart by hue, not only by icon: a warning surface beside a danger surface must read as a different color at a glance. A pale wash of the warning orange reads pink next to danger's, so in light mode `warning-soft` and `warning-muted` are amber (hue 72, about 50° from danger's 20 to 23, and short of the brand yellow's 92); the solid `warning` and `warning-graphic` stay orange, set apart from the red by their lightness and saturation.
 - Use blue (`foreground-link`) only for links in running text. It is a deep, quiet blue, close to the link blue of Claude's apps and docs: in light mode it has about half the chroma of a bright link blue, so it sits beside black ink and yellow without being the loudest thing on a page full of links, and it still reads as a link at a glance. Dark mode uses the same blue, lightened to read on the dark canvas.
 - Lime, lavender and stone only mark a status. Don't use them for anything else.
 - Mark only the reader with `you`: a mention of them, their search hits, the passage of the comment they opened. A reference to anything else, a message, a thread or an app, takes its chip's own color, even when it is drawn as prominently: a message reference shown as the yellow sticker read as a mention at a glance (artin, 2026-11-09, #triage:71de6c0b).
@@ -200,7 +202,8 @@ A soft tint (`*-soft`) is a highlight, never a sticker: it has no border.
 | `info-soft` | The selected item in content, filters, info banners, runtime chips, thread references, a message inside a notification |
 | `attention-soft` | Channel references, a reaction you added |
 | `success-soft` | Success banners, the Done chip |
-| `warning-soft` | Warning banners, the Todo chip, errors and warnings in notifications |
+| `warning-soft` | Warning banners, errors and warnings in notifications |
+| `task-status-todo-soft` | The Todo chip |
 | `danger-soft` | Danger banners |
 | `task-status-in-review-soft` | The In review chip, on older tasks |
 | `task-status-closed-soft` | The Closed chip |
@@ -233,11 +236,13 @@ Hover and press lay a translucent overlay over a control instead of changing its
 
 `fill-subtle` is lighter than every selection tint, so a hovered row never looks selected and its text keeps its contrast. The names these tokens had before the two tiers are removed; `codemods/token-names.mjs` renames them ([Tokens](tokens.md#former-names)).
 
+`fill-medium` is also the empty track of a [Meter](../components/meter.md) or [Progress](../components/progress.md) bar. Being translucent, it shows a step darker than whatever the bar sits on: paper, a `fill-muted` block, an inactive card. An opaque `fill-muted` track vanished on a `fill-muted` block, as on a stale usage card (sindresorhus and Kirby, 2026-11-28, #proj-mobile).
+
 ## Stickers
 
 A sticker is a block of brand color: avatars, the selected item, the location tile, the primary button, badges.
 
-- Give every block of brand color a 1.5px `line-strong` edge: stickers and paper are only 1.4:1 to 2.8:1 apart, so without an edge a sticker doesn't hold its shape.
+- Give every block of brand color a `line-strong` ink edge: stickers and paper are only 1.4:1 to 2.8:1 apart, so without an edge a sticker doesn't hold its shape. How wide the edge is depends on the sticker's size and whether it has a label ([Stroke widths](shape.md#stroke-widths)); a small labeled sticker's thinner edge holds its shape as well.
 - Put ink type on a sticker (`sticker-ink`), never white, in both modes.
 - Don't invert stickers in dark mode. Sticker colors have the same value in both modes; dark mode adds the die-cut edge instead (see [Dark mode](dark-mode.md)).
 - Don't put a shadow on a control. The hard sticker shadow is only for brand illustration; see [Elevation](elevation.md).
@@ -251,6 +256,7 @@ sticker
 - `foreground`, `foreground-muted` and `foreground-hint` are at least 4.5:1 on every surface, every soft tint and every popup, in both modes, and on a hovered row over any of them. There are no exceptions to remember.
 - `foreground-hint` is slightly darker in light mode and lighter in dark mode than 60% ink, the value the product used before it adopted these tokens, which fails 4.5:1 on some tints and popups. Tertiary text carries times, IDs and counts people need to read, so it gets the same guarantee as body text.
 - Error text and the border of an invalid input use `danger-strong`, a dark red at 6.1:1 on paper. The brighter reds the product used before were 4.2:1 and 2.8:1 on white, below the 4.5:1 text needs. The delete button keeps `danger`, because the text on it is ink.
+- Words in a status color take that family's `-strong` token, never the sticker color: `success-strong`, `warning-strong`, `danger-strong`, `info-strong`, `attention-strong`. Each is at least 4.5:1 on the canvas, the sidebar, a card and a popover, in both modes and every theme. The sticker colors are made for a fill with ink type on it, and as text on white `success` is 1.64:1, `warning` 2.03:1 and `danger` 2.76:1. An icon that goes with the words takes the same ink. A fill with ink on it keeps the sticker color, and a bare mark in a chart takes `warning-graphic` ([Warnings in charts](#warnings-in-charts)).
 - Ink on a sticker is at least 6.8:1.
 - `line-seam` is 3.0:1 on white and 2.8:1 on yellow.
 
