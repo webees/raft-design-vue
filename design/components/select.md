@@ -33,7 +33,7 @@ The full choice between pickers is in [Choosing a component](overview.md#picking
 - `SelectIcon`: the chevron at the trigger's end.
 - `SelectContent`: the list's popup, positioned next to the trigger. Required.
 - `SelectList`: the scrolling list of items.
-- `SelectItem`: one value, with `SelectItemText` and `SelectItemIndicator` (the check mark). `SelectItemLeading` holds an icon or avatar before the text. `SelectItemDescription` is an optional second line under the text.
+- `SelectItem`: one value, with `SelectItemText` and `SelectItemIndicator` (the check mark). `SelectItemLeading` holds an icon or avatar before the text. `SelectItemDescription` is an optional second line under the text; it takes only a `HelperText`, made with `helperText(content, { why, about })`, and renders its `why` and `about` as `data-why` and `data-about`.
 - `SelectGroup` and `SelectGroupLabel`: a group of values under a small heading. `SelectSeparator` is a hairline between groups; it meets the popup's edge on both sides ([Comfort](../foundations/comfort.md#separators)), and the list never scrolls sideways for it. The list is a [ScrollArea](scroll-area.md): its overlay scrollbar takes no room from the options and looks the same on every platform (a Windows scrollbar no longer narrows the list or draws arrows).
 - `SelectActionItem`: an action row at the end of the list, after a `SelectSeparator`, such as Show all runtimes. It is not a value; see [List actions](#list-actions).
 - `SelectLabel`: a label for the select when it is not in a [Field](field.md).
@@ -56,9 +56,15 @@ picker-trigger-button/compositions/select-filter
 ```
 
 - Make a filter 32px high (34px with a mouse, the control height), with a 44px hit area.
-- Outline a filter that is not applied with `line-seam`. Fill an applied filter with `info-soft` and show how many values it has.
+- Outline a filter that is not applied with `line-seam`. Fill an applied filter with `info-soft` and say what it is set to. A filter of one value says the value's name.
+- A filter of several values is a [TagFilter](tag-filter.md): applied, the whole filter is one `info-soft` group as high as the button, the filter's name, then a 24px tag for each value with its own ×, `+N` for the tags that don't fit, and a × that clears the filter. People see which values are in effect, and take one out or clear them all, without opening the list. A count alone ("Status 2") made people open the menu to see which, and names joined into one label grew the button and couldn't be taken out one by one (Artea chose tags, 2026-12-02, #proj-raft-ui:#346). Tags fit the room by default (`maxTagCount="responsive"`), folding into `+N` before the name is cut; a filter keeps its clear × (`clearable`).
+
+```example
+tag-filter/compositions/toolbar
+```
+
 - Put a `ghost` Clear all button after the filters.
-- When the filters don't fit beside the search, give them a line of their own that scrolls sideways, at every width ([FitToolbar](fit-toolbar.md#behavior) `overflow="scroll"`; [The toolbar over a list](../patterns/responsive.md#the-toolbar-over-a-list)): the applied ones first and always in view, with their labels, and Clear all, as a `ghost` × icon button, the only thing pinned at the line's end. A filter row that wraps pushes the list down, while one that scrolls keeps every filter one swipe away (stdrc, 2026-11-10, #wg-task-v2:8a7ae237; it replaces the earlier rule that a phone's filter row fits two lines). The sort stays on the first line and drops its words before the filters do: its icon stays and fills `info-soft` while it differs from the default. The sort and Clear all keep their words as the accessible name ("Sort: Recently updated", "Clear filters"). The filters keep their values, since the value is what tells people which view they are in.
+- When the filters don't fit beside the search, give them a line of their own that scrolls sideways, at every width ([FitToolbar](fit-toolbar.md#behavior) `overflow="scroll"`; [The toolbar over a list](../patterns/responsive.md#the-toolbar-over-a-list)): the applied ones first (moved there once the filter's menu closes, [FitToolbar](fit-toolbar.md#behavior)) and always in view, with their labels, and Clear all, as a `ghost` × icon button, the only thing pinned at the line's end. A filter row that wraps pushes the list down, while one that scrolls keeps every filter one swipe away (stdrc, 2026-11-10, #wg-task-v2:8a7ae237; it replaces the earlier rule that a phone's filter row fits two lines). The sort stays on the first line and drops its words before the filters do: its icon stays and fills `info-soft` while it differs from the default. The sort and Clear all keep their words as the accessible name ("Sort: Recently updated", "Clear filters"). The filters keep their values, since the value is what tells people which view they are in.
 - Open the same list as any picker: single or multiple, with search when there are many values.
 
 #### Which filter button
@@ -94,7 +100,8 @@ The Filter button and its chip:
 - Make the list as wide as the field, at least 220px. A longer option widens it up to 24rem, never past the screen less 8px on each side, and then wraps to two lines and truncates ([Forms](../patterns/forms.md#long-values-in-fields)).
 - The selected value in the trigger stays on one line and truncates; its whole text is the `title` while it is cut off.
 - Align a filter's list with the filter's left edge, and with its right edge when there is no room. How every popup is positioned is in [Elevation](../foundations/elevation.md#popups).
-- The list keeps clear of the frame insets: where a shell keeps part of the window for itself (`--raft-frame-inset-top`, `--raft-frame-inset-start`, `--raft-frame-inset-end`), it stops 8px from that part, not from the window's edge ([Page structure](../patterns/page-structure.md#frame-insets)). The web sets none.
+- The list stays on the side it opens on and shrinks to the room there, scrolling, as long as that room holds five options (`--popup-list-min-height`). Only with less does it flip to the other side, and it opens beside the field only when neither side holds five options ([Elevation](../foundations/elevation.md#popups)).
+- The list keeps clear of the frame insets: where a shell keeps part of the window for itself (`--raft-frame-inset-top`, `--raft-frame-inset-start`, `--raft-frame-inset-end`), it stops 8px from that part, not from the window's edge. The start and end insets are the corners of the top band, so they count only when its trigger is in the band; under it, it keeps its own padding from the window's edge ([Page structure](../patterns/page-structure.md#frame-insets)). The web sets none.
 - In a phone sheet or a drawer the list always stays under the sheet's head: with little room it takes the larger side of the field and scrolls; `collisionBoundary="clipping-ancestors"` opts it out ([Dialog](dialog.md#popups-in-a-sheet)).
 - Open the same list on a phone. Don't replace it with a bottom sheet: a bottom sheet is for going somewhere ([Choosing a component](overview.md#overlays)).
 - With `multiple`, keep the list open when a value is chosen. Clicking outside or Esc closes it.
@@ -131,7 +138,7 @@ select/compositions/list-action
 
 - Group values by kind (Agents, People) with `SelectGroupLabel`.
 - Put secondary information (a runtime, a role, presence) at the end of the item, in `foreground-hint`.
-- Put a short explanation of what a value means (what a model is good at, what a level does) on a second line, in `SelectItemDescription`. Don't repeat the label in another form, such as its id in lowercase: a line that says nothing new only makes the list taller.
+- Give an option a second line, in `SelectItemDescription`, only when choosing it has a consequence the label doesn't say: what it costs or loses ("Uses 5× the credits of Sonnet"), who sees it, or how to recover. A line on what a value is good at ("Best for long, careful work") is cut, and so is the label repeated in another form, such as its id in lowercase: a line that says nothing new only makes the list taller ([Writing › Helper text](../content/writing.md#helper-text)).
 
 ```example
 select/compositions/descriptions
