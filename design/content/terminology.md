@@ -13,6 +13,7 @@ Raft uses one word for each thing, and the same word on every screen, in every p
 - Write a term in lowercase inside a sentence and inside a label ("move it to another computer", Add computer). It takes a capital only as the first word of a label or a sentence, as a destination, a view or a status that this page lists (Activity, Active, Backlog), or as a product name (Raft Computer, Artifact). Every other section or settings page is a phrase in sentence case (Direct messages, Server profile); see [Writing](writing.md#casing).
 - Keep the word the interface shows when you explain the interface: if the button says Create server, the help text says server.
 - When a word you need isn't here, use the plain everyday word and add it to this page.
+- The terms of this page are the nouns a helper text is `about` ([Writing](writing.md#helper-text)): an app lists them in its `HelperTextRegister` union, so `helperText(…, { about })` takes only a term from here ([Using raft-ui](../about/use-raft-ui.md#helper-text-in-an-app)).
 
 ## Places
 
@@ -31,6 +32,7 @@ Raft uses one word for each thing, and the same word on every screen, in every p
 | notification center | The list behind the bell: the state of the whole server, such as joint-channel invites, a usage limit, a plan change or a computer that needs attention | "Notification center" as the accessible name; the bell has no visible label | Activity, alerts. Notifications is the Settings page for what notifies the person |
 | Active, Saved, Done | Activity's three views: what still waits for the person, what they saved, and what they marked done. Each is a name, in a label too | Restore to Active, Remove from Saved, Mark as Done | Inbox, Archive. Done is also a task status; the view keeps the same word |
 | Saved | The messages a person saved for later | Save on a message, Saved as the destination | bookmarks, favorites, starred. Pinned is a sidebar section of conversations, not saved messages |
+| navigation bar | The person's own places: the rail on desktop, the tab bar on a phone (xxchan, AppFather, Lagoon, Kirby, 2026-11-24, #proj-workspace:#415). Not the system bar at the top of an iOS screen, which Raft doesn't use | Add to navigation bar, Remove from navigation bar, Edit navigation bar | sidebar (the column beside the rail that lists what a destination holds), pin (Pinned is a sidebar section), dock, launcher |
 | Settings, Members, Tasks, Computers | Destinations, each named with a capital, as a name, in a label too: Back to Home, Remove from Saved | Settings, Members, Tasks, Computers | Another name for the same destination in help text or an empty state |
 
 ### Server and workspace

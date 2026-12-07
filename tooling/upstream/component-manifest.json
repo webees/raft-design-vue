@@ -1,7 +1,7 @@
 {
   "repository": "botiverse/raft-design",
-  "commit": "c7045d63f72c5c7cac06685415323948e5a32f15",
-  "generatedAt": "2026-11-19T03:58:23.970Z",
+  "commit": "47f70129a06381042047111edc5cf3cdfaa2dad1",
+  "generatedAt": "2026-12-07T11:37:54.250Z",
   "components": {
     "activity-inbox": {
       "status": "ported",
@@ -512,6 +512,42 @@
       "status": "ported",
       "upstreamPath": "packages/ui/src/components/workspace-button",
       "localPath": "packages/ui/src/components/workspace-button"
+    },
+    "page-loading-line": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/page-loading-line"
+    },
+    "pane": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/pane"
+    },
+    "pane-drop-overlay": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/pane-drop-overlay"
+    },
+    "pane-grid": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/pane-grid"
+    },
+    "quote": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/quote"
+    },
+    "site-domain": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/site-domain"
+    },
+    "tab": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/tab"
+    },
+    "tab-bar": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/tab-bar"
+    },
+    "tag-filter": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/tag-filter"
     }
   }
 }

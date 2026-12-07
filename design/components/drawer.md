@@ -35,10 +35,10 @@ drawer/compositions/responsive-placement
 
 - `Drawer`: the root. Its `swipeDirection` sets the edge it comes from. Required.
 - `DrawerTrigger`: the button that opens it.
-- `DrawerContent`: the surface, portaled, with the scrim (`DrawerOverlay`) behind it when the drawer is modal. Required. It is `layer-popover` with a `line-seam` edge and `shadow-float`, like every other popup, not an ink border and a hard shadow: every floating surface uses the same shadow ([Elevation](../foundations/elevation.md)).
+- `DrawerContent`: the surface, portaled, with the scrim (`DrawerOverlay`) behind it when the drawer is modal. Required. It is `layer-popover` with a `line-seam` edge and `shadow-float`, like every other popup, not an ink border and a hard shadow: every floating surface uses the same shadow ([Elevation](../foundations/elevation.md)). It is one surface from the grab handle down: the regions that span its width (a head, a list, a foot) paint no surface of their own, while cards and fields in them keep theirs. A [Panel](panel.md#rules) inside it, its `PanelHeader` and `PanelFooter` included, takes the drawer's `layer-popover` by itself, and `PanelHeader` keeps its `line-seam` (artin, 2026-11-25, #proj-workspace:f6de4a2b).
 - `DrawerHeader`: the title row. In a drawer from the right it is the header height (44px on a desktop, 56px on a phone), with a `line-seam` under it and `DrawerClose` at its end.
 - `DrawerTitle`: the title. Required, unless the content has an `aria-label`.
-- `DrawerDescription`: a sentence under the title.
+- `DrawerDescription`: a helper sentence under the title, only for a consequence (`consequence`), who sees it or whom it affects (`audience`), or how to recover (`recovery`). It takes only a `HelperText`, made with `helperText(content, { why, about })`, and renders its `why` and `about` as `data-why` and `data-about` ([Writing › Helper text](../content/writing.md#helper-text)).
 - `DrawerBody`: the content. It scrolls between the header and the footer, which stay in place: natively in a bottom or top sheet, and in a drawer from the right natively, or under raft-ui's scrollbar with `unstable_scrollArea` ([Scrolling in a ScrollArea](#scrolling-in-a-scrollarea)).
 - `DrawerFooter`: the bottom bar. In a drawer from the right it has a `line-seam` over it.
 - `DrawerActions`: the buttons in the footer, in a row at the end in a drawer and stacked full width in a bottom sheet, where a ghost Cancel takes a frame ([Button](button.md#which-color)).
@@ -79,6 +79,7 @@ In a drawer from the right, `DrawerBody` scrolls natively, so on Windows, and on
 ## Behavior
 
 - A drawer slides in from its edge with `ease-slide`. It is the only overlay that moves, because the slide shows where it came from ([Motion](../foundations/motion.md#usage)).
+- It slides in however it was mounted: opened after it mounted, or mounted already open (`open` or `defaultOpen`, a lazy or conditional mount, a fresh `key`). Base UI plays the enter only when `open` turns true after the root mounted, so `Drawer` mounts closed and opens one commit later, before the first paint; otherwise it would show at once, and with snap points at its full height before dropping to its snap point (#proj-frontend:#121). [Dialog](dialog.md#behavior), [AlertDialog](alert-dialog.md#behavior) and [Lightbox](lightbox.md#behavior) wait the same commit, so surfaces mounted open together still stack in their order.
 - A modal drawer puts the same scrim as a dialog over the rest of the page: the page can't be used while the drawer is open, and the scrim says so. A click on the scrim closes it. A bottom sheet has the scrim too.
 - Swiping toward its edge dismisses a drawer.
 - A drawer opened from a drawer stacks on top of it, and the one below steps back.
@@ -95,7 +96,7 @@ drawer/compositions/nested-close-callback
 ## Content
 
 - Title it with the words of the button that opened it ([Writing](../content/writing.md#actions-and-their-dialogs)).
-- In a bottom sheet, write the explanation in one or two sentences, in `foreground-muted`, and its button as one action in sentence case: Got it.
+- In a bottom sheet, write the explanation in one or two sentences, as a `HelperText` in `DrawerDescription` when it names a consequence, who sees it or how to recover (otherwise as body text), and its button as one action in sentence case: Got it.
 
 ## Accessibility
 
