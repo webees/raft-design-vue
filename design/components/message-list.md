@@ -87,11 +87,12 @@ message-list/compositions/phone
 
 A pill is one action, so it is a Button, at the size of the ordinary buttons around Raft (Save in a settings row): `outline` at `md`, with the label in `text-control` at 700, a 16px icon and a 32px height ([Button](button.md#sizes)). It is built from the Button recipe, so it can't drift from it. How it sits with the other controls that float in a conversation is in [Conversation](../patterns/conversation.md#floating-controls).
 
-- Float the controls 12px from the edge of the list, centered, with 8px between pills. At the bottom they rise by `--message-list-bottom-inset`, which the product sets to the height of whatever else floats on that edge (the line of who is working or about to post, [Working agents](../people-and-agents/working-agents.md#who-is-working-here)), so a pill never covers it.
+- Float the controls 12px from the edge of the list, centered, with 8px between pills. At the bottom they rise by `--message-list-bottom-inset`, which the product sets to the height of whatever else floats on that edge while it shows (the line of who is working or about to post, [Working agents](../people-and-agents/working-agents.md#who-is-working-here), and a prompt card stacked above it, [Hints above the composer float](../patterns/conversation.md#hints-above-the-composer-float)), so a pill never covers it.
 - Draw no shadow. A pill is a control, marked by its ink edge on `layer-card`, and the opaque card keeps it readable over the messages that pass under it ([Elevation](../foundations/elevation.md#floating-controls)).
 - Make a pill appear and disappear without animation, and replace its count without rolling the digits ([Motion](../foundations/motion.md)): it doesn't come from anywhere, and a pill that slides draws the eye from the messages each time someone scrolls.
 - Keep `MessageListJumpControls` mounted and change only what is in it, or hide it with `hidden`. Adding and removing the list's sibling while someone scrolls makes WebKit restyle the whole list.
 - Every pill and the dismiss button keep a 44px hit area, which reaches past the 12px edge only by 6px.
+- **Loading:** `loading` shows the pixel spinner and keeps the pill's width and color, as a [Button](button.md#states)'s does, so the edge it shares with its dismiss button stays ink. The pill stays focusable while it waits and ignores presses; `loadingLabel` names the spinner: say what is happening.
 
 ## Content
 

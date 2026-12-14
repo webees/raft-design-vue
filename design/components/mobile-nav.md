@@ -56,7 +56,7 @@ mobile-nav/compositions/server-tab
 - `MobileNavServerPopoverContent`: the popover, a [Popover](popover.md) panel that rises above the tab bar, 8px from each side and 8px above it, as tall as its content and at most 60% of the screen (`60dvh`). The one exception: the list always keeps one whole two-line server row, so where the parts after it leave less, the popover grows past 60% as far as that row needs, and no further; where the screen is too short even for that, the whole popover scrolls, the footer actions and the pages with it. The exception is Jasper's call (2026-11-10), after Lagoon saw the list squeezed to a sliver: the current row must stay visible, which can be measured, so it is not a different design choice. It is a column of the parts below, with a `PopoverSeparator` between them.
 - `MobileNavServerPopoverList`: the server list. It takes the room left in the popover, never less than one whole two-line row, and scrolls inside it, so the parts after it stay in view. It opens already scrolled to the current server's row (`aria-current="true"`), with no animation.
 - `MobileNavServerPopoverRow`: a row with the option padding of every popup list, 36px for one line, a second line adding only its own height ([Forms](../patterns/forms.md#option-height)): a 20px avatar or a 16px icon, `MobileNavServerPopoverRowLabel`, which truncates, then a check, a [Badge](badge.md) or a gray count. `aria-current="true"` sets the current server in bold.
-- `MobileNavServerPopoverRowBody` and `MobileNavServerPopoverRowDescription`: a server's name over its slug (`/raft-hq`), in muted Space Mono, as the switcher shows it. The avatar and the trailing check or count center on both lines.
+- `MobileNavServerPopoverRowBody` and `MobileNavServerPopoverRowSubtitle` (was `MobileNavServerPopoverRowDescription`): a server's name over its slug (`/raft-hq`), in muted Space Mono, as the switcher shows it. The avatar and the trailing check or count center on both lines.
 - `MobileNavServerPopoverDestinations` and `MobileNavServerPopoverDestination`: the server's own pages in equal buttons, each a 20px icon over its label in a `span`. Up to 4 sit in one row (`data-layout="row"`); more than 4 take 3 columns, rows of 3 with the last row from the start (`data-layout="grid"`), at the same height, so every label keeps a third of the popover and stays whole in every language: "Computadoras" fits at 360px wide. raft-ui counts the buttons, looking inside fragments, so the pages a guest lacks can sit in one. The buttons are a `group`; name it with `aria-label`, such as the server's name.
 - `MobileNavServerPopoverGroup`: rows that always stay in view, such as the footer actions.
 
@@ -72,7 +72,7 @@ The popover's rows are the product's: the server list as the switcher has it ([S
 
 On a foldable phone's outer screen, the tab bar stands at the bottom of the system's column, on the side of the screen ([Page structure](../patterns/page-structure.md#foldable-phones)). The iOS app's is the system's own tab bar, turned upright by the system; these rules hold for any tab bar drawn there.
 
-- Keep the order, first at the top: in Raft Chat, Home, Activity, Tasks, Search, then the server.
+- Keep the order, first at the top: in Raft Chat, Home, Activity, the person's first place, Search, then the server.
 - Show the icons only: the column has no room for labels. Keep each label as the item's accessible name, the server tab's server name included, with the dot when there is one ("Raft HQ, another server has unread items").
 - Wrap only the icon in the selected sticker, as in the bar ([States](#states)).
 - Make every target at least 44×44pt, with the hit area rather than a bigger icon, counting the space between stacked icons.
@@ -85,7 +85,8 @@ On a foldable phone's outer screen, the tab bar stands at the bottom of the syst
 - Show the bar only on top-level pages: a page with Back never shows it ([Navigation](../patterns/navigation.md#going-back)). Pushed pages cover it; menus, dialogs and bottom sheets leave it as it is.
 - Keep the bar in place while a page scrolls. Don't hide it on scroll: it is how people know where they are.
 - An item switches when the finger lifts, so a tap while the page is still momentum-scrolling switches tabs at once ([Switching on finger lift](../patterns/navigation.md#switching-on-finger-lift)).
-- Tapping the selected item scrolls its page to the top, and on Search focuses the field. Each tab keeps its page's scroll position and filters while another tab is open ([Navigation](../patterns/navigation.md#going-back)).
+- Tapping the selected item scrolls its page to the top, and on Search focuses the field. On a Raft App's item it opens the App's actions as a menu rising above the item, titled with the App's name: Raft can't scroll the App's page. Each tab keeps its page's scroll position and filters while another tab is open ([Navigation](../patterns/navigation.md#going-back)).
+- Never make a long press the only way to an item's actions: the iOS system tab bar has no long-press menu, so they would be missing there. The server tab's long press only opens the popover its press opens ([The server tab](#the-server-tab)).
 
 ## States
 

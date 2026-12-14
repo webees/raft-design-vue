@@ -80,7 +80,7 @@ Two questions decide a picker: when the choice takes effect, and how many values
 | One of many values | A field people type into to filter the list, on a phone too ([ComboboxSelect](combobox-select.md)). When people only pick and never type, a [Select](select.md): ComboboxSelect always brings up a phone's keyboard |
 | A few of several values | A multi-select: a box before each item, and the field shows the chosen values ([Select](select.md) with `multiple`) |
 | A few of many values (people, agents, labels) | A multi-select with search: chosen values become chips in the field, and typing continues after them ([ComboboxSelect](combobox-select.md) with `multiple`, or [Combobox](combobox.md) with its chips) |
-| To filter a list | A filter: a select or combobox opened from a [PickerTriggerButton](picker-trigger-button.md) that shows the current value. For a filter people set seldom and by habit, a button that always says Filter with a [FilterChip](filter-chip.md) beside it ([Select › Filters](select.md#which-filter-button)) |
+| To filter a page of a list | One Filter button, a [FilterMenu](filter-menu.md): fields, then their values, the applied ones as chips under the toolbar, a bottom sheet on a phone ([Select › Filters](select.md#filters)). One filter elsewhere: a [PickerTriggerButton](picker-trigger-button.md) that shows its value, or a [TagFilter](tag-filter.md) for several |
 | To change one property of an item in place | The value in a [DescriptionList](description-list.md) opens a picker |
 
 SegmentedControl and Tabs look alike, and the content decides between them: a segmented control shows the same content another way (Board or List), tabs switch to different content.
@@ -114,6 +114,7 @@ The more an overlay asks of people, the more of the screen it takes. What only i
 | A person or agent, on hover | A profile card ([PreviewCard](preview-card.md)) |
 | An item an app links to, on hover over its chip | An item card ([PreviewCard](preview-card.md#item-card)) |
 | A list of actions, on click or press and hold | [DropdownMenu](dropdown-menu.md) |
+| A few ways to do one thing, when each needs a line of explanation to choose between (Add members › Add agent: Create agent, Connect an external agent) | A chooser: a small [Dialog](dialog.md#a-chooser) of rows, one per way, each opening that way's own dialog. When the names alone are enough, a DropdownMenu |
 | One value, on click | [Select](select.md), with search when there are many values |
 | Several values, on click | A multi-select, with search when there are many values. Choosing a value doesn't close the list |
 | A little input, on click | [Popover](popover.md) |
@@ -122,9 +123,10 @@ The more an overlay asks of people, the more of the screen it takes. What only i
 | A large form filled in one pass | The wide [Dialog](dialog.md); see [Forms](../patterns/forms.md#the-large-form-dialog) |
 | A short list opened from a top bar: Working now, the notifications, the server list | [Popover](popover.md), on a phone too. On a phone the server list is anchored under the top bar ([Navigation](../patterns/navigation.md#servers)) |
 | A short explanation, on a phone | A bottom sheet ([Drawer](drawer.md)) |
-| A dialog with several fields, a long list or steps, on a phone | A sheet 90% of the screen tall; a decision, content that is only read, or a single input stays the centered dialog ([Dialog](dialog.md#on-a-phone)) |
+| A page of a list's filters, on a phone | A bottom sheet with the fields, then a field's values as a page pushed in it, Done at its foot ([FilterMenu](filter-menu.md#on-a-phone)). Every other list of values stays the select's own list |
+| A dialog with several fields, a long list or steps, on a phone | A sheet as tall as its content, at most 90% of the screen; a decision, content that is only read, or a single input stays the centered dialog ([Dialog](dialog.md#on-a-phone)) |
 | A confirmation | A [Dialog](dialog.md#variants) at `size="sm"`, 400px, the width of AlertDialog, with Cancel and the confirm button; see [Feedback](../patterns/feedback.md#confirming). The places where Raft Chat uses [AlertDialog](alert-dialog.md) instead are listed in [Raft Chat](../products/raft-chat/README.md#overlays) |
-| Task details | A centered dialog, 960px wide, full screen on a phone: a workspace overlay outside the four Dialog sizes ([Tasks](../patterns/tasks.md), [Dialog](dialog.md#variants)); on the Tasks page a column of the page's row instead ([The open task](../patterns/tasks.md#the-open-task)) |
+| Task details; sending a prompt to an agent | A centered dialog, 960px wide, full screen on a phone: a workspace overlay outside the four Dialog sizes ([Tasks](../patterns/tasks.md), [Dialog](dialog.md#variants)); on the Tasks page a task is a column of the page's row instead ([The open task](../patterns/tasks.md#the-open-task)) |
 
 - Put a scrim behind every centered overlay: dialogs, confirmations, search, task details, large forms. How overlays move is in [Motion](../foundations/motion.md#usage).
 
@@ -137,6 +139,7 @@ The more you know about a wait, the more specific its indicator. A known layout 
 | The layout is known | [Skeleton](skeleton.md) |
 | The duration is unknown, and there is no layout to hold | The pixel spinner ([Spinner](spinner.md)) |
 | The percentage is known | [Progress](progress.md) |
+| A page or web view loads under its top bar | A thin line on the bar's bottom edge ([PageLoadingLine](page-loading-line.md)), not a Progress bar |
 | A button started the wait | The button's loading state ([Button](button.md)) |
 
 - Don't use pink for any of these. They are passive, and pink means something waits for the person.
@@ -188,7 +191,7 @@ Every file someone opens from a message, whether an image, a PDF, text, Markdown
 - **The toolbar is the same for every type:** the type badge, the file name, then the actions in a fixed order (Comments, Copy, Download, then Close last). An action that doesn't apply to a file is left out; the rest keep their order.
 - **On a phone** the toolbar keeps the file name, one More menu and Close. Comments, Copy and Download move into the menu; when Download is the only action, it stays as its own button. The type badge and the gallery count drop out, because the name needs the room and the thumbnails already show the position.
 - **Comments** on a document the viewer renders sit in a margin beside it, level with their passages; on a narrow viewer, markers beside the passages open them in a bottom sheet ([Comments](../patterns/comments.md)).
-- **Plain text** sits in the [CodeBlock](code-block.md) frame, but its lines wrap. A file in the viewer is read top to bottom, and find in page has to reach every line. A snippet in a message still scrolls sideways.
+- **Plain text** sits in the [CodeBlock](code-block.md) frame, and its lines wrap. A file in the viewer is read top to bottom, and find in page has to reach every line. A snippet in a message scrolls, with a toggle to wrap it ([CodeBlock](code-block.md#behavior)).
 - **Images** keep the stage, previous and next, and the thumbnails below the toolbar.
 
 ```example
