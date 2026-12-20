@@ -1,5 +1,15 @@
 # @webees/raft-design-vue
 
+## 0.1.12
+
+### Patch Changes
+
+- 3387392: Convert remaining recipe and Reka wrapper SFCs (combobox, popover, select,
+  alert/dialog, announcement, drawer, lightbox, context menu, dropdown menu,
+  label, field, table and toast) to table-driven parts, align standalone menu
+  indicators with upstream, and extend slot factories with scoped slots and
+  prop-aware fallback content.
+
 ## 0.1.11
 
 ### Patch Changes
