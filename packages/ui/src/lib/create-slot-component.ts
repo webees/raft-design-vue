@@ -18,7 +18,9 @@ export interface SlotComponentOptions<
   Extra extends Record<string, unknown> = Record<never, never>,
 > {
   name: string;
-  tag: string | ((props: SlotPartProps & Extra) => string);
+  tag: string | Component;
+  /** Dynamic tag resolution for parts whose element name depends on props. */
+  resolveTag?: (props: SlotPartProps & Extra) => string | Component;
   dataSlot: string;
   props?: ComponentObjectPropsOptions<Extra>;
   classes: (
@@ -51,8 +53,10 @@ export interface SlotComponentOptions<
   content?: {
     dataSlot: string;
     classes: (props: SlotPartProps & Extra) => ClassValue;
-    fallback?: () => VNodeChild;
+    fallback?: (props: SlotPartProps & Extra) => VNodeChild;
   };
+  /** Content rendered when the default slot produces nothing. */
+  fallback?: (props: SlotPartProps & Extra) => VNodeChild;
 }
 
 export interface SlotPartProps {
@@ -113,9 +117,12 @@ export function createSlotComponent<
         const { class: attrClass, ...rest } = attrs;
         const typed = props as unknown as SlotPartProps & Extra;
         const asChild = options.asChild && typed.asChild;
-        const tag = typeof options.tag === "function" ? options.tag(typed) : options.tag;
+        const tag = options.resolveTag ? options.resolveTag(typed) : options.tag;
         const defaultChildren = slots.default?.();
-        const children = defaultChildren ?? options.content?.fallback?.();
+        const fallback = options.fallback?.(typed) ?? options.content?.fallback?.(typed);
+        const children = defaultChildren ?? fallback;
+        const rawChildren =
+          children == null || typeof children === "boolean" ? undefined : children;
         return h(
           (asChild ? Primitive : (typed.as ?? tag)) as Component,
           mergeProps(options.rootProps?.(typed, attrs) ?? {}, rest, {
@@ -136,7 +143,7 @@ export function createSlotComponent<
                 { "data-slot": options.content.dataSlot, class: options.content.classes(typed) },
                 [children],
               )
-            : defaultChildren,
+            : rawChildren,
         );
       };
     },

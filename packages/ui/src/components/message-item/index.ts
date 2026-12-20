@@ -24,6 +24,7 @@ export {
   MessageItemToolbarButton,
   MessageItemToolbarSlot,
   MessageItemTrailing,
+  MessageMultiSelect,
 } from "./message-item-parts";
 export { default as MessageItemDelegatedAvatar } from "./MessageItemDelegatedAvatar.vue";
 export { default as MessageItemToolbar } from "./MessageItemToolbar.vue";
@@ -64,7 +65,6 @@ export {
   MessageReactionTooltipNameText,
   MessageReactionTooltipSeparator,
 } from "./message-reaction-parts";
-export { default as MessageMultiSelect } from "./MessageMultiSelect.vue";
 export { default as MessageMultiSelectCheckbox } from "./MessageMultiSelectCheckbox.vue";
 export { messageItem } from "./message-item.recipe";
 export { messageFooter } from "./message-footer.recipe";

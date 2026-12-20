@@ -1,7 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import { Label } from "./parts";
-import LabelOptional from "./LabelOptional.vue";
+import { Label, LabelOptional } from "./parts";
 
 describe("Label", () => {
   it("defaults to the md label recipe", () => {

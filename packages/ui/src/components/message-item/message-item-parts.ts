@@ -16,9 +16,12 @@ import { fixedPartFactory } from "../../lib/slot-part";
 import { useMessageItemLabelId } from "./message-item-context";
 import { observeTrailing, stampTrailingSlot } from "./message-item-trailing";
 import { messageItem } from "./message-item.recipe";
+import { messageMultiSelect } from "./message-multi-select.recipe";
 
 const part = fixedPartFactory(messageItem);
+const multiPart = fixedPartFactory(messageMultiSelect);
 
+export const MessageMultiSelect = multiPart("MessageMultiSelect", "root");
 export const MessageItemGutter = part("MessageItemGutter", "gutter");
 export const MessageItemAvatarSlot = part("MessageItemAvatarSlot", "avatarSlot");
 export const MessageItemContinuationTime = labelledPart(

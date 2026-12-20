@@ -14,4 +14,10 @@ export const AnnouncementDialogHeader = part(
   "announcement-header",
   "header",
 );
+export const AnnouncementDialogPicture = recipePart(
+  "RaftAnnouncementDialogPicture",
+  "div",
+  "announcement-picture",
+  (className) => announcement().picture({ className }),
+);
 export const AnnouncementDialogText = part("AnnouncementDialogText", "announcement-text", "text");

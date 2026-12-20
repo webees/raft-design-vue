@@ -1,8 +1,15 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import { Table, TableBody, TableCaption, TableColumn, TableHeader, TableRow } from "./parts";
-import TableCell from "./TableCell.vue";
-import TableColgroup from "./TableColgroup.vue";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableColgroup,
+  TableColumn,
+  TableHeader,
+  TableRow,
+} from "./parts";
 import TableHead from "./TableHead.vue";
 import TableScroll from "./TableScroll.vue";
 import TableSortableHead from "./TableSortableHead.vue";

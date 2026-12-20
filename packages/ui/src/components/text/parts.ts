@@ -46,7 +46,8 @@ export const TextHeading = createSlotComponent<
   { level?: HeadingLevel; variant?: TextVariant }
 >({
   name: "RaftTextHeading",
-  tag: (props) => `h${props.level ?? 1}`,
+  tag: "h1",
+  resolveTag: (props) => `h${props.level ?? 1}`,
   dataSlot: "text-heading",
   asChild: true,
   props: {

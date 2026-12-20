@@ -1,4 +1,5 @@
 import {
+  DropdownMenuItemIndicator as RekaDropdownMenuItemIndicator,
   DropdownMenuRadioGroup as RekaDropdownMenuRadioGroup,
   DropdownMenuSeparator as RekaDropdownMenuSeparator,
 } from "reka-ui";
@@ -13,6 +14,16 @@ export const DropdownMenuRadioGroup = createRekaRadioGroup({
   dataSlot: "dropdown-menu-radio-group",
   classes: (className) => dropdownMenu().radioGroup({ class: className }),
 });
+export const DropdownMenuCheckboxItemIndicator = rekaPart(
+  "RaftDropdownMenuCheckboxItemIndicator",
+  RekaDropdownMenuItemIndicator,
+  "dropdown-menu-checkbox-item-indicator",
+);
+export const DropdownMenuRadioItemIndicator = rekaPart(
+  "RaftDropdownMenuRadioItemIndicator",
+  RekaDropdownMenuItemIndicator,
+  "dropdown-menu-radio-item-indicator",
+);
 const part = fixedPartFactory(dropdownMenu);
 
 export const DropdownMenuLabel = part("DropdownMenuLabel", "label");

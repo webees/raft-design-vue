@@ -3,6 +3,6 @@ export { default as FieldItem } from "./FieldItem.vue";
 export { default as FieldLabel } from "./FieldLabel.vue";
 export { default as FieldDescription } from "./FieldDescription.vue";
 export { default as FieldError } from "./FieldError.vue";
-export { default as FieldValidity } from "./FieldValidity.vue";
+export { FieldValidity } from "./parts";
 export { default as FieldControl } from "./FieldControl.vue";
 export { fieldVariants } from "./field.variants";

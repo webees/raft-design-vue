@@ -73,7 +73,7 @@ export const fixedPartFactory = (recipe: () => RecipeSlots) => recipeParts(recip
 export const rekaPart = (
   name: string,
   component: Component,
-  dataSlot: string,
+  dataSlot?: string,
   style?: (className?: string) => string,
 ) =>
   defineComponent({
@@ -86,10 +86,12 @@ export const rekaPart = (
         return h(
           component,
           mergeProps(rest, {
-            "data-slot": (attrs["data-slot"] as string | undefined) ?? dataSlot,
+            ...(dataSlot
+              ? { "data-slot": (attrs["data-slot"] as string | undefined) ?? dataSlot }
+              : {}),
             class: style ? style(cn(attrClass as string | undefined)) : attrClass,
           }),
-          slots.default?.(),
+          Object.keys(slots).length ? slots : undefined,
         );
       },
   });
