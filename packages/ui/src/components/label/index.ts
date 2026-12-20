@@ -1,7 +1,5 @@
 import { Label as LabelRoot } from "./parts";
-import LabelAsterisk from "./LabelAsterisk.vue";
-import LabelOptional from "./LabelOptional.vue";
-import { LabelSub } from "./parts";
+import { LabelAsterisk, LabelOptional, LabelSub } from "./parts";
 
 export const Label = Object.assign(LabelRoot, {
   Asterisk: LabelAsterisk,

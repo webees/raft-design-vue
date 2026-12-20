@@ -5,10 +5,9 @@ import ToastProvider from "./ToastProvider.vue";
 import ToastDefaultItem from "./ToastDefaultItem.vue";
 import ToastContent from "./ToastContent.vue";
 import ToastIcon from "./ToastIcon.vue";
-import ToastBody from "./ToastBody.vue";
+import { ToastActions, ToastBody } from "./parts";
 import ToastTitle from "./ToastTitle.vue";
 import ToastDescription from "./ToastDescription.vue";
-import ToastActions from "./ToastActions.vue";
 import ToastProgress from "./ToastProgress.vue";
 import {
   DEFAULT_TOAST_ACTION_TIMEOUT_MS,

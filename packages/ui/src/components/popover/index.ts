@@ -1,15 +1,20 @@
-export { PopoverBackdrop, PopoverBody, PopoverHeader, PopoverTitle } from "./parts";
+export {
+  PopoverActions,
+  PopoverAnchor,
+  PopoverBackdrop,
+  PopoverBody,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverSeparator,
+  PopoverTitle,
+  PopoverViewport,
+} from "./parts";
 export { default as Popover } from "./Popover.vue";
-export { default as PopoverActions } from "./PopoverActions.vue";
-export { default as PopoverAnchor } from "./PopoverAnchor.vue";
 export { default as PopoverArrow } from "./PopoverArrow.vue";
 export { default as PopoverClose } from "./PopoverClose.vue";
 export { default as PopoverContent } from "./PopoverContent.vue";
-export { default as PopoverDescription } from "./PopoverDescription.vue";
 export { default as PopoverPopup } from "./PopoverPopup.vue";
 export { PopoverPortal } from "./PopoverPortal";
-export { default as PopoverSeparator } from "./PopoverSeparator.vue";
 export { default as PopoverTrigger } from "./PopoverTrigger.vue";
-export { default as PopoverViewport } from "./PopoverViewport.vue";
 export { popover } from "./popover.variants";
 export type { PopoverSize } from "./popover.variants";

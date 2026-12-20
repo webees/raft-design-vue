@@ -21,3 +21,20 @@ export const Label = createSlotComponent<undefined, { size?: LabelSize; disabled
 export const LabelSub = recipePart("RaftLabelSub", "span", "label-sub", (className) =>
   labelVariants().sub({ className }),
 );
+export const LabelAsterisk = createSlotComponent({
+  name: "RaftLabelAsterisk",
+  tag: "span",
+  dataSlot: "label-asterisk",
+  as: false,
+  classes: (className) => labelVariants().asterisk({ className }),
+  fallback: () => "*",
+});
+export const LabelOptional = createSlotComponent<undefined, { label?: string }>({
+  name: "RaftLabelOptional",
+  tag: "span",
+  dataSlot: "label-optional",
+  as: false,
+  props: { label: { type: String, default: "(optional)" } },
+  classes: (className) => labelVariants().sub({ className }),
+  fallback: (props) => props.label,
+});

@@ -36,7 +36,7 @@ export type DropdownMenuLinkItemProps = InstanceType<
 >["$props"];
 export type OverlayLayerProviderProps = InstanceType<typeof OverlayLayerProvider>["$props"];
 export type PopoverActionsProps = InstanceType<
-  typeof import("./components/popover/PopoverActions.vue")["default"]
+  typeof import("./components/popover/parts")["PopoverActions"]
 >["$props"];
 export type PopoverBodyProps = InstanceType<
   typeof import("./components/popover/parts")["PopoverBody"]

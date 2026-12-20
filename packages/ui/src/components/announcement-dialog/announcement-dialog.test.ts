@@ -5,10 +5,10 @@ import AnnouncementDialogBody from "./AnnouncementDialogBody.vue";
 import {
   AnnouncementDialogFooter,
   AnnouncementDialogHeader,
+  AnnouncementDialogPicture,
   AnnouncementDialogText,
 } from "./parts";
 import AnnouncementDialogLabel from "./AnnouncementDialogLabel.vue";
-import AnnouncementDialogPicture from "./AnnouncementDialogPicture.vue";
 import AnnouncementDialogSecondaryAction from "./AnnouncementDialogSecondaryAction.vue";
 
 describe("announcement-dialog", () => {

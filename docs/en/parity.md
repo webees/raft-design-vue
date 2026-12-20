@@ -43,8 +43,8 @@ Measured on 2026-11-22 with Bun 1.4.4 / Node 22:
 | Tests       | 413                                  |
 | Type check  | clean (`vue-tsc --noEmit`)           |
 | API surface | 960 / 960                            |
-| Library     | 1806.8 kB raw, 286.0 kB gzip         |
-| Docs bundle | 4121.8 kB total, 1602.5 kB gzip      |
+| Library     | 1770.7 kB raw, 286.0 kB gzip         |
+| Docs bundle | 4121.0 kB total, 1602.7 kB gzip      |
 
 ### Source baseline
 
@@ -53,9 +53,9 @@ excluded), measured on 2026-11-22:
 
 | Metric                                          | Value             |
 | ----------------------------------------------- | ----------------- |
-| Source lines                                    | 44,357            |
-| `components/` lines                             | 40,021            |
-| `lib/` lines                                    | 4,152             |
+| Source lines                                    | 43,926            |
+| `components/` lines                             | 39,581            |
+| `lib/` lines                                    | 4,161             |
 | Copy-paste clones (jscpd, 10 lines / 70 tokens) | 0                 |
 | Copy-paste clones (jscpd, 6 lines / 40 tokens)  | 0                 |
 | Duplicated lines / tokens (6/40)                | 0.00% / 0.00%     |

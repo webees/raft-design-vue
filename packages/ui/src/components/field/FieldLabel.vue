@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { fieldVariants } from "./field.variants";
 import { useFieldContext } from "./field-context";
-import LabelAsterisk from "../label/LabelAsterisk.vue";
-import LabelOptional from "../label/LabelOptional.vue";
+import { LabelAsterisk, LabelOptional } from "../label/parts";
 
 defineOptions({ name: "RaftFieldLabel", inheritAttrs: false });
 

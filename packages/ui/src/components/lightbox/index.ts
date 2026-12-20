@@ -1,5 +1,4 @@
 export { default as Lightbox } from "./Lightbox.vue";
-export { default as LightboxTrigger } from "./LightboxTrigger.vue";
 export { LightboxPortal } from "./LightboxPortal";
 export { default as LightboxContent } from "./LightboxContent.vue";
 export { default as LightboxBody } from "./LightboxBody.vue";
@@ -21,6 +20,7 @@ export {
   LightboxThumbnailStrip,
   LightboxTitle,
   LightboxToolbar,
+  LightboxTrigger,
 } from "./lightbox-parts";
 
 export { lightbox, type LightboxVariants } from "./lightbox.recipe";

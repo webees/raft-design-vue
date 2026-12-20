@@ -1,4 +1,19 @@
-import { fixedPartFactory } from "../../lib/slot-part";
+import {
+  DialogDescription as RekaDialogDescription,
+  DialogTrigger as RekaDialogTrigger,
+} from "reka-ui";
+
+import { fixedPartFactory, rekaPart } from "../../lib/slot-part";
 import { dialog } from "./dialog.variants";
 
-export const DialogFooterNote = fixedPartFactory(dialog)("DialogFooterNote", "footerNote", "p");
+const part = fixedPartFactory(dialog);
+
+export const DialogDescription = rekaPart(
+  "RaftDialogDescription",
+  RekaDialogDescription,
+  "dialog-description",
+  (className) => dialog().description({ className }),
+);
+export const DialogFooterActions = part("DialogFooterActions", "footerActions");
+export const DialogFooterNote = part("DialogFooterNote", "footerNote", "p");
+export const DialogTrigger = rekaPart("RaftDialogTrigger", RekaDialogTrigger, "dialog-trigger");

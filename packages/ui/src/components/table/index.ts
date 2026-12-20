@@ -1,6 +1,13 @@
-export { Table, TableBody, TableCaption, TableColumn, TableHeader, TableRow } from "./parts";
-export { default as TableCell } from "./TableCell.vue";
-export { default as TableColgroup } from "./TableColgroup.vue";
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableColgroup,
+  TableColumn,
+  TableHeader,
+  TableRow,
+} from "./parts";
 export { default as TableHead } from "./TableHead.vue";
 export { default as TableScroll } from "./TableScroll.vue";
 export { default as TableSortableHead } from "./TableSortableHead.vue";
