@@ -70,6 +70,7 @@ lightbox/compositions/document-preview-shell
 ## Behavior
 
 - A lightbox appears and disappears without animation, like the other centered overlays ([Motion](../foundations/motion.md#usage)).
+- Mounted already open (`open` or `defaultOpen`), it opens one commit after it mounted, before the first paint, as [Dialog](dialog.md#behavior) does, so overlays mounted open together still stack in their order.
 - Esc, the close button, a click on the scrim and Cmd+W (Ctrl+W) close it. Cmd+W closes the lightbox, not the browser tab; pass `closeOnModW={false}` to leave the shortcut to the browser.
 - With a popup or a dialog open inside the lightbox, Esc closes only that, and the next Esc the lightbox. Cmd+W closes the whole lightbox, whatever is open inside it.
 - The close button and the bars keep clear of the phone's safe areas. So does what `LightboxBody` holds, at the bottom and the sides (`env(safe-area-inset-*)` on its content, not on the body), while the body and its scrollbar reach the window's edges: on a phone held sideways a wide file doesn't run under the notch, and its end isn't under the home bar.
@@ -108,6 +109,7 @@ A layer of your own (a popup that isn't raft-ui's, a portal you render yourself)
 - Don't build a media viewer from a Dialog, and don't put anything other than media or a file preview in a Lightbox.
 - Give the lightbox one close button, at the top right ([Navigation](../patterns/navigation.md#closing)).
 - In the toolbar, a framed button ends its shape on the 16px margin; a frameless icon button, as the last action or the close, ends its icon box there and its hit area hangs past it ([Alignment](../foundations/alignment.md#the-ends-of-a-header)).
+- What opened the lightbox may give it one action of its own, such as Change avatar on a profile's avatar: one labelled button in `LightboxActions`, not an icon, since it isn't one of a file's usual actions. Pressing it closes the lightbox first, then runs the action, so the dialog or picker it opens never stands over the viewer and focus goes back to the page rather than into a closed lightbox. One at most: more belong where the item is, not in its viewer.
 - In Raft Chat every file opens in the attachment shell, images included, so each file type has the same toolbar ([File viewer](overview.md#file-viewer)).
 - Don't give a lightbox or its parts a z-index of your own: raft-ui sets the order of the lightbox, the dialogs, the toasts and the popups inside it ([Layer order](../foundations/elevation.md#layer-order)), and a number of the app's own puts the lightbox above or below popups it doesn't know about.
 - Don't add colors or lines beyond the scrim, the info bar and the toolbar ([Built from existing parts](overview.md#built-from-existing-parts)).
