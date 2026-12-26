@@ -19,7 +19,7 @@ const rootClass = computed(() =>
     :as="as"
     :as-child="asChild"
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="panel-notice"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'panel-notice'"
     :data-status="status"
     :class="rootClass"
   >

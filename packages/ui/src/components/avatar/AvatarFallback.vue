@@ -12,7 +12,7 @@ const fallbackClass = computed(() =>
 <template>
   <AvatarFallback
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="avatar-fallback"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'avatar-fallback'"
     :class="fallbackClass"
   >
     <slot>
@@ -108,15 +108,7 @@ const fallbackClass = computed(() =>
             stroke="none"
           />
           <circle
-            cx="14.111"
-            cy="4.972"
-            r=".75"
-            fill="currentColor"
-            data-stroke="none"
-            stroke="none"
-          />
-          <circle
-            cx="16.111"
+            cx="16.11"
             cy="10.414"
             r=".75"
             fill="currentColor"
@@ -124,8 +116,8 @@ const fallbackClass = computed(() =>
             stroke="none"
           />
           <circle
-            cx="14.111"
-            cy="13.027"
+            cx="15.028"
+            cy="4.973"
             r=".75"
             fill="currentColor"
             data-stroke="none"
@@ -133,23 +125,7 @@ const fallbackClass = computed(() =>
           />
           <circle
             cx="10.414"
-            cy="16.111"
-            r=".75"
-            fill="currentColor"
-            data-stroke="none"
-            stroke="none"
-          />
-          <circle
-            cx="7.586"
-            cy="16.111"
-            r=".75"
-            fill="currentColor"
-            data-stroke="none"
-            stroke="none"
-          />
-          <circle
-            cx="10.414"
-            cy="1.889"
+            cy="1.89"
             r=".75"
             fill="currentColor"
             data-stroke="none"

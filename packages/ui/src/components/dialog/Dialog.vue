@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { DialogRoot } from "reka-ui";
 import { OverlayLayer } from "../../lib/overlay-depth";
+import { useOpenAfterMount } from "../../lib/use-open-after-mount";
 
 defineOptions({ name: "RaftDialog", inheritAttrs: false });
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     open?: boolean;
     defaultOpen?: boolean;
@@ -16,15 +17,16 @@ withDefaults(
 const emit = defineEmits<{
   "update:open": [open: boolean];
 }>();
+const openProps = useOpenAfterMount(props, (open) => emit("update:open", open));
 </script>
 
 <template>
   <DialogRoot
-    :open="open"
-    :default-open="defaultOpen"
+    :open="openProps.open.value"
+    :default-open="openProps.defaultOpen"
     :modal="modal"
     data-slot="dialog"
-    @update:open="emit('update:open', $event)"
+    @update:open="openProps.handleOpenChange"
   >
     <OverlayLayer kind="dialog" :modal="modal !== false">
       <slot />

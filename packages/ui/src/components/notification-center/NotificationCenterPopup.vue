@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { PopoverContent, PopoverPortal } from "reka-ui";
+import { PopoverContent } from "reka-ui";
+import { PopoverPortal } from "../popover/PopoverPortal";
 
 import { notificationCenter } from "./notification-center.recipe";
-import {
-  BASE_COLLISION_PADDING,
-  useContentCollision,
-  type PopupPositionerProps,
-} from "../../lib/frame-insets";
-import { omitAttrs } from "../../lib/attrs";
+import { BASE_COLLISION_PADDING, type PopupPositionerProps } from "../../lib/frame-insets";
+import { usePopupPositioner } from "../../lib/popup-positioner";
+import { cn } from "../../lib/cn";
 
 defineOptions({ name: "RaftNotificationCenterPopup", inheritAttrs: false });
 
@@ -38,42 +36,40 @@ const props = withDefaults(
 
 const attrs = useAttrs();
 const PHONE_INSET = 8;
-const { bindings, ref: setPositioner } = useContentCollision(props, {
+const { bindings, setPositioner } = usePopupPositioner(props, {
   container: () => props.portalTo,
   defaultPadding: () => (props.viewport === "mobile" ? PHONE_INSET : BASE_COLLISION_PADDING),
 });
-const popupClass = computed(() =>
-  notificationCenter({ size: props.size, viewport: props.viewport }).popup({
-    class: props.class,
-  }),
+const positionerClass = computed(() =>
+  cn(
+    "isolate z-popup outline-none data-anchor-hidden:invisible data-anchor-hidden:pointer-events-none",
+    notificationCenter({ size: props.size, viewport: props.viewport }).popup({
+      class: props.class,
+    }),
+  ),
 );
 const ariaLabel = computed(
   () => (attrs["aria-label"] as string | undefined) ?? "Notification center",
 );
-const positionerAttrs = computed(() => omitAttrs(attrs, "class"));
 const onOpenAutoFocus = (event: Event) => {
   if (!props.initialFocus) event.preventDefault();
 };
 </script>
 
 <template>
-  <PopoverPortal :to="portalTo" data-raft-ui-overlay="">
+  <PopoverPortal :to="portalTo">
     <PopoverContent
       :ref="setPositioner"
-      v-bind="{ ...positionerAttrs, ...bindings }"
+      v-bind="{ ...attrs, ...bindings }"
       @open-auto-focus="onOpenAutoFocus"
-      class="isolate z-popup outline-none"
+      :reference="anchor ?? undefined"
+      :aria-label="ariaLabel"
+      data-slot="notification-center-popup"
+      :data-size="size"
+      :data-viewport="viewport"
+      :class="positionerClass"
     >
-      <div
-        role="dialog"
-        :aria-label="ariaLabel"
-        data-slot="notification-center-popup"
-        :data-size="size"
-        :data-viewport="viewport"
-        :class="popupClass"
-      >
-        <slot />
-      </div>
+      <slot />
     </PopoverContent>
   </PopoverPortal>
 </template>

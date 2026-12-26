@@ -1,3 +1,4 @@
+import { LIST_POPUP_MAX_HEIGHT } from "../../lib/list-popup";
 import { tv } from "../../lib/tv";
 import type { VariantProps } from "../../lib/tv";
 
@@ -40,7 +41,9 @@ export const select = tv({
     sizerLabel: ["whitespace-nowrap font-semibold"],
     sizerPlaceholder: ["whitespace-nowrap font-medium"],
     content: [
-      "relative isolate z-popup max-h-(--available-height)",
+      "relative isolate z-popup",
+      LIST_POPUP_MAX_HEIGHT,
+      "data-anchor-hidden:invisible data-anchor-hidden:pointer-events-none",
       "min-w-[max(var(--anchor-width),220px)]",
       "max-w-[min(var(--available-width),max(var(--anchor-width),24rem))]",
       "overflow-hidden rounded-container bg-layer-popover p-1 text-foreground",

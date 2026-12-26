@@ -7,6 +7,7 @@ import {
   DROP_GLIDE,
   ORIGIN_OPACITY,
 } from "../../lib/drag-constants";
+import { ownerWindow } from "../../lib/owner-window";
 
 export {
   DRAG_KEYBOARD_OFFSET_PX,
@@ -52,9 +53,8 @@ export function resetDragPointer() {
  * `resize`: unlike a synthetic Escape, it cannot be swallowed by an app's own
  * Escape handler.
  */
-export function cancelDrag() {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new Event("resize"));
+export function cancelDrag(view = typeof window === "undefined" ? null : window) {
+  view?.dispatchEvent(new Event("resize"));
 }
 
 export type DragTransform = { x: number; y: number; scaleX?: number; scaleY?: number };
@@ -113,8 +113,8 @@ export function useDragSiblingTransition() {
   return computed(() => (reduced.value ? null : DRAG_SIBLING_TRANSITION));
 }
 
-function scrollable(element: Element) {
-  const style = getComputedStyle(element);
+function scrollable(element: Element, view: Window) {
+  const style = view.getComputedStyle(element);
   return {
     x: /(auto|scroll)/.test(style.overflowX) && element.scrollWidth > element.clientWidth,
     y: /(auto|scroll)/.test(style.overflowY) && element.scrollHeight > element.clientHeight,
@@ -134,11 +134,13 @@ function scrollDelta(start: number, end: number, at: number, position: number, m
 }
 
 /** Scrolls the nearest area under the point that can still scroll toward the edge it is near. */
-export function autoScrollAt(x: number, y: number) {
-  if (typeof document === "undefined") return;
-  let element = document.elementFromPoint(x, y);
-  while (element && element !== document.documentElement && element !== document.body) {
-    const can = scrollable(element);
+export function autoScrollAt(x: number, y: number, targetDocument?: Document) {
+  const doc = targetDocument ?? (typeof document === "undefined" ? null : document);
+  if (!doc) return;
+  const view = ownerWindow(doc);
+  let element = doc.elementFromPoint(x, y);
+  while (element && element !== doc.documentElement && element !== doc.body) {
+    const can = scrollable(element, view);
     if (can.x || can.y) {
       const rect = element.getBoundingClientRect();
       const dy = can.y
@@ -165,13 +167,13 @@ export function autoScrollAt(x: number, y: number) {
     element = element.parentElement;
   }
 
-  const page = document.scrollingElement ?? document.documentElement;
+  const page = doc.scrollingElement ?? doc.documentElement;
   const dy = scrollDelta(
     0,
-    window.innerHeight,
+    view.innerHeight,
     y,
     page.scrollTop,
-    page.scrollHeight - window.innerHeight - 1,
+    page.scrollHeight - view.innerHeight - 1,
   );
-  if (dy) window.scrollBy(0, dy);
+  if (dy) view.scrollBy(0, dy);
 }

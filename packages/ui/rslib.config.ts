@@ -8,12 +8,11 @@ export default defineConfig({
     {
       source: {
         entry: {
-          index: "./src/index.ts",
-          wip: "./src/wip.ts",
+          index: ["./src/**", "!./src/**/*.test.ts", "!./src/**/*.css"],
         },
       },
       format: "esm",
-      bundle: true,
+      bundle: false,
       dts: false,
       output: {
         target: "web",

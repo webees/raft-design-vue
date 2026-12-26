@@ -35,6 +35,10 @@
   color: inherit;
   font: inherit;
 }
+.r-combobox-select__input:not(:focus),
+.r-combobox-select__input:read-only {
+  text-overflow: ellipsis;
+}
 .r-combobox-select__input::placeholder {
   color: var(--foreground-hint);
 }
@@ -150,12 +154,22 @@
   isolation: isolate;
   outline: 0;
 }
+.r-combobox-select__positioner[data-anchor-hidden] {
+  visibility: hidden;
+  pointer-events: none;
+}
 .r-combobox-select__popup {
   box-sizing: border-box;
   width: var(--anchor-width, max-content);
   min-width: 13.75rem;
   max-width: var(--available-width);
-  max-height: min(var(--available-height), max(24rem, var(--combobox-select-list-max-height, 0px)));
+  display: flex;
+  flex-direction: column;
+  max-height: min(
+    calc(var(--available-height) - 4px),
+    calc(var(--popup-list-min-height) + (100vh - var(--available-height)) * 10000),
+    max(24rem, var(--combobox-select-list-max-height, 0px))
+  );
   overflow: hidden;
   border: 0;
   border-radius: var(--radius-container);

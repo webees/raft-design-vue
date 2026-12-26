@@ -5,3 +5,7 @@ export { TooltipPortal } from "./TooltipPortal";
 export { default as TooltipProvider } from "./TooltipProvider.vue";
 export { default as TooltipTrigger } from "./TooltipTrigger.vue";
 export { tooltip } from "./tooltip.variants";
+export {
+  LONG_PRESS_OWNER_ATTRIBUTE,
+  TOOLTIP_LONG_PRESS_ATTRIBUTE,
+} from "./tooltip-touch";

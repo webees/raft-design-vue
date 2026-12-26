@@ -5,9 +5,12 @@ import { messageCard } from "../message-embed/message-embed.variants";
 export const previewCard = tv({
   slots: {
     trigger: [],
-    positioner: ["isolate z-popup outline-none"],
+    positioner: [
+      "isolate z-popup outline-none",
+      "data-anchor-hidden:invisible data-anchor-hidden:pointer-events-none",
+    ],
     popup: [
-      "max-h-(--available-height) min-w-[220px] overflow-hidden",
+      "flex max-h-(--available-height) min-w-[220px] flex-col overflow-hidden",
       "outline-none",
       "origin-(--transform-origin) transform-gpu opacity-100 will-change-[transform,opacity]",
       "transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]",
@@ -20,13 +23,14 @@ export const previewCard = tv({
       "rounded-container bg-layer-popover text-foreground",
       "shadow-float ring-1 ring-line-seam",
     ],
-    header: ["flex items-start gap-3", "px-4 pt-4 pb-3 last:pb-4"],
-    separator: ["border-t", "border-line-hairline"],
+    header: ["flex shrink-0 items-start gap-3", "px-4 pt-4 pb-3 last:pb-4"],
+    separator: ["shrink-0 border-t", "border-line-hairline"],
     title: ["m-0 truncate", "font-sans text-headline font-bold text-foreground"],
     description: [
       "m-0 truncate",
-      "px-4 py-3 last:pb-4 font-sans text-callout text-foreground-muted",
+      "shrink-0 px-4 py-3 last:pb-4 font-sans text-callout text-foreground-muted",
     ],
+    bodyScroll: ["min-h-0"],
     arrow: popupArrowClasses,
   },
   variants: {

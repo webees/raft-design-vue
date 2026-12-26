@@ -7,13 +7,18 @@
  * collision boundary where it is portaled to the body, not by its padding.
  */
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
+import { nextTick } from "vue";
+import type { PopupBoundaryRect } from "./popup-boundary";
 
 import {
   NO_FRAME_INSETS,
+  anchorReachesFrameBand,
   frameCollision,
+  frameCollisionBoundary,
   frameCollisionPadding,
   frameInsetsFrom,
   readFrameInsets,
+  useFrameInsets,
 } from "./frame-insets";
 
 const root = document.documentElement;
@@ -144,15 +149,15 @@ describe("frameCollision", () => {
     const width = vi.spyOn(root, "clientWidth", "get").mockReturnValue(1280);
     const height = vi.spyOn(root, "clientHeight", "get").mockReturnValue(800);
     const { collisionPadding, collisionBoundary } = frameCollision(5, undefined, insets, 8);
-    expect(collisionPadding).toEqual({ top: 8, right: 8, bottom: 5, left: 8 });
-    expect(collisionBoundary).toEqual({ x: 70, y: 40, width: 1280 - 206, height: 760 });
+    expect(collisionPadding).toEqual({ top: 8, right: 5, bottom: 5, left: 5 });
+    expect(collisionBoundary).toEqual({ x: 73, y: 40, width: 1280 - 212, height: 760 });
     width.mockRestore();
     height.mockRestore();
     expect(frameCollision({ left: 100 }, undefined, insets, 0).collisionPadding).toEqual({
       top: 0,
       right: 0,
       bottom: 0,
-      left: 30,
+      left: 100,
     });
   });
 
@@ -177,7 +182,7 @@ describe("frameCollision", () => {
     const own = document.createElement("div");
     const insets = { top: 32, right: 140, bottom: 0, left: 0 };
     expect(frameCollision(5, own, insets, 8)).toEqual({
-      collisionPadding: { top: 40, right: 148, bottom: 5, left: 5 },
+      collisionPadding: { top: 40, right: 5, bottom: 5, left: 5 },
       collisionBoundary: own,
     });
   });
@@ -185,7 +190,7 @@ describe("frameCollision", () => {
   it("keeps the padding path inside a scroller, and for any ref", () => {
     const insets = { top: 40, right: 136, bottom: 0, left: 70 };
     const container = containerInScroller();
-    const padded = { top: 48, right: 144, bottom: 8, left: 78 };
+    const padded = { top: 48, right: 8, bottom: 8, left: 8 };
     expect(frameCollision(8, undefined, insets, 8, container)).toEqual({
       collisionPadding: padded,
       collisionBoundary: undefined,
@@ -210,5 +215,98 @@ describe("frameCollision", () => {
     for (const container of [undefined, null, document.body, document.documentElement]) {
       expect(frameCollision(8, undefined, insets, 8, container).collisionBoundary).toBeDefined();
     }
+  });
+});
+
+describe("frameCollisionBoundary", () => {
+  const rect = (boundary: ReturnType<typeof frameCollisionBoundary>) =>
+    boundary as PopupBoundaryRect;
+
+  it("keeps the top band across the window but applies corners only at the band", () => {
+    const insets = { top: 28, right: 138, bottom: 0, left: 95 };
+    vi.spyOn(root, "clientWidth", "get").mockReturnValue(1000);
+    vi.spyOn(root, "clientHeight", "get").mockReturnValue(800);
+
+    const outside = rect(frameCollisionBoundary(insets, undefined, undefined, () => false, 8, 8));
+    expect(outside).toEqual({
+      x: 0,
+      y: 28,
+      width: 1000,
+      height: 772,
+    });
+
+    const inside = rect(frameCollisionBoundary(insets, undefined, undefined, () => true, 8, 8));
+    expect(inside).toEqual({
+      x: 95,
+      y: 28,
+      width: 1000 - 95 - 138,
+      height: 772,
+    });
+
+    const ownPadding = rect(
+      frameCollisionBoundary(insets, undefined, undefined, () => true, 120, 8),
+    );
+    expect(ownPadding.x).toBe(0);
+    expect(ownPadding.width).toBe(1000 - 26);
+  });
+
+  it("reads the corners and top band from each placement's insets", () => {
+    vi.spyOn(root, "clientWidth", "get").mockReturnValue(1000);
+    let insets = { top: 28, right: 0, bottom: 0, left: 0 };
+    const boundary = rect(
+      frameCollisionBoundary(
+        insets,
+        () => insets,
+        undefined,
+        () => true,
+        8,
+        8,
+      ),
+    );
+    expect(boundary.x).toBe(0);
+    insets = { top: 44, right: 138, bottom: 0, left: 95 };
+    expect(boundary.x).toBe(95);
+    expect(boundary.y).toBe(44);
+    expect(boundary.width).toBe(1000 - 233);
+  });
+});
+
+describe("anchorReachesFrameBand", () => {
+  it("follows the anchor's top edge and stays false without an anchor", () => {
+    const anchor = document.createElement("button");
+    anchor.getBoundingClientRect = () => ({ top: 10, right: 10, bottom: 20, left: 0 }) as DOMRect;
+    document.body.append(anchor);
+    const reaches = anchorReachesFrameBand(
+      () => null,
+      () => anchor,
+    );
+    expect(reaches(28)).toBe(true);
+    anchor.getBoundingClientRect = () => ({ top: 40, right: 10, bottom: 50, left: 0 }) as DOMRect;
+    expect(reaches(28)).toBe(false);
+    expect(reaches(0)).toBe(false);
+    const reachesNothing = anchorReachesFrameBand(
+      () => null,
+      () => undefined,
+    );
+    expect(reachesNothing(28)).toBe(false);
+    const virtual = {
+      getBoundingClientRect: () => ({ top: 20, right: 0, bottom: 20, left: 0 }),
+    };
+    const reachesVirtual = anchorReachesFrameBand(
+      () => null,
+      () => virtual,
+    );
+    expect(reachesVirtual(28)).toBe(true);
+  });
+});
+
+describe("useFrameInsets", () => {
+  it("refreshes when the window resizes", async () => {
+    const insets = useFrameInsets();
+    expect(insets.value).toEqual(NO_FRAME_INSETS);
+    setInsets({ top: "28px", start: "95px", end: "138px" });
+    window.dispatchEvent(new Event("resize"));
+    await nextTick();
+    expect(insets.value).toEqual({ top: 28, right: 138, bottom: 0, left: 95 });
   });
 });

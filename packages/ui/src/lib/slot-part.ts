@@ -1,7 +1,12 @@
-import { createSlotComponent, type SlotComponentOptions } from "./create-slot-component";
-import { defineComponent, h, mergeProps, type Component } from "vue";
+import {
+  createSlotComponent,
+  type FixedSlotPartProps,
+  type SlotComponentOptions,
+} from "./create-slot-component";
+import { defineComponent, h, mergeProps, type Component, type DefineComponent } from "vue";
 
 import { cn } from "./cn";
+import { helperTextContent, helperTextSlot } from "./helper-text";
 
 interface SlotPartOptions {
   name: string;
@@ -11,15 +16,20 @@ interface SlotPartOptions {
   type?: "button" | "submit" | "reset";
   /** Attributes the part always renders, e.g. `aria-live` or fit registration. */
   rootProps?: () => Record<string, unknown>;
+  helperText?: string;
 }
 
-export function createSlotPart({ className, type, ...rest }: SlotPartOptions) {
+export function createSlotPart({
+  className,
+  type,
+  ...rest
+}: SlotPartOptions): DefineComponent<FixedSlotPartProps> {
   return createSlotComponent({
     ...rest,
     as: false,
     classes: className,
     defaultType: type,
-  });
+  }) as unknown as DefineComponent<FixedSlotPartProps>;
 }
 
 /** Shorthand for parts whose only variation is one caller-class-aware recipe lookup. */
@@ -28,7 +38,8 @@ export const recipePart = (
   tag: string,
   dataSlot: string,
   style: (className?: string) => string,
-) => createSlotPart({ name, tag, dataSlot, className: style });
+  helperText?: string,
+) => createSlotPart({ name, tag, dataSlot, className: style, helperText });
 
 type SlotClass = (options?: { class?: string }) => string;
 type RecipeSlots = Record<string, unknown>;
@@ -75,6 +86,7 @@ export const rekaPart = (
   component: Component,
   dataSlot?: string,
   style?: (className?: string) => string,
+  helperText?: string,
 ) =>
   defineComponent({
     name,
@@ -83,6 +95,12 @@ export const rekaPart = (
       (_, { attrs, slots }) =>
       () => {
         const { class: attrClass, ...rest } = attrs;
+        const helper = helperText ? helperTextSlot(helperText, slots.default?.()) : undefined;
+        const renderSlots = helper
+          ? { ...slots, default: () => [helperTextContent(helper.children)] }
+          : Object.keys(slots).length
+            ? slots
+            : undefined;
         return h(
           component,
           mergeProps(rest, {
@@ -90,8 +108,11 @@ export const rekaPart = (
               ? { "data-slot": (attrs["data-slot"] as string | undefined) ?? dataSlot }
               : {}),
             class: style ? style(cn(attrClass as string | undefined)) : attrClass,
+            ...(helper
+              ? { "data-why": helper["data-why"], "data-about": helper["data-about"] }
+              : {}),
           }),
-          Object.keys(slots).length ? slots : undefined,
+          renderSlots,
         );
       },
   });

@@ -2,8 +2,14 @@
 import { DialogRoot } from "reka-ui";
 
 import { OverlayLayer } from "../../lib/overlay-depth";
+import { usePortalWindow } from "../../lib/portal-container";
 import { useControlledState, useIsControlled } from "../../lib/use-controlled-state";
-import { createLightboxDepth, provideLightboxModal, type LightboxModal } from "./lightbox-context";
+import {
+  createLightboxDepth,
+  provideLightboxModal,
+  provideLightboxOpen,
+  type LightboxModal,
+} from "./lightbox-context";
 
 defineOptions({ name: "RaftLightbox", inheritAttrs: false });
 
@@ -33,8 +39,14 @@ const isOpen = useControlledState(
 const modal = computed(() => props.modal);
 const controlled = useIsControlled("open");
 const openProps = computed(() => (controlled.value ? { open: props.open === true } : {}));
+const portalWindow = usePortalWindow();
+const eventWindow = computed(
+  () => portalWindow.value ?? (typeof window === "undefined" ? undefined : window),
+);
+let keyWindow: Window | undefined;
 
 provideLightboxModal(modal);
+provideLightboxOpen(isOpen);
 const depth = createLightboxDepth();
 
 function handleOpenChange(value: boolean) {
@@ -49,20 +61,23 @@ function onKeydown(event: KeyboardEvent) {
     handleOpenChange(false);
   }
 }
+function detachKeydown() {
+  keyWindow?.removeEventListener("keydown", onKeydown, true);
+  keyWindow = undefined;
+}
 
 watch(
-  isOpen,
-  (open) => {
-    if (typeof window === "undefined") return;
-    if (open) window.addEventListener("keydown", onKeydown, true);
-    else window.removeEventListener("keydown", onKeydown, true);
+  [isOpen, eventWindow],
+  ([open, view]) => {
+    detachKeydown();
+    if (!open || !view) return;
+    keyWindow = view;
+    view.addEventListener("keydown", onKeydown, true);
   },
   { immediate: true },
 );
 
-onBeforeUnmount(() => {
-  if (typeof window !== "undefined") window.removeEventListener("keydown", onKeydown, true);
-});
+onBeforeUnmount(detachKeydown);
 
 defineExpose({
   depth,
@@ -74,7 +89,7 @@ defineExpose({
   <DialogRoot
     v-bind="{ ...$attrs, ...openProps }"
     :default-open="props.defaultOpen"
-    :modal="modal === true"
+    :modal="modal !== false"
     @update:open="handleOpenChange"
   >
     <OverlayLayer kind="dialog" :modal="true">

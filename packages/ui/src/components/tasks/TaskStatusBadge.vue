@@ -15,6 +15,7 @@ withDefaults(
   { size: "default", loading: false },
 );
 const attrs = useAttrs();
+const slotName = computed(() => (attrs["data-slot"] as string | undefined) ?? "task-status-badge");
 </script>
 
 <template>
@@ -23,8 +24,7 @@ const attrs = useAttrs();
     :status="status"
     :size="size"
     :loading="loading"
-    data-slot="task-status-badge"
-    :data-status="status"
+    :data-slot="slotName"
   >
     <TaskStatusIcon :status="status" />
     <slot />

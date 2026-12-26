@@ -6,22 +6,47 @@ interface TokenEntry {
   value: string;
 }
 
+const nonTokenKeys = new Set(["$type", "$description", "$extensions", "$schema", "$filePath"]);
+
+const displayValue = (value: unknown): string => {
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  if (
+    value &&
+    typeof value === "object" &&
+    "colorSpace" in value &&
+    "components" in value &&
+    Array.isArray(value.components)
+  ) {
+    const alpha = "alpha" in value && typeof value.alpha === "number" ? ` / ${value.alpha}` : "";
+    return `${value.colorSpace}(${value.components.join(" ")}${alpha})`;
+  }
+  return JSON.stringify(value);
+};
+
+const collectEntries = (
+  value: Record<string, unknown>,
+  path: string[] = [],
+  entries: TokenEntry[] = [],
+) => {
+  if ("$value" in value) {
+    const name = path.join("-").replace(/^\$root(?:-|$)/, "") || "root";
+    entries.push({ name, value: displayValue(value.$value) });
+    return entries;
+  }
+  for (const [key, child] of Object.entries(value)) {
+    if (nonTokenKeys.has(key) || !child || typeof child !== "object") continue;
+    collectEntries(child as Record<string, unknown>, [...path, key], entries);
+  }
+  return entries;
+};
+
 const groups = computed(() => {
   const output: { group: string; entries: TokenEntry[] }[] = [];
   for (const [group, raw] of Object.entries(tokens)) {
     if (!raw || typeof raw !== "object" || group.startsWith("$")) continue;
-    const entries: TokenEntry[] = [];
-    for (const [name, value] of Object.entries(raw as Record<string, unknown>)) {
-      if (typeof value === "string") {
-        entries.push({ name, value });
-      } else if (value && typeof value === "object") {
-        for (const [nested, nestedValue] of Object.entries(value as Record<string, unknown>)) {
-          if (typeof nestedValue === "string") {
-            entries.push({ name: `${name}-${nested}`, value: nestedValue });
-          }
-        }
-      }
-    }
+    const entries = collectEntries(raw as Record<string, unknown>);
     if (entries.length) output.push({ group, entries });
   }
   return output;

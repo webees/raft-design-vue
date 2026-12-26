@@ -12,8 +12,17 @@ export default defineConfig({
     maxWorkers: 4,
     testTimeout: 20_000,
     hookTimeout: 20_000,
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+    exclude: ["src/**/*.browser.test.ts"],
     setupFiles: ["src/test/setup.ts"],
     css: false,
+    coverage: {
+      thresholds: {
+        statements: 75,
+        branches: 60,
+        functions: 74,
+        lines: 77,
+      },
+    },
   },
 });

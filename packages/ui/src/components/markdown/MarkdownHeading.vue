@@ -17,7 +17,7 @@ const headingClass = computed(() =>
     :is="tag"
     v-bind="{ ...attrs, class: undefined }"
     :class="headingClass"
-    data-slot="markdown-heading"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'markdown-heading'"
   >
     <slot />
   </component>

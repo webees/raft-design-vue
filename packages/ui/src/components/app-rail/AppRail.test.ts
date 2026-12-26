@@ -46,6 +46,7 @@ describe("AppRail", () => {
     const items = wrapper.findAll("[data-slot=app-rail-item]");
     expect(items[1]?.attributes("data-selected")).toBe("true");
     expect(items[1]?.attributes("aria-pressed")).toBe("true");
+    expect(items[2]?.attributes("aria-pressed")).toBeUndefined();
     expect(items[2]?.attributes("disabled")).toBeDefined();
     expect(items[2]?.attributes("data-disabled")).toBe("true");
   });
@@ -66,6 +67,15 @@ describe("AppRail", () => {
     expect(indicator.attributes("data-size")).toBe("sm");
   });
 
+  it("lets callers override static part slots and explicit selection", () => {
+    const header = mount(AppRailHeader, { attrs: { "data-slot": "custom-header" } });
+    expect(header.attributes("data-slot")).toBe("custom-header");
+
+    const item = mount(AppRailItem, { props: { selected: false }, slots: { default: () => "R" } });
+    expect(item.attributes("aria-pressed")).toBe("false");
+    expect(item.attributes("data-selected")).toBeUndefined();
+  });
+
   it("supports rendering an anchor instead of a button", () => {
     const wrapper = mount(AppRailItem, {
       props: { nativeButton: false, as: "a", href: "#tasks" },
@@ -74,5 +84,24 @@ describe("AppRail", () => {
     });
     expect(wrapper.element.tagName).toBe("A");
     expect(wrapper.attributes("aria-pressed")).toBeUndefined();
+  });
+
+  it("forwards selection semantics to an asChild element and lets attrs win", () => {
+    const wrapper = mount(AppRailItem, {
+      props: { asChild: true, selected: true },
+      attrs: {
+        "aria-pressed": "mixed",
+        "data-disabled": "author",
+        "data-slot": "custom-item",
+      },
+      slots: {
+        default: () => h("a", { href: "#tasks" }, "Tasks"),
+      },
+    });
+    expect(wrapper.element.tagName).toBe("A");
+    expect(wrapper.attributes("type")).toBe("button");
+    expect(wrapper.attributes("aria-pressed")).toBe("mixed");
+    expect(wrapper.attributes("data-disabled")).toBe("author");
+    expect(wrapper.attributes("data-slot")).toBe("custom-item");
   });
 });

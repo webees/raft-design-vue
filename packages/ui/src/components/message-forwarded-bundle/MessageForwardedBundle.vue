@@ -34,7 +34,6 @@ const rootClass = computed(() => styles.value.root({ class: attrs.class as strin
 function toggle() {
   touched.value = true;
   const next = !collapsed.value;
-  if (!foldable.value) return;
   if (props.collapsed === undefined) internal.value = next;
   emit("update:collapsed", next);
 }
@@ -61,7 +60,9 @@ provide(forwardedBundleFoldKey, {
   },
   toggle,
   reportFold,
-  foldLineLimit: props.foldLineLimit,
+  get foldLineLimit() {
+    return props.foldLineLimit;
+  },
 });
 </script>
 
@@ -69,7 +70,6 @@ provide(forwardedBundleFoldKey, {
   <MessageEmbed
     v-bind="{ ...attrs, class: undefined }"
     :size="props.fullWidth ? undefined : 'content'"
-    data-slot="message-forwarded-bundle"
     :class="rootClass"
   >
     <slot />

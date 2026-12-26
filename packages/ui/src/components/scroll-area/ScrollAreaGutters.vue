@@ -24,6 +24,7 @@ const props = defineProps<{
 <template>
   <div
     :ref="(element) => props.binding.setGuttersRef(element as HTMLElement | null)"
+    aria-hidden="true"
     data-slot="scroll-area-gutters"
     :class="cn('r-scroll-area__gutters', props.class)"
     :style="props.style"

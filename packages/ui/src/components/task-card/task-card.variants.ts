@@ -4,7 +4,6 @@ export const taskCard = tv({
   slots: {
     root: [
       "relative w-full text-left",
-      "transition-all duration-100",
       "data-[interactive=true]:cursor-pointer",
       "data-[disabled=true]:pointer-events-none data-[disabled=true]:transform-none",
       "group-data-[dragging=true]/task-draggable:transform-none",
@@ -21,7 +20,7 @@ export const taskCard = tv({
     number: ["shrink-0", "font-mono text-mono-meta font-normal text-foreground-hint"],
     legacy: [
       "shrink-0",
-      "inline-flex h-[22px] items-center rounded-chip px-1.5 py-0",
+      "inline-flex h-control-compact items-center rounded-(--control-radius-compact) px-1.5 py-0",
       "inset-ring inset-ring-line-hairline",
       "font-mono text-mono-meta font-normal text-foreground-muted",
     ],
@@ -41,9 +40,9 @@ export const taskCard = tv({
 export const taskCardStatus = tv({
   base: [
     "inline-flex min-w-0 shrink-0 touch-manipulation items-center",
-    "transition-[filter,opacity] duration-100 outline-none",
+    "outline-none",
     "data-[busy=true]:pointer-events-none data-[busy=true]:cursor-wait data-[busy=true]:opacity-dimmed data-[busy=true]:disabled:opacity-100",
-    "h-[22px] gap-1.5 rounded-chip border-0 px-[7px] py-0",
+    "h-control-compact gap-1.5 rounded-(--control-radius-compact) border-0 px-[7px] py-0",
     "font-sans text-[12px] leading-4 font-semibold text-foreground",
     "[&:not(:has([data-slot=task-card-status-label]))]:hidden",
     "**:data-[slot=task-card-status-label]:inline-flex **:data-[slot=task-card-status-label]:items-center [&_[data-slot=task-card-status-label]]:gap-1.5",

@@ -18,10 +18,10 @@ const rootClass = computed(() => cn(action(), attrs.class as string));
     ref="rootRef"
     :as="as ?? 'div'"
     :as-child="asChild"
-    v-bind="{ ...attrs, class: undefined }"
     :data-wrap="wraps ? '' : undefined"
     :class="rootClass"
     data-slot="banner-action"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </Primitive>

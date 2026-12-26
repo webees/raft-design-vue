@@ -20,9 +20,9 @@ const fileClass = computed(() => file({ className: attrs.class as string }));
 <template>
   <span
     v-bind="{ ...attrs, class: undefined }"
-    aria-hidden="true"
+    :aria-hidden="(attrs['aria-hidden'] as boolean | 'true' | 'false' | undefined) ?? true"
     :class="fileClass"
-    data-slot="file-preview-file"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'file-preview-file'"
   >
     <span :class="fileZip()">
       <span :class="fileZipStack()">

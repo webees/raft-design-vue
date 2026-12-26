@@ -4,13 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    # A changesets release PR only edits the version, changelog and changeset
-    # files; GitHub also holds bot-authored PR runs at "action required", so
-    # don't create one. The push run on main verifies the same tree.
-    paths-ignore:
-      - "packages/ui/package.json"
-      - "packages/ui/CHANGELOG.md"
-      - ".changeset/**"
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -27,16 +20,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.4
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
       - run: bun install --frozen-lockfile
+      - name: Audit dependencies
+        env:
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org
+        run: bun audit --audit-level=high
       - name: Fetch pinned upstream snapshot
         run: bun run fetch:upstream
         env:
@@ -44,16 +38,43 @@ jobs:
       - run: bun run check:parity
       - run: bun run check:audit
       - run: bun run check:docs-links
+      - run: bun run check:static
+      - run: bun run check:lockfile
+      - run: bun run check:audit-state
+      - run: bun run check:duplicates
+      - run: bun run check:unused
       - run: bun run lint
       - run: bun run typecheck
       - run: bun run check:api
       - run: bun run check:props
-      - run: bun run test -- --coverage
+      - run: bun run --cwd packages/ui test:coverage
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run --cwd packages/ui test:browser
       - run: bun run build
+      - run: bun run check:consumer-ssr
       - run: bun run check:consumer-types
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: coverage
           path: packages/ui/coverage
           if-no-files-found: ignore
+
+  browser-matrix:
+    if: github.event_name != 'pull_request' || github.head_ref != 'changeset-release/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps ${{ matrix.browser }}
+      - run: bun run --cwd packages/ui test:browser:${{ matrix.browser }}

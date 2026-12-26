@@ -11,7 +11,7 @@ const contentClass = computed(() => messageReplies().content({ className: attrs.
   <span
     v-bind="{ ...attrs, class: undefined }"
     :class="contentClass"
-    data-slot="message-replies-item-content"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-replies-item-content'"
   >
     <slot />
   </span>

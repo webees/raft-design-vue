@@ -20,4 +20,17 @@ describe("Checkbox", () => {
     await wrapper.find("[data-slot=checkbox]").trigger("click");
     expect(wrapper.emitted("update:modelValue")).toBeTruthy();
   });
+
+  it("stays controlled without a listener and honors readOnly", async () => {
+    const controlled = mount(Checkbox, { props: { modelValue: false } });
+    await controlled.get("[data-slot=checkbox]").trigger("click");
+    expect(controlled.emitted("update:modelValue")).toBeTruthy();
+    expect(controlled.get("[data-slot=checkbox]").attributes("aria-checked")).toBe("false");
+
+    const readOnly = mount(Checkbox, { props: { readOnly: true } });
+    expect(readOnly.get("[data-slot=checkbox]").attributes("aria-readonly")).toBe("true");
+    await readOnly.get("[data-slot=checkbox]").trigger("click");
+    expect(readOnly.emitted("update:modelValue")).toBeFalsy();
+    expect(readOnly.get("[data-slot=checkbox]").attributes("aria-checked")).toBe("false");
+  });
 });

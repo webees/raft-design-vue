@@ -31,7 +31,7 @@ export const MessageVideoPreviewFailureIcon = createSlotPart({
 
 export const MessageVideoPreviewFailureTitle = createSlotPart({
   name: "RaftMessageVideoPreviewFailureTitle",
-  tag: "p",
+  tag: "span",
   dataSlot: "message-video-preview-failure-title",
   className: (className) => messageVideoPreview().failureTitle({ className }),
 });

@@ -10,7 +10,7 @@ export const MessageAttachmentGroup = createSlotPart({
 
 export const MessageAttachmentCard = createSlotPart({
   name: "RaftMessageAttachmentCard",
-  tag: "a",
+  tag: "div",
   dataSlot: "message-attachment-card",
   className: (className) => messageAttachment().card({ className }),
 });

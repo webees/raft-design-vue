@@ -4,6 +4,7 @@ import type { CSSProperties, VNodeChild } from "vue";
 
 import { cn } from "../../lib/cn";
 import { toElement } from "../../lib/dom";
+import { isHTMLElement, ownerWindow } from "../../lib/owner-window";
 import { FenwickTree } from "./fenwick-tree";
 import { getAlignedScrollTop, getVisibleScrollTop, SCROLL_ALIGN_STEPS } from "./virtual-list-align";
 import {
@@ -65,6 +66,57 @@ const paddingBottom = computed(() => props.paddingBottom ?? 0);
 const rootEl = ref<HTMLDivElement | null>(null);
 const itemsEl = ref<HTMLDivElement | null>(null);
 const visibleComponent = ref<HTMLElement | { $el?: unknown } | null>(null);
+const scheduledFrames = new Map<number, Window>();
+const scheduledTimers = new Map<number, Window>();
+let pendingScrollExpiryFrame = 0;
+let pendingScrollExpiryTimer = 0;
+let unmounted = false;
+
+function scheduleFrame(callback: FrameRequestCallback) {
+  if (unmounted) return 0;
+  const view = ownerWindow(rootEl.value);
+  const id = view.requestAnimationFrame((time) => {
+    scheduledFrames.delete(id);
+    callback(time);
+  });
+  scheduledFrames.set(id, view);
+  return id;
+}
+
+function cancelFrame(id: number) {
+  const view = scheduledFrames.get(id);
+  scheduledFrames.delete(id);
+  view?.cancelAnimationFrame(id);
+}
+
+function scheduleTimer(callback: TimerHandler) {
+  if (unmounted) return 0;
+  const view = ownerWindow(rootEl.value);
+  const id = view.setTimeout(callback);
+  scheduledTimers.set(id, view);
+  return id;
+}
+
+function cancelTimer(id: number) {
+  const view = scheduledTimers.get(id);
+  scheduledTimers.delete(id);
+  view?.clearTimeout(id);
+}
+
+function cancelScheduledWork() {
+  for (const [id, view] of scheduledFrames) {
+    view.cancelAnimationFrame(id);
+  }
+  for (const [id, view] of scheduledTimers) {
+    view.clearTimeout(id);
+  }
+  scheduledFrames.clear();
+  scheduledTimers.clear();
+  pendingScrollExpiryFrame = 0;
+  pendingScrollExpiryTimer = 0;
+  pendingScrollTask.value = null;
+  wheelScrolling.value = false;
+}
 
 const VNodeRenderer = defineComponent({
   props: {
@@ -98,6 +150,7 @@ const horizontalStartIndex = ref(0);
 const horizontalEndIndex = ref(-1);
 const prependIndexes = ref<number[]>([]);
 const keptKeys = ref<string[]>([]);
+let cancelFocusScrollRestore: (() => void) | undefined;
 const leadingMargin = ref(0);
 const compensationY = ref(0);
 const scrollingUp = ref(false);
@@ -302,20 +355,15 @@ function collectKeptKeys(nextStartIndex: number, nextEndIndex: number): string[]
       keys.push(key);
     }
   };
-  const active = document.activeElement;
-  if (active instanceof HTMLElement) {
-    const row = active.closest(`[${ITEM_KEY_ATTR}]`);
-    if (row instanceof HTMLElement && el.contains(row)) {
-      const key = row.getAttribute(ITEM_KEY_ATTR);
-      if (key !== null) {
-        keep(key);
-      }
-    }
+  const focusedKey = getFocusedRowKey(el);
+  if (focusedKey !== null) {
+    keep(focusedKey);
   }
-  const selection = typeof window.getSelection === "function" ? window.getSelection() : null;
+  const view = ownerWindow(el);
+  const selection = typeof view.getSelection === "function" ? view.getSelection() : null;
   if (selection !== null && !selection.isCollapsed && selection.rangeCount > 0) {
     el.querySelectorAll(`[${ITEM_KEY_ATTR}]`).forEach((row) => {
-      if (!(row instanceof HTMLElement)) {
+      if (!isHTMLElement(row)) {
         return;
       }
       if (!selection.containsNode(row, true) && row.getElementsByTagName("input").length !== 0) {
@@ -328,6 +376,54 @@ function collectKeptKeys(nextStartIndex: number, nextEndIndex: number): string[]
     });
   }
   return keys;
+}
+
+function getFocusedRowKey(el: HTMLElement): string | null {
+  const active = el.ownerDocument.activeElement;
+  if (!isHTMLElement(active)) {
+    return null;
+  }
+  const row = active.closest(`[${ITEM_KEY_ATTR}]`);
+  if (!isHTMLElement(row) || !el.contains(row)) {
+    return null;
+  }
+  return row.getAttribute(ITEM_KEY_ATTR);
+}
+
+function guardFocusScrollRestore(
+  el: HTMLElement,
+  expectedTop: number,
+  expectedLeft: number,
+  focusedKey: string,
+) {
+  cancelFocusScrollRestore?.();
+  const view = ownerWindow(el);
+  let frame = 0;
+  const cancel = () => {
+    if (frame !== 0) {
+      view.cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    view.removeEventListener("wheel", cancel, true);
+    view.removeEventListener("keydown", cancel, true);
+    view.removeEventListener("pointerdown", cancel, true);
+    view.removeEventListener("touchstart", cancel, true);
+    if (cancelFocusScrollRestore === cancel) {
+      cancelFocusScrollRestore = undefined;
+    }
+  };
+  for (const eventName of ["wheel", "keydown", "pointerdown", "touchstart"]) {
+    view.addEventListener(eventName, cancel, { capture: true, passive: true });
+  }
+  cancelFocusScrollRestore = cancel;
+  frame = view.requestAnimationFrame(() => {
+    const activeKey = getFocusedRowKey(el);
+    if (el.isConnected && activeKey === focusedKey) {
+      el.scrollTop = expectedTop;
+      el.scrollLeft = expectedLeft;
+    }
+    cancel();
+  });
 }
 
 function plannedSize(index: number) {
@@ -464,6 +560,22 @@ function syncRange(reason: string) {
   applyLayoutStyles(next.startIndex);
   void nextTick(() => {
     applyLayoutStyles(range.value.startIndex);
+    const focusedKey = getFocusedRowKey(el);
+    const focusedIndex = focusedKey === null ? undefined : keyToIndex.value.get(focusedKey);
+    if (
+      focusedKey === null ||
+      focusedIndex === undefined ||
+      (focusedIndex >= next.startIndex && focusedIndex <= next.endIndex) ||
+      !el.isConnected
+    ) {
+      return;
+    }
+    if (el.scrollTop !== scrollTop || el.scrollLeft !== nextScrollLeft) {
+      el.scrollTop = scrollTop;
+      el.scrollLeft = nextScrollLeft;
+      return;
+    }
+    guardFocusScrollRestore(el, scrollTop, nextScrollLeft, focusedKey);
   });
 }
 
@@ -481,7 +593,7 @@ function applyLayoutStyles(firstIndex: number) {
   let rowStart = 0;
   if (props.itemResizable) {
     const firstFlowRow = visible.firstElementChild;
-    if (firstFlowRow instanceof HTMLElement) {
+    if (isHTMLElement(firstFlowRow)) {
       const firstKey = firstFlowRow.getAttribute(ITEM_KEY_ATTR);
       const parsed = firstKey === null ? undefined : keyToIndex.value.get(firstKey);
       if (parsed !== undefined) {
@@ -538,8 +650,8 @@ function handleWheel(event: WheelEvent) {
   listEl.scrollTop += deltaY;
   listEl.scrollLeft += deltaX;
   wheelScrolling.value = true;
-  cancelAnimationFrame(wheelScrollFrame);
-  wheelScrollFrame = requestAnimationFrame(() => {
+  cancelFrame(wheelScrollFrame);
+  wheelScrollFrame = scheduleFrame(() => {
     wheelScrolling.value = false;
   });
   syncRange("wheel");
@@ -569,7 +681,7 @@ function handleScroll(event: Event) {
 const rowObserver = getResizeObserverDelegate();
 
 function measureElement(el: Element | null, key: string) {
-  if (!(el instanceof HTMLElement) || !props.itemResizable) {
+  if (!isHTMLElement(el) || !props.itemResizable) {
     return;
   }
   if (measured.get(key) === el) {
@@ -596,16 +708,14 @@ function makeDomRef(key: string, kept = false): VirtualListMeasuredRef {
       flowElements.delete(key);
       return;
     }
+    el.setAttribute(ITEM_KEY_ATTR, key);
     if (kept) {
-      connectedKeptElements.set(key, el as HTMLElement);
       return;
     }
     flowElements.set(key, el as HTMLElement);
     measureElement(el, key);
   };
 }
-
-const connectedKeptElements = new Map<string, HTMLElement>();
 
 function scheduleApplyResizes() {
   if (resizeBatchScheduled) {
@@ -765,6 +875,7 @@ function settleScroll(
   scrollMarginBottom: number,
   step = 0,
 ) {
+  cancelFocusScrollRestore?.();
   const listEl = rootEl.value;
   if (!listEl) {
     return;
@@ -810,7 +921,7 @@ function settleScroll(
   const rendered = key !== undefined && flowElements.has(key);
   if (!rendered && step + 1 < SCROLL_ALIGN_STEPS) {
     void nextTick(() => {
-      requestAnimationFrame(() => {
+      scheduleFrame(() => {
         settleScroll(index, "instant", align, scrollMarginTop, scrollMarginBottom, step + 1);
       });
     });
@@ -818,6 +929,7 @@ function settleScroll(
 }
 
 function scrollTo(options: VirtualListScrollToOptions | number, topIfNumber?: number) {
+  cancelFocusScrollRestore?.();
   const listEl = rootEl.value;
   if (!listEl) {
     return;
@@ -833,6 +945,10 @@ function scrollTo(options: VirtualListScrollToOptions | number, topIfNumber?: nu
   }
   const opts: VirtualListScrollToOptions = options;
   if (opts.position === "top") {
+    cancelFrame(pendingScrollExpiryFrame);
+    cancelTimer(pendingScrollExpiryTimer);
+    pendingScrollExpiryFrame = 0;
+    pendingScrollExpiryTimer = 0;
     pendingScrollTask.value = null;
     listEl.scrollTo({ top: 0, behavior: opts.behavior ?? "instant" });
     syncRange("listScroll");
@@ -850,9 +966,14 @@ function scrollTo(options: VirtualListScrollToOptions | number, topIfNumber?: nu
       behavior: opts.behavior ?? "instant",
     });
     pendingScrollTask.value = jumpToBottom;
-    requestAnimationFrame(() => {
-      window.setTimeout(() => {
+    cancelFrame(pendingScrollExpiryFrame);
+    cancelTimer(pendingScrollExpiryTimer);
+    pendingScrollExpiryFrame = scheduleFrame(() => {
+      pendingScrollExpiryFrame = 0;
+      pendingScrollExpiryTimer = scheduleTimer(() => {
+        scheduledTimers.delete(pendingScrollExpiryTimer);
         pendingScrollTask.value = null;
+        pendingScrollExpiryTimer = 0;
       });
     });
     syncRange("listScroll");
@@ -893,7 +1014,7 @@ function submitScrollAdjustingTask(task: () => void) {
   task();
   void nextTick(() => {
     task();
-    requestAnimationFrame(() => {
+    scheduleFrame(() => {
       task();
       applyLayoutStyles(range.value.startIndex);
     });
@@ -1071,7 +1192,7 @@ function buildRow(index: number, kept = false) {
           [ITEM_KEY_ATTR]: key,
           style: rowPropsValue.style,
           ref: (element: Element | ComponentPublicInstance | null) => {
-            rowPropsValue.domRef?.(element instanceof HTMLElement ? element : null);
+            rowPropsValue.domRef?.(isHTMLElement(element) ? element : null);
           },
         },
         slots.item?.(rowPropsValue),
@@ -1092,49 +1213,70 @@ const rows = computed(() => {
   return out;
 });
 
-const keptRows = computed(() => {
+const renderedRows = computed(() => {
   track();
   if (!virtual.value) {
-    return [];
+    return rows.value;
   }
-  const out: { key: string; render: () => VNodeChild }[] = [];
+  const before: { key: string; render: () => VNodeChild }[] = [];
+  const after: { key: string; render: () => VNodeChild }[] = [];
+  const { startIndex, endIndex } = range.value;
   for (const key of keptKeys.value) {
     const index = keyToIndex.value.get(key);
-    if (index === undefined) {
-      continue;
-    }
-    if (index >= range.value.startIndex && index <= range.value.endIndex) {
+    if (index === undefined || (index >= startIndex && index <= endIndex)) {
       continue;
     }
     const row = buildRow(index, true);
     if (row !== undefined) {
-      out.push(row);
+      (index < startIndex ? before : after).push(row);
     }
   }
-  return out;
+  return [...before, ...rows.value, ...after];
 });
 
 const hasItems = computed(() => items.value.length !== 0);
 const emptyCentered = computed(() => props.emptyAlign === "center");
 
-const contentResizeObserver = new ResizeObserver(() => {
-  props.onContentResize?.();
-});
+const resizeObservers = new Map<Window, ResizeObserver>();
 const observedContent = new Set<HTMLElement>();
+
+function observeContent(el: HTMLElement): ResizeObserver | null {
+  const view = ownerWindow(el);
+  let observer = resizeObservers.get(view);
+  if (!observer) {
+    if (typeof view.ResizeObserver === "undefined") {
+      return null;
+    }
+    observer = new view.ResizeObserver(() => props.onContentResize?.());
+    resizeObservers.set(view, observer);
+  }
+  observedContent.add(el);
+  observer.observe(el);
+  return observer;
+}
+
+function pruneObservedContent() {
+  for (const el of observedContent) {
+    if (el.isConnected) {
+      continue;
+    }
+    resizeObservers.get(ownerWindow(el))?.unobserve(el);
+    observedContent.delete(el);
+  }
+}
+
 const contentDomRef: VirtualListMeasuredRef = (el) => {
-  if (!(el instanceof HTMLElement)) {
+  if (!isHTMLElement(el)) {
     if (observedContent.size !== 0) {
+      pruneObservedContent();
       props.onContentResize?.();
     }
     return;
   }
-  observedContent.add(el);
-  contentResizeObserver.observe(el);
+  observeContent(el);
 };
 
-const nonVirtualResizeObserver = new ResizeObserver(() => {
-  props.onContentResize?.();
-});
+let nonVirtualContent: HTMLElement | null = null;
 
 const scrollAnchor = useScrollAnchor(rootEl, getVisibleEl);
 
@@ -1144,9 +1286,14 @@ let previousSessionId = props.sessionId;
 watch(
   [itemsEl, virtual],
   ([el, isVirtual]) => {
-    nonVirtualResizeObserver.disconnect();
-    if (el !== null && !isVirtual) {
-      nonVirtualResizeObserver.observe(el);
+    if (nonVirtualContent) {
+      resizeObservers.get(ownerWindow(nonVirtualContent))?.unobserve(nonVirtualContent);
+      observedContent.delete(nonVirtualContent);
+      nonVirtualContent = null;
+    }
+    if (isHTMLElement(el) && !isVirtual) {
+      nonVirtualContent = el;
+      observeContent(el);
     }
   },
   { flush: "post" },
@@ -1257,9 +1404,25 @@ let rootObserver: ResizeObserver | null = null;
 function onFocusOut(event: FocusEvent) {
   const el = rootEl.value;
   const next = event.relatedTarget;
-  if (!el || next === null) return;
-  if (next instanceof Node && el.contains(next)) return;
-  void nextTick(() => syncRange("focusout"));
+  if (!el) return;
+  const NodeConstructor = el.ownerDocument.defaultView?.Node;
+  if (NodeConstructor && next instanceof NodeConstructor && el.contains(next)) return;
+  void nextTick(() => {
+    if (next !== null) {
+      syncRange("focusout");
+      return;
+    }
+    const document = el.ownerDocument;
+    const active = document.activeElement;
+    if (
+      active !== null &&
+      active !== document.body &&
+      active !== document.documentElement &&
+      !el.contains(active)
+    ) {
+      syncRange("focusout");
+    }
+  });
 }
 
 function onFocusIn() {
@@ -1269,23 +1432,27 @@ function onFocusIn() {
 onMounted(() => {
   syncViewport();
   syncRange("mount");
-  if (rootEl.value) {
-    rootObserver = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (!entry) {
-        return;
-      }
-      if (isHiddenByDisplayNone(rootEl.value!)) {
-        return;
-      }
-      syncViewport();
-      props.onResize?.(entry);
-      bumpLayout();
-      syncRange("listResize");
-    });
-    rootObserver.observe(rootEl.value);
-    rootEl.value.addEventListener("focusout", onFocusOut);
-    rootEl.value.addEventListener("focusin", onFocusIn);
+  const root = rootEl.value;
+  if (root) {
+    const view = ownerWindow(root);
+    if (typeof view.ResizeObserver !== "undefined") {
+      rootObserver = new view.ResizeObserver((entries) => {
+        const entry = entries[0];
+        if (!entry) {
+          return;
+        }
+        if (isHiddenByDisplayNone(root)) {
+          return;
+        }
+        syncViewport();
+        props.onResize?.(entry);
+        bumpLayout();
+        syncRange("listResize");
+      });
+      rootObserver.observe(root);
+    }
+    root.addEventListener("focusout", onFocusOut);
+    root.addEventListener("focusin", onFocusIn);
   }
   if (props.defaultScrollKey !== undefined || props.defaultScrollIndex !== undefined) {
     void nextTick(() => {
@@ -1300,11 +1467,14 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  cancelAnimationFrame(wheelScrollFrame);
+  unmounted = true;
+  cancelFocusScrollRestore?.();
+  cancelScheduledWork();
   for (const el of measured.values()) rowObserver.unobserve(el);
-  contentResizeObserver.disconnect();
-  nonVirtualResizeObserver.disconnect();
+  for (const observer of resizeObservers.values()) observer.disconnect();
+  resizeObservers.clear();
   observedContent.clear();
+  nonVirtualContent = null;
   rootObserver?.disconnect();
   rootObserver = null;
   rootEl.value?.removeEventListener("focusout", onFocusOut);
@@ -1357,8 +1527,7 @@ defineExpose(api);
         :style="visibleStyle"
         v-bind="visibleItemsProps"
       >
-        <component v-for="row in keptRows" :is="row.render()" :key="`kept-${row.key}`" />
-        <component v-for="row in rows" :is="row.render()" :key="row.key" />
+        <component v-for="row in renderedRows" :is="row.render()" :key="row.key" />
       </component>
     </div>
     <div

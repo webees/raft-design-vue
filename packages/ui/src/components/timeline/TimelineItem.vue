@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { normalizeStyle, type StyleValue } from "vue";
+
 import { cn } from "../../lib/cn";
 import type { TaskStatusId } from "../../lib/task-status";
 
@@ -38,11 +40,10 @@ const rootClass = computed(() =>
   ),
 );
 
-const mergedStyle = computed(() => {
-  const base = (attrs.style as Record<string, string> | undefined) ?? {};
+const mergedStyle = computed<StyleValue>(() => {
+  const base = normalizeStyle(attrs.style);
   if (resolvedColor.value === undefined) return base;
-  return {
-    ...base,
+  const color = {
     "--r-timeline-custom-color": resolvedColor.value,
     ...(hollow.value
       ? {
@@ -51,17 +52,23 @@ const mergedStyle = computed(() => {
         }
       : {}),
   };
+  if (Array.isArray(base)) return [...base, color];
+  return base && typeof base === "object" ? { ...base, ...color } : color;
+});
+const restAttrs = computed(() => {
+  const { class: _class, style: _style, ...rest } = attrs;
+  return rest;
 });
 </script>
 
 <template>
   <li
-    v-bind="{ ...attrs, class: undefined, style: undefined }"
     data-slot="timeline-item"
     :data-task-status="taskStatus"
     :data-icon="slots.icon ? '' : undefined"
     :class="rootClass"
     :style="mergedStyle"
+    v-bind="restAttrs"
   >
     <div aria-hidden="true" data-slot="timeline-item-axis" class="r-timeline-item__axis">
       <span v-if="slots.icon" data-slot="timeline-item-icon" class="r-timeline-item__icon">

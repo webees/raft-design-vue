@@ -12,9 +12,10 @@ const sidebarClass = computed(() => styles.sidebar({ class: attrs.class as strin
 
 <template>
   <SidebarRoot
-    v-bind="{ ...attrs, class: undefined }"
+    as="aside"
     data-slot="activity-inbox-sidebar"
     :class="sidebarClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <SidebarBody :class="styles.sidebarBody()">
       <SidebarContent :class="styles.sidebarContent()"><slot /></SidebarContent>

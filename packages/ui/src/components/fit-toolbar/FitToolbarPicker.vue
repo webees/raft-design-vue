@@ -37,13 +37,18 @@ const props = withDefaults(
 
 const attrs = useAttrs();
 const slots = useSlots();
+const triggerEl = ref<HTMLButtonElement | null>(null);
+const setTrigger = (target: unknown) => {
+  triggerEl.value = (target as { el?: HTMLButtonElement | null } | null)?.el ?? null;
+};
+defineExpose({ el: triggerEl });
 const isCount = (value: unknown) =>
   typeof value === "number" || (typeof value === "string" && /^\d+$/.test(value));
 const styles = computed(() => fitToolbar({ count: isCount(props.value) }));
 const item = useFitItem({
-  label: props.labelOrder,
-  more: props.moreOrder,
-  moreItem: props.moreItem,
+  label: () => props.labelOrder,
+  more: () => props.moreOrder,
+  moreItem: () => props.moreItem,
 });
 
 const hasValue = computed(
@@ -62,11 +67,12 @@ const rootClass = computed(() => cn(styles.value.picker(), attrs.class as string
   <Tooltip :disabled="!labelTaken">
     <TooltipTrigger as-child>
       <PickerTriggerButton
+        :ref="setTrigger"
         v-bind="{ ...attrs, class: undefined }"
         :has-value="hasValue"
         :disabled="disabled"
-        :aria-label="fullName"
-        data-slot="fit-toolbar-picker"
+        :aria-label="fullName || undefined"
+        :data-slot="(attrs['data-slot'] as string | undefined) ?? 'fit-toolbar-picker'"
         data-fit-needs-icon=""
         :data-fit-id="item.props.value['data-fit-id']"
         :data-fit-steps="item.props.value['data-fit-steps']"

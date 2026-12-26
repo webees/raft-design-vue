@@ -1,5 +1,6 @@
 import { onBeforeUnmount, ref, type Ref } from "vue";
 
+import { ownerWindow } from "../../lib/owner-window";
 import { pageDirection, pageDistance } from "./scroll-geometry";
 import type { ScrollAxis } from "./scroll-geometry";
 
@@ -11,10 +12,9 @@ type Drag = {
   scale: number;
 };
 
-const reducedMotion = () =>
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (container: Element) =>
+  typeof ownerWindow(container).matchMedia === "function" &&
+  ownerWindow(container).matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Dragging and paging for one rail: the thumb moves the container while the
@@ -35,9 +35,10 @@ export function useRailPointer(options: {
     options.onDraggingChange(next);
   };
 
-  const endDrag = () => {
+  const endDrag = (event?: { pointerId?: number }) => {
     const current = drag;
     if (!current) return;
+    if (event?.pointerId !== undefined && current.pointerId !== event.pointerId) return;
     drag = null;
     changeDragging(false);
   };
@@ -54,7 +55,7 @@ export function useRailPointer(options: {
     const distance =
       direction * pageDistance(vertical ? container.clientHeight : container.clientWidth);
     container.scrollBy({
-      behavior: reducedMotion() ? "instant" : "smooth",
+      behavior: reducedMotion(container) ? "instant" : "smooth",
       [vertical ? "top" : "left"]: distance,
     });
   };
@@ -72,7 +73,6 @@ export function useRailPointer(options: {
     const overflow = vertical
       ? container.scrollHeight - container.clientHeight
       : container.scrollWidth - container.clientWidth;
-    thumb.setPointerCapture(event.pointerId);
     drag = {
       pointerId: event.pointerId,
       thumb,
@@ -80,6 +80,7 @@ export function useRailPointer(options: {
       scrollStart: vertical ? container.scrollTop : container.scrollLeft,
       start: along(event),
     };
+    thumb.setPointerCapture(event.pointerId);
     changeDragging(true);
   };
 
@@ -87,25 +88,34 @@ export function useRailPointer(options: {
     const current = drag;
     const container = options.containerRef.value;
     if (!current || !container || current.pointerId !== event.pointerId) return;
-    event.preventDefault();
     const next = current.scrollStart + (along(event) - current.start) * current.scale;
     if (vertical) container.scrollTop = next;
     else container.scrollLeft = next;
   };
 
   onBeforeUnmount(() => {
-    if (drag) endDrag();
+    const current = drag;
+    if (!current) return;
+    drag = null;
+    try {
+      if (current.thumb.hasPointerCapture(current.pointerId)) {
+        current.thumb.releasePointerCapture(current.pointerId);
+      }
+    } catch {
+      // Pointer capture may already have been released with the element.
+    }
+    changeDragging(false);
   });
 
   return {
     dragging,
-    railHandlers: { onPointerDown: onRailPointerDown },
+    railHandlers: { onPointerdown: onRailPointerDown },
     thumbHandlers: {
-      onLostPointerCapture: endDrag,
-      onPointerCancel: endDrag,
-      onPointerDown: onThumbPointerDown,
-      onPointerMove: onThumbPointerMove,
-      onPointerUp: endDrag,
+      onLostpointercapture: endDrag,
+      onPointercancel: endDrag,
+      onPointerdown: onThumbPointerDown,
+      onPointermove: onThumbPointerMove,
+      onPointerup: endDrag,
     },
   };
 }

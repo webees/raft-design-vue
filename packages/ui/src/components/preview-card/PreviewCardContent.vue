@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { HoverCardContent, HoverCardPortal } from "reka-ui";
 import { previewCard } from "./preview-card.variants";
-import { useContentCollision, type PopupPositionerProps } from "../../lib/frame-insets";
+import type { PopupPositionerProps } from "../../lib/frame-insets";
+import { usePopupPositioner } from "../../lib/popup-positioner";
 
 defineOptions({ name: "RaftPreviewCardContent", inheritAttrs: false });
 
@@ -32,7 +33,7 @@ const props = withDefaults(
 );
 
 const attrs = useAttrs();
-const { bindings, ref: setPositioner } = useContentCollision(props);
+const { bindings, setPositioner } = usePopupPositioner(props, {}, "close-on-gone");
 const styles = computed(() => previewCard({ size: props.size }));
 const positionerClass = computed(() => styles.value.positioner());
 const popupClass = computed(() => styles.value.popup({ className: attrs.class as string }));
@@ -43,6 +44,7 @@ const popupClass = computed(() => styles.value.popup({ className: attrs.class as
     <HoverCardContent
       :ref="setPositioner"
       v-bind="{ ...attrs, class: undefined, ...bindings }"
+      :reference="anchor ?? undefined"
       :arrow-padding="arrowPadding"
       :sticky="sticky"
       :hide-when-detached="hideWhenDetached"

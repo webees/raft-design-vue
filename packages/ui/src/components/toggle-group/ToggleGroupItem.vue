@@ -16,8 +16,8 @@ const { tapRef, rootAttrs } = useItemBindings(props, (className) =>
 <template>
   <ToggleGroupItem
     :ref="tapRef"
-    v-bind="rootAttrs"
     data-slot="toggle-group-item"
+    v-bind="rootAttrs"
   >
     <slot />
   </ToggleGroupItem>

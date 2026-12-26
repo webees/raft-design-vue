@@ -49,7 +49,9 @@ export async function writeJson(path: string, value: unknown): Promise<void> {
 export function walk(dir: string, predicate: (path: string) => boolean = () => true): string[] {
   if (!existsSync(dir)) return [];
   const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  )) {
     const absolute = join(dir, entry.name);
     if (entry.isDirectory()) {
       out.push(...walk(absolute, predicate));

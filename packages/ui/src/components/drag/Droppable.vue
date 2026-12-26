@@ -14,11 +14,19 @@ const props = withDefaults(
 const attrs = useAttrs();
 const { engine, setRoot } = useDragElement((engine, element) =>
   engine.registerDroppable({
-    accept: props.accept,
-    data: props.data,
-    disabled: props.disabled,
+    get accept() {
+      return props.accept;
+    },
+    get data() {
+      return props.data;
+    },
+    get disabled() {
+      return props.disabled;
+    },
     element,
-    id: props.id,
+    get id() {
+      return props.id;
+    },
   }),
 );
 const over = computed(() => {
@@ -37,7 +45,7 @@ const over = computed(() => {
     :data-over="over ? '' : undefined"
     :data-placement="over?.placement"
     data-drag-droppable=""
-    data-slot="droppable"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'droppable'"
   >
     <slot :over="over" />
   </Primitive>

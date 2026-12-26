@@ -2,15 +2,15 @@
 import { DialogTitle } from "reka-ui";
 import { cn } from "../../lib/cn";
 import { dialog } from "./dialog.variants";
-import { dialogSheet, useDialogSheet } from "./dialog-sheet-context";
+import { dialogSheet, useInDialogSheetHead } from "./dialog-sheet-context";
 
 defineOptions({ name: "RaftDialogTitle", inheritAttrs: false });
 
 const attrs = useAttrs();
-const sheet = useDialogSheet();
+const inSheetHead = useInDialogSheetHead();
 const titleClass = computed(() => {
   const className = attrs.class as string | undefined;
-  return sheet?.sheet.value
+  return inSheetHead?.value
     ? cn(dialog().title(), dialogSheet().title(), className)
     : dialog().title({ className });
 });

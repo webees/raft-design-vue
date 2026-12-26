@@ -15,13 +15,32 @@ design/               同步的上游 Markdown（只读，不翻译）
 这是一个 Bun 单仓。每个包声明自己的依赖；根目录只负责脚本、共享
 TypeScript 配置和锁文件。
 
+## 纯 Bun 工具链
+
+Bun 是唯一的包管理器与脚本运行器：仓库没有 `pnpm`、`npm install`、`npx`，
+主 CI 也没有 `setup-node`。`bun run` 直接在 Bun 下执行 `rslib`、`rsbuild`、
+`vue-tsc`、`tailwindcss`、`tsc`、`vitest` 的本地入口，
+`packages/ui/scripts` 与 `apps/docs/scripts` 的维护脚本也一律用 `bun`
+调用，而不是 `node`。
+
+一个随上游同步的维护脚本
+（`packages/ui/scripts/vendor-build-tokens.mjs`）保留了上游的
+`#!/usr/bin/env node` 文件头与用法注释；仓库不会直接按该 shebang 执行它，
+包脚本始终用 `bun` 调用，主 CI 工作流不安装也不依赖 Node。
+
+唯一保留 npm 的地方是发布：release 工作流仍保留 `actions/setup-node`，
+因为 `@changesets/cli` 对未发布的包会调用 `npm publish`，而且 npm
+provenance（`NPM_CONFIG_PROVENANCE`）依赖该 CLI；Bun 1.4.4 的
+`bun publish` 没有 provenance 选项。该发布流程使用 Node 22。本地开发、主 CI
+工作流、构建与测试都不使用 npm。
+
 ## 构建流水线
 
 `bun run build` 依次执行三段：
 
 1. **令牌** — `tokens.json` + `themes.json` 生成 `foundation.css`、
    `themes.css` 和 Tailwind `@theme` 块。
-2. **组件库** — Rslib（Rsbuild）打包 ESM，Vue SFC 由
+2. **组件库** — Rslib 输出模块化 ESM，Vue SFC 由
    `@rsbuild/plugin-vue` 编译，`vue-tsc` 产出声明，再由
    `scripts/normalize-dts.mjs` 展平 Vue 声明辅助类型。
 3. **文档** — Rsbuild 渲染 `design/` Markdown 与组件画廊。
@@ -48,6 +67,18 @@ AutoImport({ imports: ["vue"], dts: "src/auto-imports.d.ts" });
 `packages/ui/src` 下的所有文件都由该预设编译，因此重新加入运行时导入
 属于应当清理的冗余。
 
+### 组件自动导入（仅文档站）
+
+`apps/docs` 另外接入 `unplugin-vue-components/rspack`。解析器把所有不是
+Vue 内置组件（`Transition`、`KeepAlive` 等）、也不含点的 PascalCase 标签
+映射到 `@webees/raft-design-vue` 包，因此可以删掉 `Gallery.vue` 里约
+330 行的组件导入清单；旁边生成的 `components.d.ts` 供 `vue-tsc` 使用。
+
+组件自动导入不进入 `packages/ui`。对外发布的库源码保持显式导入，让
+tree-shaking、声明生成、barrel 导出与类型检查直接看到依赖图，不再增加一层
+生成物。成员表达式标签（`<Text.Sans>`、`<Badge.Experimental>`）仍显式
+导入，因为带点的名字不是合法的命名导入。
+
 ## Lint 与格式化
 
 Biome 取代 ESLint 与 Prettier：
@@ -72,18 +103,22 @@ bun run format    # biome check --write .
 `bun run verify` 是唯一必需命令：
 
 ```
-check:parity → check:audit → check:docs-links → lint → typecheck
-→ check:api → check:props → test → build → check:consumer-types
+check:parity → check:audit → check:behavior → check:recipes → check:docs-links → check:static
+→ check:lockfile → check:audit-state → lint → typecheck → check:api →
+check:props → test:tooling → test → test:browser → build →
+check:tree-shaking → check:consumer-ssr → check:consumer-types
 ```
 
-CI 在 Node 22 + Bun 上跑同一条链并附加覆盖率；发布工作流要求 verify 通过。
+CI 只依赖 Bun 跑同一条链，并附加重复/未用代码检查、覆盖率与依赖审计
+（`bun audit --audit-level=high`）；发布工作流要求 verify 通过。
 
 ## TypeScript
 
 根配置启用 `strict`、`exactOptionalPropertyTypes`、
 `noUncheckedIndexedAccess` 与 `verbatimModuleSyntax`。`vue-tsc` 检查 SFC，
-`tsc` 检查工具与测试。公共类型由 `check:api`（960 个导出）快照，props
-由 `check:props` 快照。
+`tsc` 检查工具与测试。公共类型由 `check:api`（1116 个导出）快照，props
+由 `check:props` 快照。两者均通过 TypeScript 编译器 API 解析重导出和别名，
+锁定上游快照缺失时直接失败。
 
 ## 生成文件
 
@@ -97,6 +132,7 @@ packages/ui/src/upstream-styles.css
 packages/ui/src/tokens.json
 packages/ui/src/themes.json
 packages/ui/src/auto-imports.d.ts
+apps/docs/src/components.d.ts
 design/**
 ```
 

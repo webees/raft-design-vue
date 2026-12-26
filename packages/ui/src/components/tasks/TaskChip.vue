@@ -20,17 +20,26 @@ const rootClass = computed(() =>
     taskChip({ status: props.status, variant: props.variant, size: props.size }).root({
       class: attrs.class as string,
     }),
+    props.loading && "pointer-events-none opacity-dimmed",
   ),
 );
 const slotName = computed(() => (attrs["data-slot"] as string | undefined) ?? "task-chip");
+const statusName = computed(() => (attrs["data-status"] as string | undefined) ?? props.status);
+const inlineReference = computed(
+  () => (attrs["data-inline-reference"] as string | undefined) ?? "",
+);
+const loadingName = computed(
+  () => (attrs["data-loading"] as string | undefined) ?? (props.loading ? "true" : undefined),
+);
 </script>
 
 <template>
   <span
     v-bind="{ ...attrs, class: undefined }"
     :data-slot="slotName"
-    data-inline-reference=""
-    :data-loading="loading ? 'true' : undefined"
+    :data-inline-reference="inlineReference"
+    :data-loading="loadingName"
+    :data-status="statusName"
     :class="rootClass"
   >
     <slot />

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Primitive } from "reka-ui";
 import { saveStatus } from "./save-status.variants";
 
 defineOptions({ name: "RaftSaveStatusError", inheritAttrs: false });
@@ -7,13 +6,9 @@ defineOptions({ name: "RaftSaveStatusError", inheritAttrs: false });
 withDefaults(
   defineProps<{
     role?: string;
-    as?: string;
-    asChild?: boolean;
   }>(),
   {
     role: "alert",
-    as: "span",
-    asChild: false,
   },
 );
 
@@ -22,14 +17,12 @@ const errorClass = computed(() => saveStatus().error({ className: attrs.class as
 </script>
 
 <template>
-  <Primitive
-    :as="as"
-    :as-child="asChild"
+  <span
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="save-status-error"
+    :data-slot="(attrs['data-slot'] as string) ?? 'save-status-error'"
     :role="role"
     :class="errorClass"
   >
     <slot />
-  </Primitive>
+  </span>
 </template>

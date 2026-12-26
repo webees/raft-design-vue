@@ -144,27 +144,42 @@ export function useDragAcrossLists(
   collisionDetection: DragCollisionDetection = () => [],
 ): DragAcrossLists {
   let overSelf = false;
+  let justMoved = false;
   let frame = 0;
 
+  const clearFrame = () => {
+    if (frame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
+    frame = 0;
+  };
   const reset = () => {
     overSelf = false;
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
+    justMoved = false;
+    clearFrame();
   };
 
   return {
     collisionDetection: (args) => {
-      const hits = collisionDetection(args);
-      overSelf = hits.some((hit) => String(hit.id) === String(args.active.id));
-      return hits;
+      if ((justMoved || overSelf) && args.active) return [{ id: args.active.id }];
+      return collisionDetection(args);
     },
-    coordinateGetter: listKeyboardCoordinates,
+    coordinateGetter: (current, candidates, direction) => {
+      overSelf = false;
+      return listKeyboardCoordinates(current, candidates, direction);
+    },
     moved: (viaKeyboard) => {
-      overSelf = true;
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      if (!viaKeyboard && typeof requestAnimationFrame === "function")
-        frame = requestAnimationFrame(reset);
+      justMoved = true;
+      if (viaKeyboard) overSelf = true;
+      clearFrame();
+      if (typeof requestAnimationFrame !== "function") {
+        justMoved = false;
+        return;
+      }
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          justMoved = false;
+          frame = 0;
+        });
+      });
     },
     reset,
     isOverSelf: () => overSelf,

@@ -14,13 +14,23 @@ const props = withDefaults(defineProps<DragElementProps>(), {
 });
 
 const attrs = useAttrs();
-const { engine, root, setRoot } = useDragElement((engine, element) =>
-  engine.registerDraggable({
-    data: props.data,
-    disabled: props.disabled,
+function registration(element: HTMLElement) {
+  return {
+    get data() {
+      return props.data;
+    },
+    get disabled() {
+      return props.disabled;
+    },
     element,
-    id: props.id,
-  }),
+    get id() {
+      return props.id;
+    },
+  };
+}
+
+const { engine, root, setRoot } = useDragElement((engine, element) =>
+  engine.registerDraggable(registration(element)),
 );
 
 const dragging = computed(() => engine?.active.value?.id === props.id);
@@ -28,12 +38,7 @@ const dragging = computed(() => engine?.active.value?.id === props.id);
 function onPointerDown(event: PointerEvent) {
   const node = toElement<HTMLElement>(root.value);
   if (!engine || !node) return;
-  engine.startPointer(event, {
-    data: props.data,
-    disabled: props.disabled,
-    element: node,
-    id: props.id,
-  });
+  engine.startPointer(event, registration(node));
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -43,12 +48,7 @@ function onKeydown(event: KeyboardEvent) {
   if (event.code === "Space") {
     if (!active) {
       event.preventDefault();
-      engine.keyboard.start({
-        data: props.data,
-        disabled: props.disabled,
-        element: node,
-        id: props.id,
-      });
+      engine.keyboard.start(registration(node), event);
     } else if (active.id === props.id) {
       event.preventDefault();
       engine.keyboard.drop();
@@ -81,10 +81,10 @@ function onKeydown(event: KeyboardEvent) {
     :data-drag-id="props.id"
     :data-dragging="dragging ? '' : undefined"
     data-drag-draggable=""
-    data-slot="draggable"
-    role="button"
-    tabindex="0"
-    :aria-disabled="props.disabled || undefined"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'draggable'"
+    :role="(attrs.role as string | undefined) ?? 'button'"
+    :tabindex="(attrs.tabindex as string | undefined) ?? '0'"
+    :aria-disabled="(attrs['aria-disabled'] as string | undefined) ?? (props.disabled || undefined)"
     @pointerdown="onPointerDown"
     @keydown="onKeydown"
   >

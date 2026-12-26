@@ -14,6 +14,7 @@ export {
   MobileNavServerPopoverRowBody,
   MobileNavServerPopoverRowDescription,
   MobileNavServerPopoverRowLabel,
+  MobileNavServerPopoverRowSubtitle,
 } from "./mobile-nav-server-parts";
 
 export { mobileNav } from "./mobile-nav.recipe";

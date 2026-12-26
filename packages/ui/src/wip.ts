@@ -13,6 +13,9 @@ export type InboxItemLeadingBadgeProps = InstanceType<
 export type InboxItemLineProps = InstanceType<
   typeof import("./components/inbox-item/parts")["InboxItemLine"]
 >["$props"];
+export type InboxItemLocationProps = InstanceType<
+  typeof import("./components/inbox-item/inbox-item-parts")["InboxItemLocation"]
+>["$props"];
 export type InboxItemListGroupProps = InstanceType<
   typeof import("./components/inbox-item/parts")["InboxItemListGroup"]
 >["$props"];
@@ -21,6 +24,12 @@ export type InboxItemListHeadingProps = InstanceType<
 >["$props"];
 export type InboxItemStatusProps = InstanceType<
   typeof import("./components/inbox-item/InboxItemStatus.vue")["default"]
+>["$props"];
+export type InboxItemStatusPixelProps = InstanceType<
+  typeof import("./components/inbox-item/InboxItemStatusPixel.vue")["default"]
+>["$props"];
+export type InboxItemStatusWordProps = InstanceType<
+  typeof import("./components/inbox-item/InboxItemStatusWord.vue")["default"]
 >["$props"];
 export type InboxItemSkeletonProps = InstanceType<
   typeof import("./components/inbox-item/InboxItemSkeleton.vue")["default"]
@@ -36,8 +45,8 @@ export type DropdownMenuLinkItemProps = InstanceType<
 >["$props"];
 export type OverlayLayerProviderProps = InstanceType<typeof OverlayLayerProvider>["$props"];
 export type PopoverActionsProps = InstanceType<
-  typeof import("./components/popover/parts")["PopoverActions"]
+  typeof import("./components/popover/PopoverActions.vue")["default"]
 >["$props"];
 export type PopoverBodyProps = InstanceType<
-  typeof import("./components/popover/parts")["PopoverBody"]
+  typeof import("./components/popover/PopoverBody.vue")["default"]
 >["$props"];

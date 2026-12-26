@@ -1,9 +1,9 @@
 /**
  * Copies the files referenced by `url()` in the built stylesheet next to it.
  *
- * Tailwind's CLI inlines the `@fontsource` and `steps.css` rules but not their
- * assets, so a consumer importing `@webees/raft-design-vue/styles.css` would
- * request fonts and artwork the package never ships.
+ * Tailwind's CLI inlines the `@fontsource` rules but not their font files, so a
+ * consumer importing `@webees/raft-design-vue/styles.css` would request assets
+ * the package never ships.
  */
 import { copyFile, mkdir, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
@@ -14,7 +14,6 @@ const dist = path.resolve(here, "../dist");
 const searchRoots = [
   path.resolve(here, "../node_modules/@fontsource/space-grotesk/files"),
   path.resolve(here, "../node_modules/@fontsource/space-mono/files"),
-  path.resolve(here, "../src/components/steps/ottie-assets"),
 ];
 
 const css = await readFile(path.join(dist, "styles.css"), "utf8");
@@ -40,5 +39,11 @@ for (const url of urls) {
   await copyFile(source, target);
   copied.push(url);
 }
+
+const fontLicense = path.resolve(here, "../../../design/fonts/OFL.txt");
+const packagedFontLicense = path.join(dist, "fonts", "OFL.txt");
+await mkdir(path.dirname(packagedFontLicense), { recursive: true });
+await copyFile(fontLicense, packagedFontLicense);
+copied.push("fonts/OFL.txt");
 
 console.log(`copied ${copied.length} stylesheet asset(s) -> dist`);

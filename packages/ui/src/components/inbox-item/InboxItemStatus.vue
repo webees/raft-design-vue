@@ -8,6 +8,7 @@ import TooltipContent from "../tooltip/TooltipContent.vue";
 import TooltipTrigger from "../tooltip/TooltipTrigger.vue";
 import { InboxItemHoverTarget } from "./inbox-item-parts";
 import { inboxItemRecipe } from "./inbox-item.recipe";
+import { useInboxItemStatusRoom } from "./inbox-item-status-room";
 
 defineOptions({ name: "RaftInboxItemStatus", inheritAttrs: false });
 
@@ -32,12 +33,16 @@ function textOf(nodes: VNode[]): string {
     .join("");
 }
 
-const label = computed(() => textOf(slots.default?.() ?? []));
+const label = () => textOf(slots.default?.() ?? []);
+const word = ref<{ $el?: HTMLElement } | null>(null);
+useInboxItemStatusRoom(() => (word.value?.$el as HTMLElement | undefined) ?? null);
 </script>
 
 <template>
   <TaskStatusBadge
+    ref="word"
     v-bind="{ ...attrs, class: undefined }"
+    data-inbox-item-status-word
     :id="id"
     :status="status"
     size="sm"
@@ -46,7 +51,7 @@ const label = computed(() => textOf(slots.default?.() ?? []));
     <slot />
   </TaskStatusBadge>
   <Tooltip>
-    <TooltipTrigger as-child role="img" :aria-label="label" data-slot="inbox-item-status-pixel">
+    <TooltipTrigger as-child role="img" :aria-label="label()" data-slot="inbox-item-status-pixel">
       <InboxItemHoverTarget :class="itemStatusPixel()">
         <TaskStatusIcon :status="status" />
       </InboxItemHoverTarget>

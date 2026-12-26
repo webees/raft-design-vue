@@ -47,11 +47,11 @@ const rootClass = computed(() =>
 
 <template>
   <div
-    v-bind="{ ...attrs, class: undefined }"
-    :class="rootClass"
+    data-slot="copyable-code-root"
     :data-size="props.size"
     :data-state="effectiveCopied ? 'copied' : 'idle'"
-    data-slot="copyable-code-root"
+    v-bind="{ ...attrs, class: undefined }"
+    :class="rootClass"
   >
     <slot :copied="effectiveCopied" />
   </div>

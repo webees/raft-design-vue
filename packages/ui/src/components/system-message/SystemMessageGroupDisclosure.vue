@@ -8,13 +8,16 @@ const attrs = useAttrs();
 const rootClass = computed(() =>
   messageSystem().systemGroupDisclosure({ className: attrs.class as string }),
 );
+const buttonType = computed<"button" | "submit" | "reset">(
+  () => (attrs.type as "button" | "submit" | "reset" | undefined) ?? "button",
+);
 </script>
 
 <template>
   <CollapsibleTrigger
     v-bind="{ ...attrs, class: undefined }"
-    type="button"
-    data-slot="system-message-group-disclosure"
+    :type="buttonType"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'system-message-group-disclosure'"
     :class="rootClass"
   >
     <slot />

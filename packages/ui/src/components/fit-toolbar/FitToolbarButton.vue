@@ -38,10 +38,10 @@ const attrs = useAttrs();
 const slots = useSlots();
 const styles = fitToolbar();
 const item = useFitItem({
-  label: props.labelOrder,
-  more: props.moreOrder,
-  plus: props.plusOrder,
-  moreItem: props.moreItem,
+  label: () => props.labelOrder,
+  more: () => props.moreOrder,
+  plus: () => props.plusOrder,
+  moreItem: () => props.moreItem,
 });
 
 const labelTaken = computed(() => item.taken("label"));

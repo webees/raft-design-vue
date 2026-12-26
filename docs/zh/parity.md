@@ -10,16 +10,17 @@
 |          |                                            |
 | -------- | ------------------------------------------ |
 | 仓库     | `botiverse/raft-design`                    |
-| 提交     | `c7045d63f72c5c7cac06685415323948e5a32f15` |
-| 同步输入 | 194 个文件（`tooling/upstream/upstream.lock.json`） |
+| 提交     | `61476ba9ecef079d3ba1a47956a5465dac3f6f0a` |
+| 同步输入 | 219 个文件（`tooling/upstream/upstream.lock.json`） |
 
 ## 覆盖范围
 
 | 检查项                         | 结果                                      |
 | ------------------------------ | ----------------------------------------- |
-| 已移植上游组件目录             | 102 / 102                                 |
-| 已导出上游公共类型             | 960 / 960                                 |
-| 已移植 `index.ts` 入口         | 102 / 102                                 |
+| 已移植上游组件目录             | 116 / 116（100%，0 个计划中）             |
+| 已导出上游公共类型             | 1116 / 1116                               |
+| 已移植 `index.ts` 入口         | 116 / 116                                 |
+| 计划中的上游组件               | 无                                        |
 | 未登记本地组件目录             | 0                                         |
 | 缺失 recipe 槽位               | 0                                         |
 | 缺失 recipe 类名 token         | 0（逐组件多重集审计）                     |
@@ -31,47 +32,45 @@
 bun run verify
 ```
 
-顺序：`check:parity → check:audit → check:docs-links → lint → typecheck →
-check:api → check:props → test → build → check:consumer-types`。
+顺序：`check:parity → check:audit → check:behavior → check:recipes →
+check:docs-links → check:static → check:lockfile → check:audit-state → lint →
+typecheck → check:api → check:props → test:tooling → test → test:browser →
+build → check:tree-shaking → check:consumer-ssr → check:consumer-types`。
 
-2026-11-22，Bun 1.4.4 / Node 22 实测：
-
-|          |                                      |
-| -------- | ------------------------------------ |
-| 测试文件 | 109                                  |
-| 测试用例 | 413                                  |
-| 类型检查 | 通过（`vue-tsc --noEmit`）           |
-| API 面   | 960 / 960                            |
-| 库产物   | 1770.7 kB 原始，286.0 kB gzip        |
-| 文档产物 | 4121.0 kB 总计，1602.7 kB gzip       |
-
-### 源码基线
-
-`packages/ui/src` 中 `.ts` + `.vue`（不含测试）的规模与重复度下限，2026-11-22 实测：
-
-| 指标                                    | 数值              |
-| --------------------------------------- | ----------------- |
-| 源码行数                                | 43,926            |
-| `components/` 行数                      | 39,581            |
-| `lib/` 行数                             | 4,161             |
-| 复制粘贴克隆（jscpd，10 行 / 70 token） | 0                 |
-| 复制粘贴克隆（jscpd，6 行 / 40 token）  | 0                 |
-| 重复行 / token 占比（6 行 / 40 token）  | 0.00% / 0.00%     |
-| 未使用变量与参数（`vue-tsc`）           | 0                 |
-| 无任何导入方的组件文件                  | 0                 |
-
-复测命令：
+`check:parity` 与 `check:audit` 强制保证上面的稳定组件面。测试数量、覆盖率
+和源码行数取决于当前工作区，因此不在文档中重复记录；交付体积预算由
+`check:tree-shaking` 强制执行并在下方记录。改动后本地复测其余指标：
 
 ```bash
+bun run verify
+bun run check:tree-shaking
+bun run --cwd packages/ui test:coverage
+bun run check:duplicates
+bun run check:unused
 find packages/ui/src \( -name '*.ts' -o -name '*.vue' \) \
   ! -name '*.test.ts' ! -name '*.generated.ts' ! -name 'auto-imports.d.ts' \
   ! -path '*/test/*' | xargs wc -l
-bunx jscpd packages/ui/src --min-lines 6 --min-tokens 40 \
-  --ignore '**/*.test.ts' --ignore '**/*.generated.ts' \
-  --ignore '**/*.css' --ignore '**/*.json'
-cd packages/ui && ./node_modules/.bin/vue-tsc --noEmit \
-  -p tsconfig.json --noUnusedLocals --noUnusedParameters
+bun run build
+du -sk packages/ui/dist apps/docs/dist
 ```
+
+### 交付预算
+
+发布评审记录以下上限，使体积增长保持可见：
+
+| 产物                         | 2026-12-26 实测                   | 上限                 |
+| ---------------------------- | --------------------------------- | -------------------- |
+| 库 ESM（全导出）             | 1,116.5 kB 原始 / 269.1 kB gzip   | 420 kB gzip          |
+| 发布的 `styles.css`          | 428.6 kB 原始 / 64.9 kB gzip      | 80 kB gzip           |
+| 文档构建总量                 | 4,617.4 kB 原始 / 1,599.3 kB gzip | 1,800 kB gzip        |
+| 文档入口 JS + CSS（首屏）    | 1,110.1 kB JS / 73.1 kB CSS gzip  | 合计 1,300 kB gzip   |
+
+首屏入口指 `apps/docs/dist/index.html` 引用的 `lib-vue`、路由脚本与样式表；
+字体仍延迟加载。
+
+库体积预算由生产压缩后的独立 Rsbuild 消费者测量：导入全部公开导出并外置运行时依赖。
+`check:tree-shaking` 还验证 TextSans、Button 与 `wip` Button 导入均低于
+20 kB gzip，FilterMenu 低于 60 kB，发布 CSS 低于 80 kB。
 
 ## 审计方法
 
@@ -80,7 +79,7 @@ cd packages/ui && ./node_modules/.bin/vue-tsc --noEmit \
 ```bash
 bun run tooling/upstream/src/audit.ts          # 导出、data-slot、字面类名
 bun run tooling/upstream/src/audit-recipes.ts  # recipe 类名多重集
-bun run check:parity                           # 102/102 目录存在
+bun run check:parity                           # 116/116 已移植，0 个计划中
 bun run check:api                              # 上游类型可解析
 ```
 
@@ -99,7 +98,7 @@ bun run check:api                              # 上游类型可解析
 
 ## 静态审计
 
-以下检查成本低且必须保持干净：
+以下检查成本低且必须保持干净（源码模式规则由 `bun run check:static` 强制）：
 
 - 每个 `v-for` 都有 `:key`
 - 无 `as any`、`as never`、`@ts-ignore`、`TODO`、`FIXME`

@@ -69,6 +69,23 @@ async function copyFile(from: string, to: string): Promise<void> {
   synced.set(rel(to), sha256(await Bun.file(to).bytes()));
 }
 
+async function patchBunCommands(file: string): Promise<void> {
+  if (!existsSync(file)) return;
+  const before = await Bun.file(file).text();
+  const legacyVp = ["vp", "run @botiverse/raft-ui#build:tokens"].join(" ");
+  const legacyNodeScript = ["node", "scripts/build-tokens.mjs"].join(" ");
+  const legacyNodeModules = ["node", "node_modules/@botiverse/raft-ui/"].join(" ");
+  const after = before
+    .replaceAll(legacyVp, "bun run build:tokens")
+    .replaceAll(legacyNodeScript, "bun scripts/vendor-build-tokens.mjs")
+    .replaceAll(legacyNodeModules, "bun node_modules/@botiverse/raft-ui/")
+    .replace(/^#!\/usr\/bin\/env node/m, "#!/usr/bin/env bun");
+  if (after !== before) {
+    await Bun.write(file, after);
+    synced.set(rel(file), sha256(after));
+  }
+}
+
 // Design documentation and fonts. Brand artwork is deliberately excluded.
 for (const file of walk(
   join(sourceDir, "design"),
@@ -80,6 +97,7 @@ for (const file of walk(
 
 // Canonical token and theme inputs.
 await copyFile(join(sourceDir, "packages/ui/src/tokens.json"), join(SPEC_DIR, "tokens.json"));
+await patchBunCommands(join(SPEC_DIR, "tokens.json"));
 await copyFile(join(sourceDir, "packages/ui/src/themes.json"), join(SPEC_DIR, "themes.json"));
 
 // Upstream generator is kept next to its expected paths so its output is
@@ -88,6 +106,7 @@ await copyFile(
   join(sourceDir, "packages/ui/scripts/build-tokens.mjs"),
   join(SPEC_DIR, "../scripts/vendor-build-tokens.mjs"),
 );
+await patchBunCommands(join(SPEC_DIR, "../scripts/vendor-build-tokens.mjs"));
 
 // Fonts CSS and files.
 for (const file of walk(join(sourceDir, "packages/ui/src/fonts"))) {
@@ -135,7 +154,7 @@ if (existsSync(notice)) {
   synced.set(rel(notice), sha256(text));
 }
 
-const links = rewriteDesignLinks();
+const links = rewriteDesignLinks({ commit });
 if (links.broken > 0) throw new Error(`Upstream docs have ${links.broken} broken link(s)`);
 for (const path of synced.keys()) {
   if (path.startsWith("design/"))

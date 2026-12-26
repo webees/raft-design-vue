@@ -11,7 +11,7 @@ describe("InboxItemSkeleton", () => {
 
     expect(root.attributes("data-skeleton")).toBe("");
     expect(root.attributes("aria-hidden")).toBe("true");
-    expect(root.attributes("data-disabled")).toBe("");
+    expect(root.attributes("data-disabled")).toBe("true");
     expect(wrapper.find("[data-slot=inbox-item-leading]").exists()).toBe(true);
     expect(wrapper.find("[data-slot=inbox-item-context]").exists()).toBe(true);
     expect(wrapper.findAll("[data-slot=skeleton]").length).toBeGreaterThanOrEqual(4);

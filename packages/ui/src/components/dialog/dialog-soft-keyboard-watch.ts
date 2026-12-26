@@ -1,3 +1,4 @@
+import { usePortalWindow } from "../../lib/portal-container";
 import { useMobileViewport } from "../../lib/use-mobile-viewport";
 import { useSoftKeyboard, type SoftKeyboardViewport } from "../../lib/use-soft-keyboard";
 
@@ -11,8 +12,9 @@ export default defineComponent({
     change: (_keyboard: SoftKeyboardViewport | null) => true,
   },
   setup(_props, { emit }) {
-    const isMobile = useMobileViewport();
-    const keyboard = useSoftKeyboard(isMobile);
+    const view = usePortalWindow();
+    const isMobile = useMobileViewport(view);
+    const keyboard = useSoftKeyboard(isMobile, view);
     watch(keyboard, (value) => emit("change", value), { immediate: true });
     return () => null;
   },

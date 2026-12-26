@@ -29,11 +29,17 @@ const closeIconClass = computed(() => variants.value.closeIcon());
   <DrawerClose v-if="asChild" v-bind="attrs" as-child data-slot="drawer-close">
     <slot />
   </DrawerClose>
-  <DrawerClose v-else v-bind="attrs" as-child data-slot="drawer-close">
+  <DrawerClose
+    v-else
+    v-bind="attrs"
+    as-child
+    data-slot="drawer-close"
+    :class="closeClass"
+  >
     <Button
       :variant="variant"
       :size="size ?? 'icon-lg'"
-      :class="[closeClass, closeButtonClass]"
+      :class="closeButtonClass"
       :aria-label="ariaLabel"
     >
       <slot>

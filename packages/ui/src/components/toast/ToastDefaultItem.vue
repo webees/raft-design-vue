@@ -9,24 +9,32 @@ import ToastTitle from "./ToastTitle.vue";
 import ToastDescription from "./ToastDescription.vue";
 import ToastClose from "./ToastClose.vue";
 import ToastAction from "./ToastAction.vue";
+import ToastNode from "./ToastNode";
 import ToastProgress from "./ToastProgress.vue";
 
 defineOptions({ name: "RaftToastDefaultItem" });
 
 const props = defineProps<{
   toast: ToastObject<ToastData>;
-  limited?: boolean;
 }>();
 
 const config = inject(TOAST_PROVIDER_CONFIG_KEY, null);
 const data = computed(() => props.toast.data);
 const showDescription = computed(() => Boolean(props.toast.description));
-const showAction = computed(
-  () => data.value?.hasAction === true || Boolean(props.toast.actionProps?.label),
-);
+const showAction = computed(() => Boolean(props.toast.actionProps?.label));
 const showClose = computed(() => data.value?.hasClose === true);
-const showIcon = computed(() => data.value?.leading !== undefined || data.value?.hasIcon !== false);
-const progressDuration = computed(() => props.toast.duration ?? config?.timeout.value ?? 5000);
+const hasLeading = computed(() => {
+  const leading = data.value?.leading;
+  return leading !== undefined && leading !== null && leading !== false;
+});
+const showIcon = computed(() => hasLeading.value || data.value?.hasIcon !== false);
+const progressDuration = computed(
+  () =>
+    props.toast.duration ??
+    (props.toast as ToastObject<ToastData> & { timeout?: number }).timeout ??
+    config?.timeout.value ??
+    5000,
+);
 const showProgress = computed(
   () =>
     data.value?.hasProgress === true &&
@@ -36,7 +44,7 @@ const showProgress = computed(
 </script>
 
 <template>
-  <ToastRoot :toast="toast" :limited="limited">
+  <ToastRoot :toast="toast">
     <ToastContent :class="data?.contentClassName">
       <ToastIcon v-if="showIcon" />
       <ToastBody>
@@ -45,7 +53,9 @@ const showProgress = computed(
       </ToastBody>
       <ToastActions v-if="showAction || showClose">
         <ToastClose v-if="showClose" />
-        <ToastAction v-if="showAction" />
+        <ToastAction v-if="showAction">
+          <ToastNode :node="data?.actionLabel ?? toast.actionProps?.label" />
+        </ToastAction>
       </ToastActions>
       <ToastProgress v-if="showProgress" :duration="progressDuration" />
     </ToastContent>

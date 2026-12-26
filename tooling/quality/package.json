@@ -1,0 +1,12 @@
+{
+  "name": "@webees/quality",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "update": "bun run audit-state.ts --update",
+    "check": "bun run audit-state.ts --check",
+    "integrity": "bun run audit-state.ts --check --integrity",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

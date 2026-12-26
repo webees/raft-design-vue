@@ -1,35 +1,37 @@
 <script setup lang="ts">
 import { X } from "lucide-vue-next";
-import { Primitive } from "reka-ui";
+import BaseButtonPart from "../../lib/BaseButtonPart.vue";
+import { cn } from "../../lib/cn";
+import type { FilterChipRemoveProps } from "./filter-chip-button";
 import { filterChip } from "./filter-chip.variants";
 
-defineOptions({ name: "RaftFilterChipRemove", inheritAttrs: false });
+defineOptions({ name: "RaftFilterChipRemove" });
 
-withDefaults(
-  defineProps<{
-    label: string;
-    as?: string;
-    asChild?: boolean;
-    disabled?: boolean;
-  }>(),
-  { as: "button", asChild: false, disabled: false },
-);
+const props = withDefaults(defineProps<FilterChipRemoveProps>(), {
+  nativeButton: undefined,
+  disabled: false,
+  focusableWhenDisabled: false,
+  type: undefined,
+  as: undefined,
+  asChild: false,
+});
 
-const attrs = useAttrs();
-const removeClass = computed(() => filterChip().remove({ className: attrs.class as string }));
+const removeClass = computed(() => cn(filterChip().remove(), props.class));
+const defaults = computed(() => ({ "aria-label": props.label }));
 </script>
 
 <template>
-  <Primitive
-    :as="as"
-    :as-child="asChild"
-    v-bind="{ ...attrs, class: undefined }"
+  <BaseButtonPart
+    :as="props.as"
+    :as-child="props.asChild"
+    :native-button="props.nativeButton"
+    :disabled="props.disabled"
+    :focusable-when-disabled="props.focusableWhenDisabled"
     type="button"
-    :disabled="disabled"
-    :aria-label="label"
-    data-slot="filter-chip-remove"
+    :defaults="defaults"
+    forced-data-slot="filter-chip-remove"
     :class="removeClass"
   >
     <slot><X aria-hidden="true" /></slot>
-  </Primitive>
+  </BaseButtonPart>
 </template>

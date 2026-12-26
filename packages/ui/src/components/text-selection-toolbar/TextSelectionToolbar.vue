@@ -13,7 +13,7 @@ const rootClass = computed(() =>
 <template>
   <ToolbarRoot
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="text-selection-toolbar"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'text-selection-toolbar'"
     :class="rootClass"
   >
     <slot />

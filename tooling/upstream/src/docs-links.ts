@@ -75,7 +75,7 @@ function headings(file: string): Set<string> {
   return slugs;
 }
 
-function mapSpecial(path: string): string | null {
+function mapSpecial(path: string, commit: string): string | null {
   if (/icons\/src\/icons\.md$/.test(path)) return join(DOCS, "foundations/iconography.md");
   if (/apps\/doc\/src\/lib\/markdown\/markdown\.tsx$/.test(path))
     return join(ROOT, "apps/docs/src/pages/DesignDocs.vue");
@@ -83,18 +83,17 @@ function mapSpecial(path: string): string | null {
     path,
   )?.[1];
   if (mirrored) {
-    const commit = readJson<UpstreamLock>(LOCK_PATH).commit;
     return `https://github.com/${UPSTREAM_REPO}/blob/${commit}/${mirrored}`;
   }
   return null;
 }
 
-function resolveTarget(from: string, target: string): string | null {
+function resolveTarget(from: string, target: string, commit: string): string | null {
   const [path = "", ...rest] = target.split("#");
   if (!path) return null;
   const hash = rest.join("#");
   const relativePath = resolve(dirname(from), decodeURIComponent(path));
-  const special = existsSync(relativePath) ? null : mapSpecial(path);
+  const special = existsSync(relativePath) ? null : mapSpecial(path, commit);
   if (special?.startsWith("http")) return `${special}${hash ? `#${hash}` : ""}`;
   const local = special ?? (existsSync(relativePath) ? relativePath : findAnchored(path));
   if (!local) return null;
@@ -113,7 +112,7 @@ function findAnchored(decoded: string): string | null {
   return existsSync(local) ? local : null;
 }
 
-function rewrite(source: string, from: string): string {
+function rewrite(source: string, from: string, commit: string): string {
   let fenced = false;
   const rewriteLine = (line: string) =>
     line
@@ -123,7 +122,7 @@ function rewrite(source: string, from: string): string {
       )
       .replace(/`+[^`\n]*`+|!?\[[^\]]*\]\(([^)\s]+)\)/g, (whole, target) => {
         if (target === undefined || EXTERNAL.test(target)) return whole;
-        const next = resolveTarget(from, target);
+        const next = resolveTarget(from, target, commit);
         return next === null ? whole : `${whole.slice(0, whole.lastIndexOf("(") + 1)}${next})`;
       });
   return source
@@ -138,12 +137,13 @@ function rewrite(source: string, from: string): string {
     .join("\n");
 }
 
-export function rewriteDesignLinks(options: { check?: boolean } = {}) {
+export function rewriteDesignLinks(options: { check?: boolean; commit?: string } = {}) {
+  const commit = options.commit ?? readJson<UpstreamLock>(LOCK_PATH).commit;
   let changed = 0;
   let broken = 0;
   for (const file of markdownFiles(DOCS)) {
     const source = readFileSync(file, "utf8");
-    const next = rewrite(source, file);
+    const next = rewrite(source, file, commit);
     if (next !== source) {
       changed += 1;
       if (!options.check) writeFileSync(file, next);
@@ -162,6 +162,9 @@ export function rewriteDesignLinks(options: { check?: boolean } = {}) {
   return { changed, broken };
 }
 
+export const docsLinksExitCode = (check: boolean, changed: number, broken: number) =>
+  broken > 0 || (check && changed > 0) ? 1 : 0;
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const check = args.check === true;
@@ -171,7 +174,8 @@ function main() {
       ? `${changed} file(s) need rewritten links; ${broken} broken link(s).`
       : `${changed} file(s) rewritten; ${broken} broken link(s) remain.`,
   );
-  if (broken > 0) process.exit(1);
+  const exitCode = docsLinksExitCode(check, changed, broken);
+  if (exitCode) process.exit(exitCode);
 }
 
 if (process.argv[1]?.endsWith("docs-links.ts")) main();

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ownerWindow } from "../../lib/owner-window";
 import { messageItem } from "./message-item.recipe";
 
 defineOptions({ name: "RaftMessageItemToolbar", inheritAttrs: false });
@@ -40,20 +41,44 @@ function unwatch(toolbar: HTMLElement) {
 function watch(toolbar: HTMLElement, row: HTMLElement) {
   if (watched.has(toolbar)) return;
   writeWidth(toolbar, row);
-  if (typeof ResizeObserver === "undefined") return;
+  const view = ownerWindow(toolbar);
+  if (typeof view.ResizeObserver === "undefined") return;
   for (const [other, otherRow] of watched) {
     if (!otherRow.matches(":hover, :focus-within") && !hasOpenPopup(otherRow)) unwatch(other);
   }
-  resizeObserver ??= new ResizeObserver(resized);
+  resizeObserver ??= new view.ResizeObserver(resized);
   watched.set(toolbar, row);
   resizeObserver.observe(toolbar);
+}
+
+function verticalClip(element: HTMLElement): HTMLElement | null {
+  const view = element.ownerDocument.defaultView;
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const overflowY = view?.getComputedStyle(node).overflowY;
+    if (overflowY && overflowY !== "visible") return node;
+  }
+  return null;
+}
+
+function placeAboveContinuation(toolbar: HTMLElement, row: HTMLElement) {
+  if (row.dataset.compact !== "true") {
+    toolbar.removeAttribute("data-straddle");
+    return;
+  }
+  const clip = verticalClip(row);
+  const clipTop = clip ? clip.getBoundingClientRect().top + clip.clientTop : 0;
+  const fits = row.getBoundingClientRect().top - toolbar.offsetHeight >= clipTop;
+  toolbar.toggleAttribute("data-straddle", !fits);
 }
 
 function measureWidthOnShow(toolbar: HTMLElement) {
   const row = toolbar.closest<HTMLElement>("[data-message-item]");
   if (!row) return undefined;
 
-  const show = () => watch(toolbar, row);
+  const show = () => {
+    placeAboveContinuation(toolbar, row);
+    watch(toolbar, row);
+  };
   const pointerLeft = () => {
     if (!row.matches(":focus-within") && !hasOpenPopup(row)) unwatch(toolbar);
   };
@@ -94,7 +119,12 @@ const classes = computed(() => messageItem().toolbar({ className: props.class })
 </script>
 
 <template>
-  <div v-bind="attrs" ref="el" data-slot="message-item-toolbar" :class="classes">
+  <div
+    v-bind="attrs"
+    ref="el"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-item-toolbar'"
+    :class="classes"
+  >
     <slot />
   </div>
 </template>

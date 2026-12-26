@@ -39,7 +39,7 @@ export function segmentedControlRoot(options: {
 }) {
   return cn(
     "inline-flex min-w-0 w-fit max-w-full flex-nowrap items-center gap-[3px] rounded-[11px] bg-fill-muted p-[3px]",
-    "[--segment-size:2rem] md:pointer-fine:[--segment-size:var(--control-height)]",
+    "[--segment-size:var(--control-height-small)]",
     "data-overflowing:overflow-x-auto data-overflowing:overflow-y-hidden data-overflowing:overscroll-x-contain data-overflowing:scrollbar-none",
     options.preset && presetClasses[options.preset],
     options.measured && [
@@ -69,13 +69,13 @@ export function segmentedControlRoot(options: {
 
 export function segmentedControlItem(classValue?: string) {
   return cn(
-    "group/segmented-control-item relative inline-flex h-(--segment-size) min-w-0 shrink-0 touch-manipulation items-center justify-center gap-1.5",
+    "group/segmented-control-item relative inline-flex h-(--segment-size) min-w-0 shrink-0 touch-manipulation items-center justify-center gap-1.5 select-none",
     "rounded-control border-[1.5px] border-transparent bg-transparent px-3",
     "font-sans text-callout font-semibold text-foreground-muted outline-none",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     "hover:bg-fill-medium active:bg-fill-medium",
     "data-[state=checked]:border-sticker-ink data-[state=checked]:bg-selected data-[state=checked]:font-bold data-[state=checked]:text-sticker-ink data-[state=checked]:ring-[1.5px] data-[state=checked]:ring-sticker-edge",
-    "data-[state=checked]:hover:bg-selected data-[state=checked]:active:bg-selected",
+    "data-[state=checked]:hover:bg-selected data-[state=checked]:active:bg-selected data-[state=checked]:active:overlay-sticker-medium",
     "data-checked:border-sticker-ink data-checked:bg-selected data-checked:font-bold data-checked:text-sticker-ink data-checked:ring-[1.5px] data-checked:ring-sticker-edge",
     "data-checked:hover:bg-selected data-checked:active:bg-selected data-checked:active:overlay-sticker-medium",
     "focus-visible:shadow-focus",

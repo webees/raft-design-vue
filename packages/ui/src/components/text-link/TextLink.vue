@@ -1,69 +1,78 @@
 <script setup lang="ts">
+import type { Component } from "vue";
 import { Primitive } from "reka-ui";
+import { buttonForwardedAttrs, useButtonInteraction } from "../../lib/button-interaction";
 import { cn } from "../../lib/cn";
-import { toElement } from "../../lib/dom";
 import { textLinkVariants, type TextLinkVariant } from "./text-link.variants";
 
 defineOptions({ name: "RaftTextLink", inheritAttrs: false });
+
+const touchHitArea = [
+  "relative",
+  "[button&]:pointer-coarse:after:absolute [button&]:pointer-coarse:after:top-1/2 [button&]:pointer-coarse:after:left-1/2 [button&]:pointer-coarse:after:-translate-1/2",
+  "[button&]:pointer-coarse:after:size-full [button&]:pointer-coarse:after:min-h-11 [button&]:pointer-coarse:after:min-w-11",
+];
 
 const props = withDefaults(
   defineProps<{
     variant?: TextLinkVariant;
     nativeButton?: boolean;
     disabled?: boolean;
-    as?: string;
+    as?: string | Component;
     asChild?: boolean;
   }>(),
   { nativeButton: true },
 );
 
 const attrs = useAttrs();
-const rootRef = ref<HTMLElement | null>(null);
-const disabled = computed(() => props.disabled === true || attrs["aria-disabled"] === "true");
+const forwardedAttrs = computed(() => buttonForwardedAttrs(attrs));
+const buttonElement = computed(
+  () => props.nativeButton && !props.asChild && (props.as === undefined || props.as === "button"),
+);
+const inlineDisabled = computed(() => !props.nativeButton && props.disabled);
+const buttonType = computed(() => {
+  const explicit = attrs.type;
+  if (typeof explicit === "string") return explicit;
+  return buttonElement.value ? "button" : undefined;
+});
 const rootClass = computed(() =>
-  cn(
-    textLinkVariants({
-      variant: props.variant,
-      inline: props.nativeButton ? undefined : true,
-    }),
-    attrs.class as string,
-  ),
+  props.nativeButton
+    ? textLinkVariants({
+        variant: props.variant,
+        className: cn(touchHitArea, attrs.class),
+      })
+    : textLinkVariants({
+        variant: props.variant,
+        inline: true,
+        className: cn(attrs.class),
+      }),
 );
 
-function activate(event: KeyboardEvent) {
-  if (disabled.value) return;
-  if (event.key !== "Enter" && event.key !== " ") return;
-  event.preventDefault();
-  (event.currentTarget as HTMLElement).click();
-}
-
-function setRootRef(element: unknown) {
-  rootRef.value = toElement(element);
-}
-
-onMounted(() => {
-  if (props.nativeButton) return;
-  rootRef.value?.addEventListener("keydown", activate);
-});
-
-onBeforeUnmount(() => {
-  rootRef.value?.removeEventListener("keydown", activate);
+const { onClick, onKeydown, onKeyup, onPointerdown, onMousedown } = useButtonInteraction({
+  attrs,
+  disabled: inlineDisabled,
+  nativeButton: () => props.nativeButton,
+  stopImmediateOnDisabledClick: true,
 });
 </script>
 
 <template>
   <Primitive
-    :ref="setRootRef"
     :as="as ?? (nativeButton ? 'button' : 'span')"
     :as-child="asChild"
-    v-bind="{ ...attrs, class: undefined }"
-    :type="nativeButton && !asChild ? 'button' : undefined"
-    :disabled="nativeButton && disabled ? true : undefined"
-    :role="nativeButton ? undefined : 'button'"
-    :tabindex="nativeButton || disabled ? undefined : 0"
-    :aria-disabled="!nativeButton && disabled ? 'true' : undefined"
+    v-bind="forwardedAttrs"
+    @click="onClick"
+    @keydown="onKeydown"
+    @keyup="onKeyup"
+    @pointerdown="onPointerdown"
+    @mousedown="onMousedown"
+    :type="buttonType"
+    :disabled="nativeButton && props.disabled ? true : undefined"
+    :role="nativeButton ? attrs.role : 'button'"
+    :tabindex="nativeButton ? attrs.tabindex : inlineDisabled ? -1 : 0"
+    :aria-disabled="inlineDisabled ? 'true' : attrs['aria-disabled']"
     :class="rootClass"
-    data-slot="text-link"
+    :data-slot="nativeButton ? (attrs['data-slot'] ?? 'text-link') : 'text-link'"
   >
     <slot />
   </Primitive>

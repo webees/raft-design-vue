@@ -4,6 +4,7 @@ export {
   TaskCardBody,
   TaskCardChannel,
   TaskCardDescription,
+  TaskCardSubtitle,
   TaskCardLegacy,
   TaskCardMeta,
   TaskCardNumber,

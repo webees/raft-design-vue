@@ -1,26 +1,41 @@
 <script setup lang="ts">
-import ComposerDropOverlay from "./ComposerDropOverlay.vue";
+import { FileText, Image as ImageIcon, Upload } from "lucide-vue-next";
+
 import {
   ComposerDropOverlayIcon,
   ComposerDropOverlayIconCluster,
   ComposerDropOverlayLabel,
 } from "./composer-drop-overlay-parts";
+import { composerDropOverlay } from "./composer-drop-overlay.recipe";
 
 defineOptions({ name: "RaftComposerDropOverlayPrompt", inheritAttrs: false });
 
 const attrs = useAttrs();
-const overlayClass = computed(() => attrs.class as string | undefined);
+const classes = computed(() =>
+  composerDropOverlay().dropOverlayLabel({
+    class: attrs.class as string | undefined,
+  }),
+);
 </script>
 
 <template>
-  <ComposerDropOverlay :class="overlayClass">
-    <ComposerDropOverlayLabel>
-      <ComposerDropOverlayIconCluster>
-        <slot name="icon">
-          <ComposerDropOverlayIcon />
-        </slot>
-      </ComposerDropOverlayIconCluster>
-      <span><slot /></span>
-    </ComposerDropOverlayLabel>
-  </ComposerDropOverlay>
+  <ComposerDropOverlayLabel
+    v-bind="{ ...attrs, class: undefined }"
+    :class="classes"
+  >
+    <ComposerDropOverlayIconCluster aria-hidden="true">
+      <ComposerDropOverlayIcon class="absolute -translate-x-6 translate-y-1 -rotate-12">
+        <FileText class="text-foreground-muted" />
+      </ComposerDropOverlayIcon>
+      <ComposerDropOverlayIcon class="absolute z-raised">
+        <Upload class="text-foreground-muted" />
+      </ComposerDropOverlayIcon>
+      <ComposerDropOverlayIcon
+        class="absolute z-raised translate-x-7 translate-y-1 rotate-12"
+      >
+        <ImageIcon class="text-foreground-muted" />
+      </ComposerDropOverlayIcon>
+    </ComposerDropOverlayIconCluster>
+    <span><slot /></span>
+  </ComposerDropOverlayLabel>
 </template>

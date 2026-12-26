@@ -12,7 +12,7 @@ import {
   MessageItemSenderButton,
   MessageItemTrailing,
 } from "./message-item-parts";
-import { MessageReactionChip } from "./message-reaction-parts";
+import { MessageReactionChip, MessageReactionCount } from "./message-reaction-parts";
 
 describe("MessageItem", () => {
   it("renders the root slot contract", () => {
@@ -50,6 +50,15 @@ describe("MessageItem", () => {
     expect(button.attributes("type")).toBe("button");
     expect(wrapper.attributes("aria-labelledby")).toBe("sender-button");
     expect(wrapper.attributes("role")).toBe("article");
+  });
+
+  it("allows sender button type and surface overrides", () => {
+    const button = mount(MessageItemSenderButton, {
+      attrs: { type: "submit", "data-slot": "custom-sender" },
+      slots: { default: () => "Ada" },
+    });
+    expect(button.attributes("type")).toBe("submit");
+    expect(button.attributes("data-slot")).toBe("custom-sender");
   });
 
   it("marks the last text line for the trailing slot", async () => {
@@ -100,6 +109,20 @@ describe("MessageItem footer parts", () => {
     expect(wrapper.classes()).toContain("text-foreground");
   });
 
+  it("allows badge appearance, variant and slot overrides", () => {
+    const wrapper = mount(MessageItemBadge, {
+      attrs: {
+        appearance: "outline",
+        variant: "danger",
+        "data-slot": "custom-badge",
+      },
+      slots: { default: () => "Failed" },
+    });
+    expect(wrapper.attributes("data-appearance")).toBe("outline");
+    expect(wrapper.attributes("data-variant")).toBe("danger");
+    expect(wrapper.attributes("data-slot")).toBe("custom-badge");
+  });
+
   it("keeps the badge separator out of the accessibility tree", () => {
     const wrapper = mount(MessageItemBadgeSeparator);
     expect(wrapper.attributes("aria-hidden")).toBe("true");
@@ -108,14 +131,39 @@ describe("MessageItem footer parts", () => {
   it("switches the saved indicator to the icon-only recipe", () => {
     const wrapper = mount(MessageItemSavedIndicator, {
       props: { iconOnly: true },
+      attrs: { "data-slot": "custom-saved" },
       slots: { default: () => "Saved" },
     });
     expect(wrapper.classes()).toContain("size-8");
     expect(wrapper.classes()).toContain("justify-center");
+    expect(wrapper.attributes("data-icon-only")).toBe("");
+    expect(wrapper.attributes("data-slot")).toBe("custom-saved");
   });
 });
 
 describe("MessageReactionChip", () => {
+  it("unregisters the reduced-motion listener when the count unmounts", () => {
+    const listeners = new Set<EventListenerOrEventListenerObject>();
+    const query = {
+      matches: false,
+      media: "",
+      addEventListener: (_event: string, listener: EventListenerOrEventListenerObject) =>
+        listeners.add(listener),
+      removeEventListener: (_event: string, listener: EventListenerOrEventListenerObject) =>
+        listeners.delete(listener),
+    } as unknown as MediaQueryList;
+    const original = window.matchMedia;
+    window.matchMedia = (() => query) as typeof window.matchMedia;
+    try {
+      const wrapper = mount(MessageReactionCount, { slots: { default: () => "2" } });
+      expect(listeners.size).toBe(1);
+      wrapper.unmount();
+      expect(listeners.size).toBe(0);
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it("toggles itself when it is uncontrolled", async () => {
     const wrapper = mount(MessageReactionChip, {
       slots: { default: () => "👍 2" },

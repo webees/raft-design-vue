@@ -21,8 +21,8 @@ const rootClass = computed(() =>
 <template>
   <div
     v-bind="{ ...attrs, class: undefined }"
-    :data-count="String(row.items.length)"
-    data-slot="message-image-gallery-row"
+    :data-count="(attrs['data-count'] as string | undefined) ?? String(row.items.length)"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-image-gallery-row'"
     :class="rootClass"
   >
     <slot />

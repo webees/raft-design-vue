@@ -3,7 +3,7 @@ import type { VariantProps } from "../../lib/tv";
 
 const hudTextAction = [
   "font-sans text-callout font-bold text-foreground-on-hud",
-  "decoration-[1.5px] underline-offset-[3px] not-disabled:hover:underline",
+  "decoration-[1.5px] underline-offset-[3px] not-disabled:not-aria-disabled:hover:underline",
   "after:absolute after:-inset-x-2 after:-inset-y-3 after:rounded-control after:content-['']",
   "active:after:bg-foreground-on-hud/15",
   "focus-visible:keyboard:outline-2 focus-visible:keyboard:outline-foreground-on-hud",
@@ -15,7 +15,10 @@ export const toast = tv({
       "pointer-events-none isolate z-toast w-[min(24rem,calc(100vw-2rem))]",
       "outline-none",
     ],
-    positioner: ["isolate z-[calc(var(--z-index-toast)-var(--toast-index))] outline-none"],
+    positioner: [
+      "isolate z-[calc(var(--z-index-toast)-var(--toast-index))] outline-none",
+      "data-anchor-hidden:invisible data-anchor-hidden:pointer-events-none",
+    ],
     root: [
       "group/toast pointer-events-auto",
       "select-text",
@@ -30,7 +33,8 @@ export const toast = tv({
       "data-starting-style:opacity-0",
       "data-ending-style:opacity-0",
       "motion-reduce:transition-none",
-      "rounded-container bg-layer-hud text-foreground-on-hud",
+      "rounded-container bg-layer-hud text-foreground-on-hud selection-on-dark",
+      "select-none",
       "shadow-float",
       "focus-visible:keyboard:outline-2 focus-visible:keyboard:outline-foreground",
     ],
@@ -69,9 +73,8 @@ export const toast = tv({
     close: [
       "inline-flex items-center justify-center",
       "outline-1 outline-offset-2 outline-transparent",
-      "transition-[background-color,color,border-color,box-shadow,transform] duration-150",
       "disabled:pointer-events-none disabled:opacity-40",
-      "relative inset-auto order-1 size-auto shrink-0 whitespace-nowrap",
+      "relative inset-auto order-1 size-auto shrink-0 whitespace-nowrap data-[content=icon]:order-3",
       "border-0 bg-transparent p-0 shadow-none",
       "font-sans text-callout font-bold text-foreground-on-hud",
       "decoration-[1.5px] underline-offset-[3px] not-disabled:hover:underline",

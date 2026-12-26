@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import type { VNode } from "vue";
+import { h, type VNode, type VNodeChild } from "vue";
+import Button from "../button/Button.vue";
 import { dialog } from "./dialog.variants";
-import { useDialogSheet } from "./dialog-sheet-context";
+import { dialogSheet, useDialogSheet } from "./dialog-sheet-context";
 import { useDialogContext } from "./dialog-context";
 import { VNodeList } from "../../lib/vnode-list";
 import { useStackedActions } from "../../lib/use-stacked-actions";
 
 defineOptions({ name: "RaftDialogFooter", inheritAttrs: false });
 
-const props = withDefaults(defineProps<{ bar?: boolean; start?: boolean }>(), {
+const props = withDefaults(defineProps<{ bar?: boolean; start?: boolean; hidden?: boolean }>(), {
   bar: false,
   start: false,
+  hidden: false,
 });
 const attrs = useAttrs();
 const slots = useSlots();
@@ -28,6 +30,18 @@ function hasContent(node: VNode) {
   if (typeof children === "string") return children.trim() !== "";
   if (Array.isArray(children)) return children.length > 0;
   return true;
+}
+
+function slotContent(node: VNode): () => VNodeChild {
+  const { children } = node;
+  if (typeof children === "string" || Array.isArray(children) || children == null) {
+    return () => children;
+  }
+  if (typeof children === "object") {
+    const defaultSlot = (children as { default?: unknown }).default;
+    if (typeof defaultSlot === "function") return () => defaultSlot() as VNodeChild;
+  }
+  return () => null;
 }
 
 /** The quiet item: a note with content anywhere, or a link written first. */
@@ -49,6 +63,26 @@ const styles = computed(() =>
 const footerClass = computed(() => styles.value.footer({ className: attrs.class as string }));
 const actionsClass = computed(() => styles.value.footerActions());
 const { rowRef, stacked } = useStackedActions<HTMLElement>({ inParent: hasStart.value });
+
+/** A footer link becomes the sheet's full-width Button at the end of the body. */
+const startNode = computed(() => {
+  const start = groups.value.start;
+  const name = start ? nodeName(start) : "";
+  if (!start || !sheetHidden.value || (name !== "TextLink" && name !== "RaftTextLink")) {
+    return start;
+  }
+  const {
+    variant: _variant,
+    class: _class,
+    nativeButton: _nativeButton,
+    ...rest
+  } = (start.props ?? {}) as Record<string, unknown>;
+  return h(
+    Button,
+    { ...rest, variant: "default", size: "md", class: dialogSheet().bodyEndLink() },
+    { default: slotContent(start) },
+  );
+});
 </script>
 
 <template>
@@ -56,12 +90,12 @@ const { rowRef, stacked } = useStackedActions<HTMLElement>({ inParent: hasStart.
     :ref="hasStart ? undefined : rowRef"
     v-bind="{ ...attrs, class: undefined }"
     :class="footerClass"
-    :hidden="sheetHidden"
+    :hidden="sheetHidden || props.hidden"
     data-slot="dialog-footer"
     :data-stacked="!hasStart && stacked ? '' : undefined"
   >
     <Teleport v-if="sheetHidden && sheet?.bodyEndSlot.value" :to="sheet.bodyEndSlot.value">
-      <VNodeList v-if="groups.start" :nodes="[groups.start]" />
+      <VNodeList v-if="startNode" :nodes="[startNode]" />
     </Teleport>
     <template v-if="hasStart">
       <VNodeList v-if="!sheetHidden" :nodes="[groups.start!]" />

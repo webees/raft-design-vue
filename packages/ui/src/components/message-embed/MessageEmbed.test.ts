@@ -30,4 +30,12 @@ describe("MessageEmbed", () => {
     expect(wrapper.classes().join(" ")).toContain("max-w-[560px]");
     expect(wrapper.attributes("data-interactive")).toBeUndefined();
   });
+
+  it("allows callers to override the interactivity marker and slot", () => {
+    const wrapper = mount(MessageEmbed, {
+      attrs: { "data-interactive": "true", "data-slot": "custom-embed" },
+    });
+    expect(wrapper.attributes("data-interactive")).toBe("true");
+    expect(wrapper.attributes("data-slot")).toBe("custom-embed");
+  });
 });

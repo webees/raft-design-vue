@@ -13,7 +13,7 @@ const summaryItemClass = computed(() =>
   <span
     v-bind="{ ...attrs, class: undefined }"
     :class="summaryItemClass"
-    data-slot="message-replies-summary-item"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-replies-summary-item'"
   >
     <slot />
   </span>

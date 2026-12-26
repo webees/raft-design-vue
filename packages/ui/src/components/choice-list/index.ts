@@ -3,6 +3,8 @@ export { choiceList } from "./choice-list.recipe";
 export type {
   ChoiceListGroup,
   ChoiceListItem,
+  ChoiceListMetaGroups,
+  ChoiceListMetaLine,
   ChoiceListMultipleProps,
   ChoiceListProps,
   ChoiceListSingleProps,

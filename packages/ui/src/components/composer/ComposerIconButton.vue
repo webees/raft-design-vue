@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cn } from "../../lib/cn";
 import Button from "../button/Button.vue";
 import { composer } from "./composer.recipe";
 
@@ -12,12 +11,12 @@ const classes = computed(() => composer().iconButton({ class: props.class }));
 
 <template>
   <Button
+    data-slot="composer-icon-button"
+    type="button"
+    size="icon-md"
+    variant="ghost"
     v-bind="attrs"
     :class="classes"
-    data-slot="composer-icon-button"
-    size="icon-sm"
-    type="button"
-    variant="ghost"
   >
     <slot />
   </Button>

@@ -10,7 +10,6 @@ export const taskChip = tv({
       "inline-flex max-w-full items-center gap-1.5 align-baseline overflow-hidden px-2 py-0 [font-size:inherit] leading-[1.4] tracking-normal whitespace-nowrap",
       "[&>svg]:shrink-0 [&>svg]:size-3",
       "no-underline select-text",
-      "transition-[filter,opacity] duration-100",
       "focus-visible:keyboard:outline-2 focus-visible:keyboard:outline-offset-2 focus-visible:keyboard:outline-line-strong",
       "border-0",
       "font-sans font-semibold text-foreground",
@@ -18,7 +17,6 @@ export const taskChip = tv({
       "[a,button]:cursor-pointer",
       "[a,button]:hover:overlay-medium [a,button]:active:overlay-medium",
       "focus-visible:outline-none focus-visible:shadow-focus",
-      "data-loading:pointer-events-none data-loading:opacity-dimmed",
     ],
   },
   variants: {
@@ -33,7 +31,7 @@ export const taskChip = tv({
     variant: {
       default: {
         root: [
-          "h-[22px] items-baseline gap-1.5 rounded-chip px-[7px] py-[3px] [&>svg]:self-center",
+          "h-control-compact items-baseline gap-1.5 rounded-(--control-radius-compact) px-[7px] py-[calc((var(--control-height-compact)-1rem)/2)] [&>svg]:self-center",
           "text-[12px] leading-4",
         ],
       },
@@ -47,6 +45,7 @@ export const taskChip = tv({
   compoundVariants: [
     {
       variant: "inline",
+      status: ["backlog", "todo", "in-progress", "in-review", "done", "closed"],
       class: {
         root: [
           ...inlineChip,

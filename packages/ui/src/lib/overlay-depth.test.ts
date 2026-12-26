@@ -5,13 +5,15 @@ import { OverlayLayer, useEnclosingOverlayKind, useParentOverlayKind } from "./o
 
 const ParentProbe = defineComponent({
   setup() {
-    return () => h("i", { "data-parent": useParentOverlayKind() ?? "" });
+    const parent = useParentOverlayKind();
+    return () => h("i", { "data-parent": parent.value ?? "" });
   },
 });
 
 const EnclosingProbe = defineComponent({
   setup() {
-    return () => h("i", { "data-enclosing": useEnclosingOverlayKind() ?? "" });
+    const enclosing = useEnclosingOverlayKind();
+    return () => h("i", { "data-enclosing": enclosing.value ?? "" });
   },
 });
 

@@ -14,8 +14,8 @@ const rootClass = computed(() =>
 
 <template>
   <span
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="message-forwarded-bundle-attachment"
+    v-bind="{ ...attrs, class: undefined }"
     :class="rootClass"
   >
     <slot />

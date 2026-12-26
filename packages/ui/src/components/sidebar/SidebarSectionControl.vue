@@ -23,7 +23,6 @@ const rootClass = computed(() =>
 
 <template>
   <Button
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="sidebar-section-control"
     :size="props.size"
     :variant="props.variant"
@@ -31,6 +30,7 @@ const rootClass = computed(() =>
     :loading-label="props.loadingLabel"
     :disabled="props.disabled"
     :class="rootClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </Button>

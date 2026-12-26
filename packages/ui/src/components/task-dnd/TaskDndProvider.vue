@@ -1,9 +1,16 @@
 <script setup lang="ts">
 import { createDragEngine, type DragSession } from "../../lib/drag-engine";
-import { createDragAnnouncements, SILENT_DRAG_ANNOUNCEMENTS } from "../drag/drag-announcements";
+import {
+  createDragAnnouncements,
+  dragInstructions,
+  SILENT_DRAG_ANNOUNCEMENTS,
+} from "../drag/drag-announcements";
+import DragLiveRegion from "../drag/DragLiveRegion.vue";
+import { provideDragEngine } from "../drag/drag-context";
 import {
   provideTaskDnd,
   allowTaskDrop,
+  type TaskDndAccessibility,
   type TaskDndProviderProps,
   type TaskDropData,
 } from "./task-dnd-context";
@@ -33,6 +40,13 @@ const announcements = computed(() =>
     ? createDragAnnouncements(props.describe, props.messages)
     : SILENT_DRAG_ANNOUNCEMENTS,
 );
+const instructionsId = `raft-task-dnd-instructions-${useId()}`;
+const accessibility = computed<TaskDndAccessibility>(() => ({
+  screenReaderInstructions: dragInstructions(props.messages),
+  announcements: announcements.value,
+  ...(props.accessibility as TaskDndAccessibility | undefined),
+}));
+const instructions = computed(() => accessibility.value.screenReaderInstructions?.draggable ?? "");
 
 function ownDropId(session: DragSession) {
   return (session.data.dropId as string | number | undefined) ?? null;
@@ -46,12 +60,15 @@ function reset() {
 }
 
 const engine = createDragEngine({
+  autoScroll: () => !overlay.value,
   disabled: () => props.disabled,
   onDragStart: (session) => {
     activeId.value = session.id;
     activeDropId.value = ownDropId(session);
     activeHeight.value = session.rect.height;
-    engine.announce(announcements.value.onDragStart({ activeId: session.id }) ?? "");
+    engine.announce(
+      accessibility.value.announcements?.onDragStart?.({ activeId: session.id }) ?? "",
+    );
     props.onDragStart?.(session);
   },
   onDragMove: (session) => {
@@ -68,7 +85,7 @@ const engine = createDragEngine({
       overData: session.over?.data,
     };
     engine.announce(
-      announcements.value.onDragOver({
+      accessibility.value.announcements?.onDragOver?.({
         activeId: session.id,
         overId: session.over?.id ?? null,
       }) ?? "",
@@ -95,24 +112,31 @@ const engine = createDragEngine({
       });
     }
     engine.announce(
-      announcements.value.onDragEnd({ activeId: session.id, overId: nextOverId }) ?? "",
+      accessibility.value.announcements?.onDragEnd?.({
+        activeId: session.id,
+        overId: nextOverId,
+      }) ?? "",
     );
     reset();
     props.onDragEnd?.(session, "drop");
   },
   onDragCancel: (session) => {
-    engine.announce(announcements.value.onDragCancel({ activeId: session.id }) ?? "");
+    engine.announce(
+      accessibility.value.announcements?.onDragCancel?.({ activeId: session.id }) ?? "",
+    );
     reset();
     props.onDragCancel?.(session);
   },
 });
 
+provideDragEngine(engine);
 provideTaskDnd({
   activeDropId: () => activeDropId.value,
   activeHeight: () => activeHeight.value,
   activeId: () => activeId.value,
   engine,
-  isDropAllowed: props.isDropAllowed,
+  instructionsId,
+  isDropAllowed: (activeId, overId, data) => props.isDropAllowed(activeId, overId, data),
   over: () => over.value,
   overlay: () => overlay.value,
   setOverlay: (value: boolean) => {
@@ -123,4 +147,6 @@ provideTaskDnd({
 
 <template>
   <slot />
+  <div :id="instructionsId" style="display: none">{{ instructions }}</div>
+  <DragLiveRegion />
 </template>

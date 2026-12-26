@@ -4,10 +4,9 @@ import type { VariantProps } from "../../lib/tv";
 export const badgeVariants = tv({
   slots: {
     root: [
-      "inline-flex h-[22px] w-fit min-w-0 max-w-full shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-chip px-1.5",
+      "inline-flex h-control-compact w-fit min-w-0 max-w-full shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-(--control-radius-compact) px-1.5 select-none",
       "font-sans text-caption font-semibold normal-case tracking-normal",
-      "transition-[filter,opacity] duration-100",
-      "[&_svg]:size-3.5 [&_svg]:shrink-0 [&_[data-slot='spinner']]:size-3 [&_[data-slot='spinner']]:text-xs",
+      "[&_svg]:size-3.5 [&_svg]:shrink-0 **:data-[slot='spinner']:size-3 **:data-[slot='spinner']:text-xs",
       "*:data-[slot=status]:lead-dot",
       "disabled:cursor-not-allowed disabled:bg-fill-muted disabled:text-foreground-disabled disabled:opacity-100 disabled:inset-ring-0",
       "supports-[anchor-scope:all]:pointer-coarse:enabled:[anchor-name:--badge] supports-[anchor-scope:all]:pointer-coarse:enabled:[anchor-scope:--badge]",
@@ -21,21 +20,16 @@ export const badgeVariants = tv({
         root: [
           "h-5 min-w-5 justify-center rounded-sticker",
           "font-bold tabular-nums",
-          "text-sticker-ink inset-ring-[1.5px] inset-ring-sticker-ink ring-[1.5px] ring-sticker-edge",
+          "text-sticker-ink inset-ring inset-ring-sticker-ink ring ring-sticker-edge",
           "[&_svg]:size-[13px]",
           "enabled:hover:overlay-sticker-medium enabled:active:overlay-sticker-medium",
         ],
       },
       soft: {
-        root: [
-          "md:pointer-fine:h-5 md:pointer-fine:rounded-sticker",
-          "text-foreground",
-          "enabled:hover:overlay-medium enabled:active:overlay-medium",
-        ],
+        root: ["text-foreground", "enabled:hover:overlay-medium enabled:active:overlay-medium"],
       },
       outline: {
         root: [
-          "md:pointer-fine:h-5 md:pointer-fine:rounded-sticker",
           "font-mono text-mono-meta font-normal",
           "bg-transparent text-foreground-muted inset-ring inset-ring-line-hairline",
           "enabled:hover:bg-fill-medium enabled:active:bg-fill-medium",

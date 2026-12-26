@@ -23,8 +23,10 @@ function snapshotAnchor(scroller: HTMLDivElement, container: Element): AnchorSna
       found = mid;
       hi = mid - 1;
       foundTop = rect.top;
-    } else {
+    } else if (rect.bottom <= scrollerTop) {
       lo = mid + 1;
+    } else {
+      hi = mid - 1;
     }
   }
   const element = found < 0 ? undefined : children[found];

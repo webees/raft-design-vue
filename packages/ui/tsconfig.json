@@ -25,6 +25,8 @@
     "src/**/*.vue",
     "src/**/*.d.ts",
     "scripts/**/*.mjs",
+    "scripts/**/*.test.ts",
+    "vitest.browser.config.ts",
     "vitest.config.ts",
     "rslib.config.ts"
   ]

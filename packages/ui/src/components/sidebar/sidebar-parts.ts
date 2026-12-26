@@ -1,4 +1,5 @@
 import { createSlotPart } from "../../lib/slot-part";
+import { createSlotComponent } from "../../lib/create-slot-component";
 import { sidebarMenuRecipe } from "./sidebar-menu.recipe";
 import { sidebarItemRecipe } from "./sidebar-item.recipe";
 
@@ -48,11 +49,13 @@ export const SidebarItemChannelIcon = createSlotPart({
   className: (className) => sidebarItemRecipe().sidebarItemChannelIcon({ class: className }),
 });
 
-export const SidebarItemContent = createSlotPart({
+export const SidebarItemContent = createSlotComponent<undefined, { stacked?: boolean }>({
   name: "RaftSidebarItemContent",
   tag: "span",
   dataSlot: "sidebar-item-content",
-  className: (className) => sidebarItemRecipe().sidebarItemContent({ class: className }),
+  props: { stacked: Boolean },
+  classes: (className, _context, props) =>
+    sidebarItemRecipe().sidebarItemContent({ class: className, stacked: props.stacked }),
 });
 
 export const SidebarItemTitle = createSlotPart({
@@ -111,11 +114,13 @@ export const SidebarItemCount = createSlotPart({
   className: (className) => sidebarItemRecipe().sidebarItemCount({ class: className }),
 });
 
-export const SidebarItemCountSeparator = createSlotPart({
+export const SidebarItemCountSeparator = createSlotComponent({
   name: "RaftSidebarItemCountSeparator",
   tag: "span",
   dataSlot: "sidebar-item-count-separator",
-  className: (className) => sidebarItemRecipe().sidebarItemCountSeparator({ class: className }),
+  staticAttrs: { "aria-hidden": "true" },
+  fallback: () => "·",
+  classes: (className) => sidebarItemRecipe().sidebarItemCountSeparator({ class: className }),
 });
 
 export { default as SidebarItemThreadCount } from "./SidebarItemThreadCount.vue";

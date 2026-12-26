@@ -12,7 +12,10 @@ MIT 版权声明的前提下复用其设计令牌、CSS 基础和设计文档。
 
 ### 站点产物
 
-- `https://raft.build/assets/main-77yWH4V8.css` 约 683 KB，含
+以下带哈希 URL 是初次调研时观察到的证据，之后可能被重新部署或移除，不应
+视为永久稳定的引用。
+
+- 初次调研时，`https://raft.build/assets/main-77yWH4V8.css` 约 683 KB，含
   `@layer properties|theme|base|components|utilities`、`--tw-*` 变量和
   `--color-brutal-*` 调色板。这是 Tailwind v4 的编译输出特征。
 - `https://app.raft.build/assets/app-shell-VN-s0t2L.css` 约 589 KB，同样含
@@ -25,7 +28,8 @@ MIT 版权声明的前提下复用其设计令牌、CSS 基础和设计文档。
 
 - `botiverse/raft-design`：MIT，默认分支 `main`，描述为
   “guidelines, design tokens and raft-ui”。
-- `packages/ui/package.json`：`@botiverse/raft-ui@0.102.3`，MIT，依赖
+- 锁定上游提交中的 `packages/ui/package.json`：
+  `@botiverse/raft-ui@0.120.6`，MIT，依赖
   `@base-ui/react`、`class-variance-authority`、`tailwind-merge`、
   `lucide-react`、`@dnd-kit/*`。
 - `npm raft-ui@0.6.0` 的 `repository` 指向 `botiverse/rui`；GitHub 会
@@ -63,7 +67,7 @@ MIT 版权声明的前提下复用其设计令牌、CSS 基础和设计文档。
 - Tailwind v4 的工具类约定、语义色命名、字体与间距比例。
 - 设计文档中的交互、可访问性和状态规范。
 
-不能直接复用：
+不能无限制复用：
 
 - `@botiverse/raft-ui` 的 React 组件源码（运行时与 JSX 绑定 React/Base UI）。
 - Raft Logo、Agent sprites、reaction artwork 等品牌素材。
@@ -74,12 +78,15 @@ MIT 版权声明的前提下复用其设计令牌、CSS 基础和设计文档。
 - 组件用 Vue 3 + Reka UI 独立重写，不 fork 上游 React 代码。
 - 令牌与基础 CSS 通过 `tooling/upstream` 同步，保留来源提交和 SHA-256
   清单，便于追踪上游变化。
-- 品牌素材不进入发布包；`NOTICE.md` 记录上游 MIT 与素材例外。
+- 为保持 API 命名兼容而保留的 `RaftLogo`、`RaftWordmark` 与 `OtterIndicator`
+  使用本移植原创的中性素材，适用仓库 MIT 许可；不打包上游 Raft logo、Otter
+  插画、Agent sprites 或 reaction 素材。`NOTICE.md` 记录该边界。
 
 ## 风险
 
-- 上游版本迭代很快（当前 0.102.x），组件 API 和令牌可能变动；必须依赖
-  `bun run sync:upstream` 与 parity 清单持续对齐。
-- Tailwind v4 是硬前提；消费者若仍用 v3，需要单独产出兼容 CSS。
+- 上游版本迭代很快（当前锁定快照为 0.120.6），组件 API 和令牌可能变动；
+  必须依据锁文件与 parity 清单持续对齐。
+- 只有自行编译自定义入口时才需要 Tailwind CSS v4；直接使用随包发布的
+  `styles.css` 的消费者不需要安装 Tailwind。
 - 直接复制上游 CSS 时，MIT 版权声明必须保留；不能把品牌素材当成 MIT。
 - `raft-ui` 的“开源”是 license 层面的开源，不代表上游接受外部代码贡献。

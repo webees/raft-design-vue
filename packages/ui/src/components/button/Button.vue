@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Primitive } from "reka-ui";
+import { callHandlers } from "../../lib/call-handlers";
 import { Spinner } from "../spinner";
 import {
   buttonVariants,
@@ -36,9 +37,12 @@ const props = withDefaults(
 
 const attrs = useAttrs();
 
-const isNativeDisabled = computed(() => props.disabled);
+const isNativeDisabled = computed(() => props.disabled && !props.focusableWhenDisabled);
 const isAriaDisabled = computed(
   () => props.loading || (props.disabled && props.focusableWhenDisabled),
+);
+const isFocusableWhenDisabled = computed(
+  () => (props.loading && !props.disabled) || props.focusableWhenDisabled,
 );
 const buttonType = computed(() =>
   props.as === "button" ? ((attrs.type as string | undefined) ?? "button") : undefined,
@@ -52,6 +56,9 @@ const loadingClass = computed(() => styles.value.loadingIndicator());
 const hasIconInset = computed(
   () => FRAMELESS_VARIANTS.has(props.variant) && ICON_SIZES.has(props.size),
 );
+const hasLabelInset = computed(
+  () => props.variant === "ghost" && ["xs", "sm", "md"].includes(props.size),
+);
 
 function onClick(event: MouseEvent) {
   if (props.loading || (props.disabled && props.focusableWhenDisabled)) {
@@ -59,7 +66,7 @@ function onClick(event: MouseEvent) {
     event.stopImmediatePropagation();
     return;
   }
-  (attrs.onClick as ((event: MouseEvent) => void) | undefined)?.(event);
+  callHandlers(attrs.onClick, event);
 }
 </script>
 
@@ -71,11 +78,12 @@ function onClick(event: MouseEvent) {
     :class="rootClass"
     :data-slot="(attrs['data-slot'] as string | undefined) ?? 'button'"
     :data-icon-inset="hasIconInset ? '' : undefined"
-    :data-loading="loading ? 'true' : undefined"
+    :data-label-inset="hasLabelInset ? '' : undefined"
+    :data-loading="loading && !disabled ? 'true' : undefined"
     :disabled="isNativeDisabled"
     :type="buttonType"
     :aria-disabled="isAriaDisabled ? 'true' : undefined"
-    :data-focusable-when-disabled="focusableWhenDisabled && disabled ? '' : undefined"
+    :data-focusable-when-disabled="isFocusableWhenDisabled ? '' : undefined"
     @click="onClick"
   >
     <span v-if="loading" data-slot="button-loading-indicator" :class="loadingClass">

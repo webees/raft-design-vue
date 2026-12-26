@@ -15,7 +15,8 @@ describe("Raft logo", () => {
     expect(wordmark.find("svg").attributes("viewBox")).toBe("128 0 294 104");
     const lockup = mount(RaftLogoLockup);
     expect(lockup.find("svg").attributes("viewBox")).toBe("0 0 422 104");
-    expect(lockup.findAll("path")).toHaveLength(6);
+    expect(lockup.findAll("path")).toHaveLength(3);
+    expect(lockup.find("text").text()).toBe("Raft UI");
   });
 
   it("switches artwork colours in dark mode", () => {

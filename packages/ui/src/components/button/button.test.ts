@@ -47,4 +47,17 @@ describe("Button", () => {
     expect(wrapper.element.tagName).toBe("A");
     expect(wrapper.attributes("href")).toBe("/docs");
   });
+
+  it("invokes every Vue-merged click listener", async () => {
+    const calls: string[] = [];
+    const wrapper = mount(Button, {
+      attrs: {
+        onClick: [() => calls.push("first"), () => calls.push("second")],
+      },
+      slots: { default: "Merged" },
+    });
+
+    await wrapper.trigger("click");
+    expect(calls).toEqual(["first", "second"]);
+  });
 });

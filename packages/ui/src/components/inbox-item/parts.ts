@@ -1,7 +1,10 @@
-import { fixedPartFactory } from "../../lib/slot-part";
+import { recipePartFactory } from "../../lib/slot-part";
 import { inboxItemRecipe } from "./inbox-item.recipe";
 
-const part = fixedPartFactory(inboxItemRecipe);
+export { InboxItemLine } from "./inbox-item-parts";
 
-export const InboxItemLine = part("InboxItemLine", "itemLine");
-export const InboxItemListGroup = part("InboxItemListGroup", "itemListGroup");
+export const InboxItemListGroup = recipePartFactory(inboxItemRecipe)(
+  "InboxItemListGroup",
+  "itemListGroup",
+  "div",
+);

@@ -7,7 +7,7 @@
     "dev": "bun run manifest && rsbuild dev",
     "build": "bun run manifest && rsbuild build",
     "preview": "rsbuild preview",
-    "manifest": "node scripts/build-docs-manifest.mjs",
+    "manifest": "bun scripts/build-docs-manifest.mjs",
     "typecheck": "bun run manifest && vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
@@ -21,6 +21,7 @@
     "@tailwindcss/postcss": "^4.1.18",
     "typescript": "^5.9.3",
     "unplugin-auto-import": "21.1.0",
+    "unplugin-vue-components": "32.1.0",
     "vue-tsc": "^3.2.4"
   }
 }

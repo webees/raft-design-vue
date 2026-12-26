@@ -21,7 +21,6 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   "update:modelValue": [value: boolean | "indeterminate"];
-  "update:model-value": [value: boolean | "indeterminate"];
 }>();
 
 const attrs = useAttrs();
@@ -32,7 +31,6 @@ const itemAttrs = computed(() => omitAttrs(attrs, "class"));
 
 function onUpdate(value: boolean | "indeterminate") {
   emit("update:modelValue", value);
-  emit("update:model-value", value);
 }
 </script>
 

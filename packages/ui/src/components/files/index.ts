@@ -13,3 +13,18 @@ export {
   FileThumbnail,
 } from "./parts";
 export { default as FileAction } from "./FileAction.vue";
+export type {
+  FileActionProps,
+  FileActionsProps,
+  FileContentProps,
+  FileImageProps,
+  FileMetaItemProps,
+  FileMetaProps,
+  FileNameProps,
+  FileRowOpenProps,
+  FileRowProps,
+  FilesListProps,
+  FilesPanelProps,
+  FilesViewportProps,
+  FileThumbnailProps,
+} from "./files";

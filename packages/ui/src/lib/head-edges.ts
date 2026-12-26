@@ -11,8 +11,7 @@ export const listColumnMargin =
 export const controlIconInset =
   "[--icon-inset:calc((var(--control-height)-var(--control-icon-size))/2)]";
 
-export const barIconInset =
-  "[--icon-inset:calc((var(--bar-button-size)-var(--control-icon-size))/2)]";
+export const barIconInset = "[--icon-inset:calc((var(--bar-button-size)-var(--bar-icon-size))/2)]";
 
 export const barButtonHit =
   "after:absolute after:-inset-[calc((var(--control-height)+2*var(--control-hit-inset)-var(--bar-button-size))/2+1.5px)]";

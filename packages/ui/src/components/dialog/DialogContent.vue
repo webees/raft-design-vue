@@ -1,15 +1,27 @@
 <script setup lang="ts">
 import type { StyleValue } from "vue";
-import { DialogContent, DialogOverlay, DialogPortal, injectDialogRootContext } from "reka-ui";
+import { DialogContent, DialogOverlay, injectDialogRootContext } from "reka-ui";
 import type { OverlayContentProps } from "../../lib/overlay-content-props";
 import type { SoftKeyboardViewport } from "../../lib/use-soft-keyboard";
-import { useParentOverlayKind } from "../../lib/overlay-depth";
+import { useStackedOnKind } from "../../lib/overlay-depth";
 import { usePresenceStyle } from "../../lib/presence-style";
+import { DialogPortal } from "./DialogPortal";
 import { dialog, type DialogVariants } from "./dialog.variants";
 import { provideDialogContext } from "./dialog-context";
 import { dialogSheetSurfaceKey, provideDialogSheetReset } from "./dialog-sheet-context";
 import { providePopupSheet } from "../../lib/popup-boundary";
+import { createPropFocusHandlers } from "../../lib/focus-target";
 import DialogSoftKeyboardWatch from "./dialog-soft-keyboard-watch";
+import {
+  mergeClassNames,
+  overlayAttributes,
+  overlaySettings,
+  portalAttributes,
+  portalClassNames,
+  resolvePortalTarget,
+  type OverlayConfig,
+  type PortalConfig,
+} from "../../lib/overlay-config";
 
 defineOptions({ name: "RaftDialogContent", inheritAttrs: false });
 
@@ -23,11 +35,11 @@ const props = withDefaults(
       lifted?: boolean;
       nested?: boolean;
       /** `false` hides the scrim; an object styles it (upstream's `overlay`). */
-      overlay?: boolean | { className?: string; class?: string };
+      overlay?: OverlayConfig;
       /** Extra classes for the scrim, after the frame's own. */
       overlayClass?: string;
       /** Props for the portal element, as upstream's `portalProps`. */
-      portalProps?: { className?: string; class?: string } & Record<string, unknown>;
+      portalProps?: PortalConfig;
       /** Put a cover over the scrim so a tap above a sheet doesn't dismiss. */
       overlayCover?: boolean;
       onPointerDownOutside?: (event: Event) => void;
@@ -46,11 +58,14 @@ const props = withDefaults(
     portal: true,
     forceMount: false,
     asChild: false,
+    initialFocus: undefined,
+    finalFocus: undefined,
   },
 );
 
 const attrs = useAttrs();
-const nested = computed(() => props.nested || useParentOverlayKind() !== null);
+const stackedOn = useStackedOnKind();
+const nested = computed(() => props.nested || stackedOn.value !== null);
 const sizeRef = toRef(props, "size");
 const barRef = toRef(props, "bar");
 provideDialogContext(
@@ -71,6 +86,9 @@ const raised = computed(() => !sheetSurface.value && keyboard.value !== null);
 const contentEl = ref<Element | null>(null);
 const overlayEl = ref<Element | null>(null);
 const dialogRoot = injectDialogRootContext(null);
+const focusHandlers = createPropFocusHandlers(props);
+const overlayObject = computed(() => overlaySettings(props.overlay));
+const effectiveLayer = computed(() => overlayObject.value?.layer ?? props.layer);
 usePresenceStyle(() => sheetSurface.value && (dialogRoot?.open.value ?? false), contentEl);
 usePresenceStyle(() => sheetSurface.value && (dialogRoot?.open.value ?? false), overlayEl);
 
@@ -79,7 +97,7 @@ const styles = computed(() =>
     size: props.size,
     placement: props.placement,
     bar: props.bar,
-    layer: props.layer,
+    layer: effectiveLayer.value,
     lifted: lifted.value,
     nested: nested.value,
     keyboard: raised.value,
@@ -89,19 +107,20 @@ const contentClass = computed(() => styles.value.content({ className: attrs.clas
 const showOverlay = computed(() => props.overlay !== false);
 const overlayClass = computed(() =>
   styles.value.overlay({
-    className:
-      typeof props.overlay === "object"
-        ? [props.overlay.className, props.overlay.class].filter(Boolean).join(" ") || undefined
-        : props.overlayClass,
+    className: mergeClassNames(
+      overlayObject.value?.className,
+      overlayObject.value?.class,
+      props.overlayClass,
+    ),
   }),
 );
-const portalClassName = computed(
-  () =>
-    [props.portalProps?.className, props.portalProps?.class].filter(Boolean).join(" ") || undefined,
-);
+const overlayAttrs = computed(() => overlayAttributes(props.overlay, ["layer"]));
+const portalClassName = computed(() => portalClassNames(props.portalProps));
 const portalClass = computed(() =>
   lifted.value ? styles.value.portal({ className: portalClassName.value }) : portalClassName.value,
 );
+const portalTo = computed(() => resolvePortalTarget(props.to, props.portalProps));
+const portalAttrs = computed(() => portalAttributes(props.portalProps));
 const contentStyle = computed<StyleValue>(() => [
   attrs.style as StyleValue,
   raised.value && keyboard.value
@@ -111,6 +130,17 @@ const contentStyle = computed<StyleValue>(() => [
       }
     : undefined,
 ]);
+
+function handlePointerDownOutside(event: Event) {
+  props.onPointerDownOutside?.(event);
+  if (
+    props.overlayCover &&
+    event.target instanceof Element &&
+    event.target.closest("[data-slot=dialog-overlay]")
+  ) {
+    event.preventDefault();
+  }
+}
 
 /** Renders the surface in place, for the `portal: false` path. */
 const InPlace = defineComponent({
@@ -146,8 +176,8 @@ const PortalFrame = defineComponent({
 <template>
   <component
     :is="portal ? DialogPortal : InPlace"
-    :to="portal ? to : undefined"
-    v-bind="portal ? props.portalProps : undefined"
+    :to="portal ? portalTo : undefined"
+    v-bind="portal ? portalAttrs : undefined"
   >
     <PortalFrame
       :active="portal"
@@ -157,9 +187,11 @@ const PortalFrame = defineComponent({
       <DialogOverlay
         ref="overlayEl"
         v-if="showOverlay"
+        v-bind="overlayAttrs"
+        :layer="overlayObject?.layer"
         :class="overlayClass"
         :data-nested="nested ? '' : undefined"
-        data-slot="dialog-overlay"
+        :data-slot="(overlayAttrs['data-slot'] as string) ?? 'dialog-overlay'"
         data-raft-ui-overlay=""
       >
         <span v-if="overlayCover" aria-hidden="true" class="absolute inset-0" />
@@ -173,10 +205,10 @@ const PortalFrame = defineComponent({
         :as-child="asChild"
         :data-placement="placement === 'top' ? 'top' : undefined"
         :data-soft-keyboard="raised ? '' : undefined"
-        @open-auto-focus="onOpenAutoFocus"
-        @close-auto-focus="onCloseAutoFocus"
+      @open-auto-focus="focusHandlers.onOpenAutoFocus"
+      @close-auto-focus="focusHandlers.onCloseAutoFocus"
         @escape-key-down="onEscapeKeyDown"
-        @pointer-down-outside="onPointerDownOutside"
+        @pointer-down-outside="handlePointerDownOutside"
         @interact-outside="onInteractOutside"
         :data-slot="(attrs['data-slot'] as string) ?? 'dialog-content'"
       >

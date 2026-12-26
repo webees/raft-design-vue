@@ -15,7 +15,9 @@ const rootClass = computed(() =>
 <template>
   <CollapsibleTrigger
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="message-action-card-collapse-trigger"
+    :data-slot="
+      (attrs['data-slot'] as string | undefined) ?? 'message-action-card-collapse-trigger'
+    "
     :class="rootClass"
   >
     <ChevronDown aria-hidden="true" />

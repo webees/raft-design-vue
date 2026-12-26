@@ -2,7 +2,6 @@ import {
   ContextMenuLabel as RekaContextMenuLabel,
   ContextMenuRadioGroup as RekaContextMenuRadioGroup,
   ContextMenuSeparator as RekaContextMenuSeparator,
-  ContextMenuSub as RekaContextMenuSub,
 } from "reka-ui";
 
 import { createRekaRadioGroup } from "../../lib/reka-radio-group";
@@ -35,8 +34,4 @@ export const ContextMenuSeparator = rekaPart(
   (className) => contextMenu().separator({ className }),
 );
 export const ContextMenuShortcut = part("ContextMenuShortcut", "shortcut", "span");
-export const ContextMenuSubmenu = rekaPart(
-  "RaftContextMenuSubmenu",
-  RekaContextMenuSub,
-  "context-menu-submenu",
-);
+export { default as ContextMenuSubmenu } from "./ContextMenuSubmenu.vue";

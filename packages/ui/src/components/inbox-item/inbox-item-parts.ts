@@ -1,14 +1,35 @@
-import { computed, defineComponent, h, inject, provide, useAttrs, type PropType } from "vue";
+import { Primitive } from "reka-ui";
+import {
+  computed,
+  defineComponent,
+  h,
+  inject,
+  provide,
+  shallowRef,
+  useAttrs,
+  type Component,
+  type ComponentPublicInstance,
+  type PropType,
+  type VNode,
+} from "vue";
 
-import { inboxItemDensityKey, inboxItemHeadingKey } from "./inbox-item-context";
+import { callHandlers } from "../../lib/call-handlers";
+import { isHTMLElement, ownerWindow } from "../../lib/owner-window";
+import type { VariantProps } from "../../lib/tv";
+import { inboxItemDensityKey, inboxItemHeadingKey, inboxItemLineKey } from "./inbox-item-context";
+import { useInboxItemMarksRoom } from "./inbox-item-marks-room";
 import { inboxItemRecipe } from "./inbox-item.recipe";
 
 type SlotName = keyof ReturnType<typeof inboxItemRecipe>;
-type PartProps = { class?: string } & Record<string, unknown>;
-type RecipeSlots = Record<SlotName, (options?: { class?: string }) => string>;
+type InboxItemVariant = VariantProps<typeof inboxItemRecipe>;
+type PartProps = {
+  as?: string | Component;
+  asChild?: boolean;
+  class?: string;
+} & Record<string, unknown>;
 
-const slotClasses = (state: Record<string, unknown>, slot: SlotName, className?: string) =>
-  (inboxItemRecipe(state as never) as RecipeSlots)[slot]({ class: className || undefined });
+const slotClasses = (state: InboxItemVariant, slot: SlotName, className?: string) =>
+  inboxItemRecipe(state)[slot]({ class: className || undefined });
 
 interface PartOptions {
   density?: boolean;
@@ -16,11 +37,41 @@ interface PartOptions {
   /** Extra attributes computed from props and the injected heading state. */
   attrs?: (props: PartProps, heading: { value: boolean }) => Record<string, unknown>;
   /** Variant inputs derived from props, e.g. `reveal`. */
-  variant?: (props: PartProps) => Record<string, unknown>;
+  variant?: (props: PartProps) => InboxItemVariant;
   /** Publish whether we sit inside a compact heading. */
   provideHeading?: boolean;
   /** Consume the heading state published by an ancestor part. */
   consumeHeading?: boolean;
+  /** Wrap default content in the compact line's floating spacer text. */
+  lineText?: boolean;
+  /** Publish the compact line layout to descendant body/message parts. */
+  provideLine?: boolean;
+  /** Measure the compact line's marks and write their room on the line. */
+  measureMarks?: boolean;
+  /** Forward clicks to the row trigger in a compact heading or on a hover target. */
+  forwardClick?: "heading" | "always";
+}
+
+function openItemFrom(event: MouseEvent) {
+  if (event.defaultPrevented) return;
+  const current = event.currentTarget;
+  if (!(current instanceof Element)) return;
+  const trigger = current
+    .closest("[data-slot=inbox-item]")
+    ?.querySelector<HTMLElement>("[data-slot=inbox-item-open]");
+  if (!trigger) return;
+  trigger.dispatchEvent(
+    new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      detail: event.detail,
+      altKey: event.altKey,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      shiftKey: event.shiftKey,
+      view: ownerWindow(current),
+    }),
+  );
 }
 
 function part(
@@ -34,12 +85,21 @@ function part(
     name,
     inheritAttrs: false,
     props: {
+      as: {
+        type: [String, Object, Function] as PropType<string | Component>,
+        default: tag,
+      },
+      asChild: { type: Boolean, default: false },
       class: { type: String, default: undefined },
       ...(options.props ?? {}),
     },
     setup(props: PartProps, { slots }) {
       const attrs = useAttrs();
       const density = options.density ? inject(inboxItemDensityKey, undefined) : undefined;
+      const lineElement = shallowRef<HTMLElement | null>(null);
+      if (options.provideLine) provide(inboxItemLineKey, true);
+      const inLine = options.lineText ? inject(inboxItemLineKey, false) : false;
+      if (options.measureMarks) useInboxItemMarksRoom(lineElement);
       const heading = options.provideHeading
         ? computed(() => density?.value === "compact")
         : options.consumeHeading
@@ -62,17 +122,56 @@ function part(
       });
 
       return () => {
-        const { class: _class, ...rest } = attrs;
-        return h(
-          tag,
-          {
-            ...rest,
-            ...options.attrs?.(props, heading ?? { value: false }),
-            "data-slot": dataSlot,
-            class: rootClass.value,
-          },
-          slots.default?.(),
-        );
+        const rest = { ...attrs };
+        delete rest.class;
+        const ownClick = rest.onClick;
+        if (options.forwardClick) delete rest.onClick;
+        const forward =
+          options.forwardClick === "always" ||
+          (options.forwardClick === "heading" && Boolean(heading?.value));
+        let children: VNode[] | VNode | undefined = slots.default?.();
+        if (options.lineText && inLine && children != null) {
+          children = h(
+            "span",
+            {
+              "data-slot": "inbox-item-line-text",
+              class: slotClasses({}, "itemLineText"),
+            },
+            children,
+          );
+        }
+        const asChild = Boolean(props.asChild);
+        const target = asChild ? Primitive : (props.as ?? tag);
+        const nodeProps = {
+          ...(asChild ? { as: props.as ?? tag, asChild: true } : {}),
+          ...options.attrs?.(props, heading ?? { value: false }),
+          "data-slot": (attrs["data-slot"] as string | undefined) ?? dataSlot,
+          ...rest,
+          ...(forward
+            ? {
+                onClick: (event: MouseEvent) => {
+                  callHandlers(ownClick, event);
+                  openItemFrom(event);
+                },
+              }
+            : {}),
+          ...(options.measureMarks
+            ? {
+                ref: (value: Element | ComponentPublicInstance | null) => {
+                  const element = isHTMLElement(value)
+                    ? value
+                    : isHTMLElement((value as ComponentPublicInstance | null)?.$el)
+                      ? ((value as ComponentPublicInstance).$el as HTMLElement)
+                      : null;
+                  lineElement.value = element;
+                },
+              }
+            : {}),
+          class: rootClass.value,
+        };
+        return typeof target === "string"
+          ? h(target, nodeProps, children)
+          : h(target, nodeProps, { default: () => children });
       };
     },
   });
@@ -86,13 +185,14 @@ export const InboxItemActions = part(
   {
     density: true,
     props: { reveal: { type: String as PropType<"hover" | undefined>, default: undefined } },
-    variant: (props) => ({ reveal: props.reveal }),
+    variant: (props) => ({ reveal: props.reveal === "hover" ? "hover" : undefined }),
     attrs: (props) => ({ "data-reveal": props.reveal }),
   },
 );
 
 export const InboxItemBody = part("RaftInboxItemBody", "p", "inbox-item-body", "itemBody", {
   density: true,
+  lineText: true,
 });
 
 export const InboxItemContent = part(
@@ -132,7 +232,7 @@ export const InboxItemMessage = part(
   "p",
   "inbox-item-message",
   "itemMessage",
-  { density: true },
+  { density: true, lineText: true },
 );
 
 export const InboxItemMetadata = part(
@@ -140,6 +240,13 @@ export const InboxItemMetadata = part(
   "div",
   "inbox-item-metadata",
   "itemMetadata",
+);
+
+export const InboxItemLocation = part(
+  "RaftInboxItemLocation",
+  "span",
+  "inbox-item-location",
+  "itemLocation",
 );
 
 export const InboxItemSelection = part(
@@ -172,8 +279,9 @@ export const InboxItemTimestamp = part(
     density: true,
     consumeHeading: true,
     props: { reveal: { type: String as PropType<"hover" | undefined>, default: undefined } },
-    variant: (props) => ({ reveal: props.reveal }),
+    variant: (props) => ({ reveal: props.reveal === "hover" ? "hover" : undefined }),
     attrs: (_props, heading) => ({ "data-inbox-item-time": heading.value ? "" : undefined }),
+    forwardClick: "heading",
   },
 );
 
@@ -194,4 +302,10 @@ export const InboxItemHoverTarget = part(
   "span",
   "inbox-item-hover-target",
   "itemHoverTarget",
+  { forwardClick: "always" },
 );
+
+export const InboxItemLine = part("RaftInboxItemLine", "div", "inbox-item-line", "itemLine", {
+  provideLine: true,
+  measureMarks: true,
+});

@@ -7,7 +7,10 @@ const attrs = useAttrs();
 </script>
 
 <template>
-  <CollapsibleContent v-bind="attrs" data-slot="system-message-group-panel">
+  <CollapsibleContent
+    v-bind="attrs"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'system-message-group-panel'"
+  >
     <slot />
   </CollapsibleContent>
 </template>

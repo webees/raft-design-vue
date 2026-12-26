@@ -12,6 +12,7 @@ import {
 
 import { Primitive } from "reka-ui";
 import { cn } from "./cn";
+import { helperTextContent, helperTextSlot } from "./helper-text";
 
 export interface SlotComponentOptions<
   Context = undefined,
@@ -29,7 +30,7 @@ export interface SlotComponentOptions<
     props: SlotPartProps & Extra,
   ) => string;
   /** Value resolved once during setup and passed to `classes`. */
-  context?: () => Context;
+  context?: (props: SlotPartProps & Extra) => Context;
   /** Set to `false` to keep the component tag fixed (no `as` prop). */
   as?: boolean;
   /** Accept `asChild` and render through Reka's `Primitive` when set. */
@@ -57,6 +58,8 @@ export interface SlotComponentOptions<
   };
   /** Content rendered when the default slot produces nothing. */
   fallback?: (props: SlotPartProps & Extra) => VNodeChild;
+  /** Explanation slot: accept only helperText() and expose why/about as data attributes. */
+  helperText?: string | ((props: SlotPartProps & Extra) => string | undefined);
 }
 
 export interface SlotPartProps {
@@ -65,6 +68,8 @@ export interface SlotPartProps {
   class?: ClassValue;
   type?: string;
 }
+
+export type FixedSlotPartProps = Pick<SlotPartProps, "class" | "type">;
 
 /**
  * Creates a presentational slot element that mirrors the upstream `useRender`
@@ -100,7 +105,7 @@ export function createSlotComponent<
     inheritAttrs: false,
     props: definition,
     setup(props, { attrs, slots }) {
-      const context = options.context?.() as Context;
+      const context = options.context?.(props as unknown as SlotPartProps & Extra) as Context;
       const flagAttrs = () =>
         Object.fromEntries(
           Object.entries(options.flags ?? {})
@@ -118,34 +123,52 @@ export function createSlotComponent<
         const typed = props as unknown as SlotPartProps & Extra;
         const asChild = options.asChild && typed.asChild;
         const tag = options.resolveTag ? options.resolveTag(typed) : options.tag;
-        const defaultChildren = slots.default?.();
+        const helperSlot =
+          typeof options.helperText === "function" ? options.helperText(typed) : options.helperText;
+        const helper = helperSlot ? helperTextSlot(helperSlot, slots.default?.()) : undefined;
+        const defaultChildren = helper?.children ?? slots.default?.();
         const fallback = options.fallback?.(typed) ?? options.content?.fallback?.(typed);
         const children = defaultChildren ?? fallback;
-        const rawChildren =
-          children == null || typeof children === "boolean" ? undefined : children;
-        return h(
-          (asChild ? Primitive : (typed.as ?? tag)) as Component,
-          mergeProps(options.rootProps?.(typed, attrs) ?? {}, rest, {
-            ...(asChild ? { as: typed.as ?? tag, asChild: true } : {}),
-            "data-slot": (attrs["data-slot"] as string | undefined) ?? options.dataSlot,
-            ...staticAttrs(),
-            ...(options.defaultType && !typed.as && !asChild ? { type: typed.type } : {}),
-            ...flagAttrs(),
-            class: options.classes(
-              cn(attrClass as string | undefined, typed.class),
-              context,
-              typed,
-            ),
-          }),
-          options.content
-            ? h(
-                "span",
-                { "data-slot": options.content.dataSlot, class: options.content.classes(typed) },
-                [children],
-              )
-            : rawChildren,
-        );
+        const rawChildren = helper
+          ? (helperTextContent(helper.children) as VNodeChild)
+          : children == null || typeof children === "boolean"
+            ? undefined
+            : children;
+        const contentNode = options.content
+          ? h(
+              "span",
+              { "data-slot": options.content.dataSlot, class: options.content.classes(typed) },
+              [children],
+            )
+          : rawChildren;
+        const target = (asChild ? Primitive : (typed.as ?? tag)) as Component | string;
+        const nodeProps = mergeProps(options.rootProps?.(typed, attrs) ?? {}, rest, {
+          ...(asChild ? { as: typed.as ?? tag, asChild: true } : {}),
+          "data-slot": (attrs["data-slot"] as string | undefined) ?? options.dataSlot,
+          ...staticAttrs(),
+          ...(options.defaultType && !typed.as && !asChild ? { type: typed.type } : {}),
+          ...flagAttrs(),
+          ...(helper ? { "data-why": helper["data-why"], "data-about": helper["data-about"] } : {}),
+          class: options.classes(cn(attrClass as string | undefined, typed.class), context, typed),
+        });
+        return typeof target === "string"
+          ? h(target, nodeProps, contentNode as SlotContent)
+          : h(target, nodeProps, { default: () => contentNode });
       };
     },
   }) as unknown as DefineComponent<SlotPartProps & Extra>;
 }
+
+/** A fixed-tag slot component: callers cannot opt into `as`/`asChild`. */
+export function fixedSlotComponent<
+  Context = undefined,
+  Extra extends Record<string, unknown> = Record<never, never>,
+>(
+  options: Omit<SlotComponentOptions<Context, Extra>, "as" | "asChild">,
+): DefineComponent<FixedSlotPartProps & Extra> {
+  return createSlotComponent({ ...options, as: false }) as unknown as DefineComponent<
+    FixedSlotPartProps & Extra
+  >;
+}
+// biome-ignore lint/suspicious/noConfusingVoidType: VNodeChild includes void, which is not valid slot content
+type SlotContent = Exclude<VNodeChild, null | void>;

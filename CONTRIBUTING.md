@@ -8,9 +8,14 @@ Thanks for helping build the Vue port of Raft.
 
 ```bash
 bun install
+bunx playwright install chromium # add --with-deps on a minimal Linux runner
 bun run dev       # docs gallery at http://localhost:3000
 bun run verify    # the full gate
 ```
+
+Participation is governed by the [Code of Conduct](./CODE_OF_CONDUCT.md).
+Security and sensitive conduct reports use GitHub's private reporting channel;
+see [SECURITY.md](./SECURITY.md).
 
 ## Repository map
 
@@ -23,8 +28,9 @@ tooling/upstream   Sync, lockfile, drift report, parity manifest
 
 ## Porting a component
 
-1. Pick a `planned` component from
-   `tooling/upstream/component-manifest.json`.
+1. After an upstream sync adds a `planned` component to
+   `tooling/upstream/component-manifest.json`, pick it. All 116 components in
+   the current snapshot are already ported.
 2. Read its upstream source and Markdown doc in the pinned snapshot under
    `tooling/upstream/.work/`.
 3. Port the recipe first: copy variant names, class strings and data
@@ -44,9 +50,19 @@ tooling/upstream   Sync, lockfile, drift report, parity manifest
 bun run verify
 ```
 
-The chain is parity, upstream audit, docs links, Biome, `vue-tsc`, API surface,
-props snapshot, Vitest, production build and consumer type checks. Pull
-requests must be green.
+The chain is parity, upstream audit, docs links, the static audit, lockfile
+and audit-state checks, Biome, `vue-tsc`, API surface, props snapshot, Vitest,
+Chromium browser tests,
+production build, the built-entry SSR smoke test and consumer type checks. CI
+also enforces duplicate/unused-code
+checks, coverage and a dependency audit. Pull requests must be green.
+
+The required browser suite runs in Chromium through Playwright; CI also runs
+Firefox and Safari/WebKit as additional evidence. CDP-only pointer and touch
+cases are skipped outside Chromium, while layout, focus and keyboard cases run
+on every engine. Accessibility intent follows the upstream design
+specifications, without a claim of full WCAG or assistive-technology
+certification.
 
 Useful subsets:
 
@@ -54,7 +70,10 @@ Useful subsets:
 bun run lint
 bun run typecheck
 bun run test
-cd packages/ui && ./node_modules/.bin/vitest run src/components/<name>
+cd packages/ui && bunx vitest run src/components/<name>
+bun run --cwd packages/ui test:browser
+bun run --cwd packages/ui test:browser:firefox
+bun run --cwd packages/ui test:browser:webkit
 ```
 
 ## Upstream sync
@@ -76,9 +95,12 @@ the diff, port anything new, then commit. Never hand-edit synced files;
 - `main` is protected: no deletion, no force-push, pull request required
   (repository admins keep a bypass for releases).
 - Releases are cut from `main` by the release workflow after a green verify.
-- The `changeset-release/main` pull request is version-only; CI is not
-  triggered for it (the push run on `main` verifies the same tree), and the
-  job also skips if GitHub does create a bot run.
+  Release publication uses Node 22 for npm provenance; local development and
+  `bun run verify` remain Bun-only.
+- Publishing runs only when `NPM_TOKEN` is configured. Without it, the release
+  workflow still prepares the version PR and skips publication with a warning.
+- The `changeset-release/main` pull request is version-only; its pull-request
+  CI job is skipped, while the push run on `main` verifies the same tree.
 
 ## Code style
 
@@ -90,4 +112,4 @@ the diff, port anything new, then commit. Never hand-edit synced files;
 - Keep components token-driven and free of hard-coded colors.
 - Do not hand-edit generated files (`*.generated.ts`, `foundation.css`,
   `themes.css`, `upstream-styles.css`, `tokens.json`, `themes.json`,
-  `auto-imports.d.ts`, `design/**`).
+  `auto-imports.d.ts`, `apps/docs/src/components.d.ts`, `design/**`).

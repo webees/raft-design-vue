@@ -1,42 +1,50 @@
 <script setup lang="ts">
-import { Primitive } from "reka-ui";
+import BaseButtonPart from "../../lib/BaseButtonPart.vue";
+import type { BaseButtonProps } from "../../lib/button-interaction";
+import { cn } from "../../lib/cn";
 import { kbdButton } from "./kbd-button.variants";
 
-defineOptions({ name: "RaftKbdButton", inheritAttrs: false });
+defineOptions({ name: "RaftKbdButton" });
 
-withDefaults(
-  defineProps<{
-    recording?: boolean;
-    invalid?: boolean;
-    disabled?: boolean;
-    as?: string;
-    asChild?: boolean;
-  }>(),
+const props = withDefaults(
+  defineProps<
+    BaseButtonProps & {
+      recording?: boolean;
+      invalid?: boolean;
+      class?: string;
+    }
+  >(),
   {
     recording: false,
     invalid: false,
     disabled: false,
-    as: "button",
+    focusableWhenDisabled: false,
+    nativeButton: undefined,
+    type: undefined,
+    as: undefined,
     asChild: false,
   },
 );
 
-const attrs = useAttrs();
-const rootClass = computed(() => kbdButton().root({ className: attrs.class as string }));
+const rootClass = computed(() => cn(kbdButton().root(), props.class));
+const defaults = computed(() => ({
+  "data-recording": props.recording ? "" : undefined,
+  "data-invalid": props.invalid ? "" : undefined,
+}));
 </script>
 
 <template>
-  <Primitive
-    :as="as"
-    :as-child="asChild"
-    v-bind="{ ...attrs, class: undefined }"
-    type="button"
-    :disabled="disabled"
+  <BaseButtonPart
+    :as="props.as"
+    :as-child="props.asChild"
+    :native-button="props.nativeButton"
+    :disabled="props.disabled"
+    :focusable-when-disabled="props.focusableWhenDisabled"
+    :type="props.type"
+    :defaults="defaults"
     data-slot="kbd-button"
-    :data-recording="recording ? '' : undefined"
-    :data-invalid="invalid ? '' : undefined"
     :class="rootClass"
   >
     <slot />
-  </Primitive>
+  </BaseButtonPart>
 </template>

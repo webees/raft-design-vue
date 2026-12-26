@@ -2,7 +2,8 @@
 import { SelectContent } from "reka-ui";
 import { SelectPortal } from "./SelectPortal";
 import { select } from "./select.variants";
-import { useContentCollision, type PopupPositionerProps } from "../../lib/frame-insets";
+import type { PopupPositionerProps } from "../../lib/frame-insets";
+import { usePopupPositioner } from "../../lib/popup-positioner";
 
 defineOptions({ name: "RaftSelectContent", inheritAttrs: false });
 
@@ -34,7 +35,7 @@ const props = withDefaults(
 );
 
 const attrs = useAttrs();
-const { bindings, ref: setPositioner } = useContentCollision(props, {
+const { bindings, setPositioner } = usePopupPositioner(props, {
   container: () => props.to,
   defaultPadding: 8,
 });

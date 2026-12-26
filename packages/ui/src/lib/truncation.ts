@@ -1,9 +1,11 @@
 /**
  * Whether a text is cut off, and when to look again.
  *
- * Ported from raft-design's `lib/truncation.ts`. React's `flushSync` is not
- * needed in Vue: `commit` writes a ref and Vue batches updates itself.
+ * Ported from raft-design's `lib/truncation.ts`. Each window keeps its own
+ * observer and animation frame; Vue batches the committed ref updates itself.
  */
+
+import { ownerWindow } from "./owner-window";
 
 /** `undefined`: not known yet, or the element has no box (hidden, not laid out). */
 export type Truncation = boolean | undefined;
@@ -73,16 +75,34 @@ export function readNow(target: TruncationTarget): Truncation {
   }
 }
 
-const targets = new Set<TruncationTarget>();
-const byElement = new WeakMap<Node, TruncationTarget>();
-const pending = new Set<TruncationTarget>();
-let frame = 0;
-let resizeObserver: ResizeObserver | undefined;
-let mutationObserver: MutationObserver | undefined;
-let fontsListening = false;
+type View = Window & typeof globalThis;
 
-function flush() {
-  frame = 0;
+interface Measurer {
+  view: View;
+  targets: Set<TruncationTarget>;
+  pending: Set<TruncationTarget>;
+  frame: number;
+  resizeObserver?: ResizeObserver;
+  mutationObserver?: MutationObserver;
+  fontsListening: boolean;
+}
+
+const measurers = new WeakMap<Window, Measurer>();
+const measurerOf = new WeakMap<TruncationTarget, Measurer>();
+const byElement = new WeakMap<Node, TruncationTarget>();
+
+function measurerFor(view: View): Measurer {
+  let measurer = measurers.get(view);
+  if (!measurer) {
+    measurer = { view, targets: new Set(), pending: new Set(), frame: 0, fontsListening: false };
+    measurers.set(view, measurer);
+  }
+  return measurer;
+}
+
+function flush(measurer: Measurer) {
+  measurer.frame = 0;
+  const { pending, targets } = measurer;
   const batch = Array.from(pending).filter((target) => targets.has(target));
   pending.clear();
   const restores = batch.map((target) => target.isolate?.());
@@ -94,15 +114,17 @@ function flush() {
 }
 
 function scheduleMeasure(target: TruncationTarget) {
-  if (!targets.has(target)) return;
-  pending.add(target);
-  if (frame === 0 && typeof requestAnimationFrame === "function") {
-    frame = requestAnimationFrame(flush);
+  const measurer = measurerOf.get(target);
+  if (!measurer?.targets.has(target)) return;
+  measurer.pending.add(target);
+  const { view } = measurer;
+  if (measurer.frame === 0 && typeof view.requestAnimationFrame === "function") {
+    measurer.frame = view.requestAnimationFrame(() => flush(measurer));
   }
 }
 
-function scheduleAll() {
-  for (const target of targets) scheduleMeasure(target);
+function scheduleAll(measurer: Measurer) {
+  for (const target of measurer.targets) scheduleMeasure(target);
 }
 
 function ownerOf(node: Node | null): TruncationTarget | undefined {
@@ -113,17 +135,18 @@ function ownerOf(node: Node | null): TruncationTarget | undefined {
   return undefined;
 }
 
-function observers(view: Window & typeof globalThis) {
-  if (!resizeObserver && "ResizeObserver" in view) {
-    resizeObserver = new view.ResizeObserver((entries) => {
+function observers(measurer: Measurer) {
+  const { view } = measurer;
+  if (!measurer.resizeObserver && "ResizeObserver" in view) {
+    measurer.resizeObserver = new view.ResizeObserver((entries) => {
       for (const entry of entries) {
         const target = byElement.get(entry.target);
         if (target) scheduleMeasure(target);
       }
     });
   }
-  if (!mutationObserver && "MutationObserver" in view) {
-    mutationObserver = new view.MutationObserver((records) => {
+  if (!measurer.mutationObserver && "MutationObserver" in view) {
+    measurer.mutationObserver = new view.MutationObserver((records) => {
       for (const record of records) {
         const target = ownerOf(record.target);
         if (target) scheduleMeasure(target);
@@ -131,41 +154,47 @@ function observers(view: Window & typeof globalThis) {
     });
   }
   const fonts = (view.document as Document & { fonts?: FontFaceSet }).fonts;
-  if (!fontsListening && fonts && typeof fonts.addEventListener === "function") {
-    fonts.addEventListener("loadingdone", scheduleAll);
-    fontsListening = true;
+  if (!measurer.fontsListening && fonts && typeof fonts.addEventListener === "function") {
+    fonts.addEventListener("loadingdone", () => scheduleAll(measurer));
+    measurer.fontsListening = true;
   }
 }
 
 export function observeTruncation(target: TruncationTarget) {
   const observed = target.observe().filter((element): element is Element => element != null);
   const first = observed[0];
-  const view = first?.ownerDocument.defaultView;
-  if (!first || !view) return () => undefined;
-  observers(view);
+  if (!first || typeof window === "undefined") return () => undefined;
+  const measurer = measurerFor(ownerWindow(first));
+  const { targets } = measurer;
+  observers(measurer);
   targets.add(target);
+  measurerOf.set(target, measurer);
   for (const element of observed) {
     byElement.set(element, target);
-    resizeObserver?.observe(element);
+    measurer.resizeObserver?.observe(element);
   }
   const watched = target.watch();
   if (watched) {
     byElement.set(watched, target);
-    mutationObserver?.observe(watched, { childList: true, characterData: true, subtree: true });
+    measurer.mutationObserver?.observe(watched, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
   }
   scheduleMeasure(target);
 
   return () => {
     targets.delete(target);
-    pending.delete(target);
+    measurer.pending.delete(target);
     for (const element of observed) {
       if (byElement.get(element) === target) byElement.delete(element);
-      resizeObserver?.unobserve(element);
+      measurer.resizeObserver?.unobserve(element);
     }
     if (watched && byElement.get(watched) === target) byElement.delete(watched);
     if (targets.size === 0) {
-      mutationObserver?.disconnect();
-      mutationObserver = undefined;
+      measurer.mutationObserver?.disconnect();
+      measurer.mutationObserver = undefined;
     }
   };
 }

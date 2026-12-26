@@ -1,29 +1,32 @@
 <script setup lang="ts">
-import { PopoverContent, PopoverPortal } from "reka-ui";
+import { PopoverContent } from "reka-ui";
 
 import { cn } from "../../lib/cn";
 import { omitAttrs } from "../../lib/attrs";
+import { usePortalContainer } from "../../lib/portal-container";
+import { elementOf, useContentCollision, type PopupPositionerProps } from "../../lib/frame-insets";
+import { isHTMLElement, isNode } from "../../lib/owner-window";
 import { popover } from "../popover/popover.variants";
-import { PopoverArrow } from "../popover";
+import { PopoverArrow, PopoverPortal } from "../popover";
 import { useCoachMarkContext } from "./coach-mark-context";
 import { coachMark } from "./coach-mark.variants";
 
 defineOptions({ name: "RaftCoachMarkContent", inheritAttrs: false });
 
 const props = withDefaults(
-  defineProps<{
-    side?: "top" | "right" | "bottom" | "left";
-    sideOffset?: number;
-    align?: "start" | "center" | "end";
-    alignOffset?: number;
-    collisionPadding?: number;
-    className?: string;
-  }>(),
-  { side: "bottom", sideOffset: 8, align: "center", alignOffset: 0, collisionPadding: 8 },
+  defineProps<Omit<PopupPositionerProps, "anchor"> & { className?: string }>(),
+  {
+    side: "bottom",
+    sideOffset: 8,
+    align: "center",
+    alignOffset: 0,
+    avoidCollisions: true,
+  },
 );
 
 const attrs = useAttrs();
-const { anchor, popupRef, dismiss } = useCoachMarkContext("Content");
+const providedContainer = usePortalContainer();
+const { anchor, popupRef, dismiss, ignoreNextDismiss } = useCoachMarkContext("Content");
 const classes = computed(() =>
   cn(
     popover().content(),
@@ -33,34 +36,38 @@ const classes = computed(() =>
   ),
 );
 const popupAttrs = computed(() => omitAttrs(attrs, "class"));
+const { bindings, ref: setCollision } = useContentCollision(props, {
+  defaultPadding: 8,
+  container: () => props.container ?? providedContainer.value,
+  anchor,
+});
 
-function setPopup(element: unknown) {
-  popupRef.value = element instanceof HTMLElement ? element : null;
+function setPositioner(element: unknown) {
+  const resolved = elementOf(element as Element | null);
+  popupRef.value = isHTMLElement(resolved) ? resolved : null;
+  setCollision(resolved);
 }
 
 function onEscapeKeyDown(event: KeyboardEvent) {
   const from = event.target;
   const popup = popupRef.value;
-  if (from instanceof Node && popup?.contains(from)) {
+  if (isNode(from) && popup?.contains(from)) {
     event.preventDefault();
     dismiss();
     return;
   }
   // Esc elsewhere belongs to what has focus (a composer's suggestions, an
   // edit): leave the event to it and keep the tour open.
-  event.preventDefault();
+  ignoreNextDismiss();
 }
 </script>
 
 <template>
-  <PopoverPortal>
+  <PopoverPortal :to="container ?? undefined">
     <PopoverContent
+      :ref="setPositioner"
+      v-bind="bindings"
       :reference="anchor ?? undefined"
-      :side="side"
-      :side-offset="sideOffset"
-      :align="align"
-      :align-offset="alignOffset"
-      :collision-padding="collisionPadding"
       :class="popover().positioner()"
       @open-auto-focus.prevent
       @close-auto-focus.prevent
@@ -68,7 +75,11 @@ function onEscapeKeyDown(event: KeyboardEvent) {
       @focus-outside.prevent
       @escape-key-down="onEscapeKeyDown"
     >
-      <div :ref="setPopup" v-bind="popupAttrs" data-slot="coach-mark-content" :class="classes">
+      <div
+        v-bind="popupAttrs"
+        :data-slot="(attrs['data-slot'] as string) ?? 'coach-mark-content'"
+        :class="classes"
+      >
         <slot />
       </div>
       <PopoverArrow />

@@ -26,10 +26,15 @@ onUpdated(measure);
   <div
     ref="element"
     v-bind="attrs"
-    data-slot="toast-content"
-    :data-has-icon="hasIcon ? '' : undefined"
-    :data-has-description="hasDescription ? '' : undefined"
-    :data-has-actions="hasActions ? '' : undefined"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'toast-content'"
+    :data-has-icon="(attrs['data-has-icon'] as string | undefined) ?? (hasIcon ? '' : undefined)"
+    :data-has-description="
+      (attrs['data-has-description'] as string | undefined) ??
+      (hasDescription ? '' : undefined)
+    "
+    :data-has-actions="
+      (attrs['data-has-actions'] as string | undefined) ?? (hasActions ? '' : undefined)
+    "
     :class="toastStyles().content({ class: props.class })"
   >
     <slot />

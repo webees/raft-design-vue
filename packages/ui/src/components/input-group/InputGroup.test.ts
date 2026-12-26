@@ -35,4 +35,12 @@ describe("InputGroup", () => {
     expect(wrapper.attributes("data-invalid")).toBe("true");
     expect(wrapper.attributes("aria-invalid")).toBe("true");
   });
+
+  it("preserves an upstream data-invalid attribute value", () => {
+    const wrapper = mount(InputGroupInput, {
+      attrs: { "data-invalid": "required" },
+    });
+    expect(wrapper.attributes("data-invalid")).toBe("required");
+    expect(wrapper.attributes("aria-invalid")).toBe("true");
+  });
 });

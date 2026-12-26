@@ -9,7 +9,11 @@ const dotClass = announcement().dot();
 </script>
 
 <template>
-  <div v-bind="{ ...attrs, class: undefined }" :class="labelClass" data-slot="announcement-label">
+  <div
+    v-bind="{ ...attrs, class: undefined }"
+    :class="labelClass"
+    :data-slot="(attrs['data-slot'] as string) ?? 'announcement-label'"
+  >
     <span aria-hidden="true" :class="dotClass" />
     <slot />
   </div>

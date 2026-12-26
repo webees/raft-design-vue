@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   ListRow,
   ListRowBody,
@@ -62,5 +62,31 @@ describe("ListRow", () => {
   it("renders meta in tabular mono type", () => {
     const wrapper = mount(ListRowMeta, { slots: { default: () => "2m" } });
     expect(wrapper.find("[data-slot='list-row-meta']").classes()).toContain("font-mono");
+  });
+
+  it("lets the description wrap independently and keeps custom elements' types", () => {
+    const wrapping = mount(ListRowDescription, {
+      props: { wrap: true },
+      slots: { default: () => "Long description" },
+    });
+    expect(wrapping.classes()).toContain("whitespace-normal");
+
+    const row = mount(ListRow, {
+      props: { as: "button" },
+      attrs: { type: "submit", "data-slot": "dialog-row" },
+      slots: { default: () => "Open" },
+    });
+    expect(row.attributes("type")).toBe("submit");
+    expect(row.attributes("data-slot")).toBe("dialog-row");
+  });
+
+  it("keeps a caller's pointerdown handler on interactive rows", async () => {
+    const onPointerdown = vi.fn();
+    const wrapper = mount(ListRow, {
+      attrs: { onPointerdown },
+      slots: { default: () => "Open" },
+    });
+    await wrapper.get("button").trigger("pointerdown");
+    expect(onPointerdown).toHaveBeenCalledOnce();
   });
 });

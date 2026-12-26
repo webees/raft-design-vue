@@ -28,4 +28,30 @@ describe("InlineCode", () => {
     expect(wrapper.classes()).toContain("align-baseline");
     expect(wrapper.classes()).toContain("[font-size:0.875em]");
   });
+
+  it("forwards attributes and merges caller classes", () => {
+    const wrapper = mount(InlineCode, {
+      attrs: {
+        class: "rounded-chip px-2",
+        "aria-label": "Install command",
+        "data-lang": "sh",
+        "data-slot": "caller-code",
+      },
+      slots: { default: "bun install" },
+    });
+    expect(wrapper.classes()).toContain("rounded-chip");
+    expect(wrapper.classes()).toContain("px-2");
+    expect(wrapper.classes()).not.toContain("px-1");
+    expect(wrapper.attributes("aria-label")).toBe("Install command");
+    expect(wrapper.attributes("data-lang")).toBe("sh");
+    expect(wrapper.attributes("data-slot")).toBe("caller-code");
+  });
+
+  it("switches appearance reactively", async () => {
+    const wrapper = mount(InlineCode, { slots: { default: "bun install" } });
+    expect(wrapper.classes()).not.toContain("align-baseline");
+    await wrapper.setProps({ appearance: "message" });
+    expect(wrapper.classes()).toContain("align-baseline");
+    expect(wrapper.classes()).toContain("border-0");
+  });
 });

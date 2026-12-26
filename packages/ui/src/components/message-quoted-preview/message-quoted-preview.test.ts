@@ -10,6 +10,7 @@ import {
   MessageQuotedPreviewChannel,
   MessageQuotedPreviewContent,
   MessageQuotedPreviewHeader,
+  MessageQuotedPreviewLoading,
   MessageQuotedPreviewText,
   MessageQuotedPreviewTimestamp,
   MessageQuotedPreviewUnavailable,
@@ -52,5 +53,13 @@ describe("MessageQuotedPreview", () => {
     });
     expect(wrapper.attributes("tabindex")).toBe("0");
     expect(wrapper.text()).toBe("Message deleted");
+  });
+
+  it("allows callers to override the quoted bar frame", () => {
+    const wrapper = mount(MessageQuotedPreview, { attrs: { "data-frame": "card" } });
+    const loading = mount(MessageQuotedPreviewLoading, { attrs: { "data-frame": "card" } });
+
+    expect(wrapper.find('[data-slot="message-embed"]').attributes("data-frame")).toBe("card");
+    expect(loading.find('[data-slot="message-embed"]').attributes("data-frame")).toBe("card");
   });
 });

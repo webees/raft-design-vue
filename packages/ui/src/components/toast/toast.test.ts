@@ -1,10 +1,15 @@
 import { mount } from "@vue/test-utils";
+import { defineComponent } from "vue";
 import { afterEach, describe, expect, it } from "vitest";
 
 import ToastProvider from "./ToastProvider.vue";
 import ToastDefaultItem from "./ToastDefaultItem.vue";
 import ToastContent from "./ToastContent.vue";
+import ToastClose from "./ToastClose.vue";
 import ToastIcon from "./ToastIcon.vue";
+import ToastRoot from "./ToastRoot.vue";
+import ToastAction from "./ToastAction.vue";
+import ToastViewport from "./ToastViewport.vue";
 import { ToastActions, ToastBody } from "./parts";
 import ToastTitle from "./ToastTitle.vue";
 import ToastDescription from "./ToastDescription.vue";
@@ -15,6 +20,8 @@ import {
   createToastManager,
   defaultToastManager,
   resolveToastActionTimeout,
+  toast,
+  useToastManager,
   type ToastData,
   type ToastObject,
 } from "./toast";
@@ -108,6 +115,60 @@ describe("toast components", () => {
     expect(document.querySelector('[data-slot="toast-progress"]')).toBeNull();
   });
 
+  it("treats null and false leading values as no icon", () => {
+    mount(ToastProvider, {
+      slots: {
+        default: () =>
+          h(ToastDefaultItem, {
+            toast: createToast({ intent: "info", leading: false }),
+          }),
+      },
+    });
+    expect(document.querySelector('[data-slot="toast-icon"]')).toBeNull();
+  });
+
+  it("hides a rendered leading icon from assistive technology", async () => {
+    const item = createToast({
+      intent: "info",
+      leading: h("img", { src: "/avatar.png", alt: "Avatar" }),
+    });
+    const wrapper = mount(ToastProvider, {
+      slots: {
+        default: () => h(ToastDefaultItem, { toast: item }),
+      },
+    });
+    await wrapper.vm.$nextTick();
+    const icon = document.querySelector('[data-slot="toast-icon"]');
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+    expect(icon?.querySelector("img")).not.toBeNull();
+  });
+
+  it("derives close content and accessible names from its slot", async () => {
+    const toast = createToast({ hasClose: true });
+    const wrapper = mount(ToastProvider, {
+      props: { renderViewport: false },
+      attachTo: document.body,
+      slots: {
+        default: () =>
+          h(ToastViewport, null, () => [
+            h(ToastRoot, { toast }, () => [
+              h(ToastClose, null, () => "Custom label"),
+              h(ToastClose, null, () => h("span", { "aria-hidden": "true" }, "×")),
+            ]),
+          ]),
+      },
+    });
+    await wrapper.vm.$nextTick();
+    await wrapper.vm.$nextTick();
+    const [textClose, iconClose] = document.querySelectorAll('[data-slot="toast-close"]');
+
+    expect(textClose?.getAttribute("data-content")).toBe("text");
+    expect(textClose?.getAttribute("aria-label")).toBeNull();
+    expect(iconClose?.getAttribute("data-content")).toBe("icon");
+    expect(iconClose?.getAttribute("aria-label")).toBe("Dismiss toast");
+    wrapper.unmount();
+  });
+
   it("does not show progress for loading toasts", () => {
     mount(ToastProvider, {
       slots: {
@@ -156,10 +217,80 @@ describe("toast components", () => {
     expect(action?.getAttribute("aria-disabled")).toBeNull();
   });
 
+  it("hides loading action content and provides a default loading label", async () => {
+    const manager = createToastManager();
+    manager.add({
+      title: "Retry",
+      type: "foreground",
+      actionProps: { label: "Retry", altText: "Retry" },
+    });
+    const Host = defineComponent({
+      setup() {
+        const { toasts } = useToastManager();
+        return () => {
+          const toast = toasts.value[0];
+          return toast
+            ? h(ToastRoot, { toast }, () => [h(ToastAction, { loading: true }, () => "Retry")])
+            : null;
+        };
+      },
+    });
+    const wrapper = mount(ToastProvider, {
+      props: { toastManager: manager, renderViewport: false },
+      attachTo: document.body,
+      slots: {
+        default: () => h(ToastViewport, null, () => h(Host)),
+      },
+    });
+    await nextTick();
+    await nextTick();
+
+    const content = document.querySelector('[data-slot="toast-action-content"]');
+    expect(content?.getAttribute("data-loading")).toBe("true");
+    expect(
+      document
+        .querySelector('[data-slot="toast-action-loading-indicator"]')
+        ?.querySelector('[aria-label="Loading"]'),
+    ).not.toBeNull();
+    wrapper.unmount();
+  });
+
   it("renders progress duration as a css variable", () => {
-    const wrapper = mount(ToastProgress, { props: { duration: 3200 } });
+    const wrapper = mount(ToastProgress, {
+      props: { duration: 3200 },
+      attrs: { style: "color: red" },
+    });
     expect(wrapper.attributes("style")).toContain("--toast-progress-duration");
     expect(wrapper.attributes("style")).toContain("3200ms");
+    expect(wrapper.attributes("style")).toContain("color: red");
+  });
+
+  it("uses the provider timeout for command progress", async () => {
+    const wrapper = mount(ToastProvider, { props: { timeout: 1234 } });
+    const id = toast.success("Saved", { progress: true });
+    await nextTick();
+    await nextTick();
+
+    expect(document.querySelector('[data-slot="toast-progress"]')?.getAttribute("style")).toContain(
+      "1234ms",
+    );
+    defaultToastManager.close(id);
+    wrapper.unmount();
+  });
+
+  it("passes the viewport edge swipe direction to the manager", async () => {
+    const manager = createToastManager();
+    const wrapper = mount(ToastProvider, {
+      props: { toastManager: manager, viewportPlacement: "top-center", limit: 2 },
+    });
+    manager.add({ title: "Saved", type: "background" });
+    await nextTick();
+    await nextTick();
+
+    expect(
+      document.querySelector('[data-slot="toast"]')?.getAttribute("data-swipe-direction"),
+    ).toBe("up");
+    wrapper.unmount();
   });
 
   it("provides a working default viewport from the provider", async () => {

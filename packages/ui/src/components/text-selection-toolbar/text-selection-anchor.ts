@@ -1,3 +1,4 @@
+const ELEMENT_NODE = 1;
 const TEXT_NODE = 3;
 const SHOW_TEXT = 4;
 
@@ -103,11 +104,33 @@ function isBackward(selection: Selection) {
   return probe.collapsed;
 }
 
+function elementAtBoundary(node: Node | null, offset: number): Element | undefined {
+  if (!node) return undefined;
+  if (node.nodeType === ELEMENT_NODE) {
+    const element = node as Element;
+    const child = element.childNodes[offset] ?? element.childNodes[offset - 1];
+    if (child) {
+      if (child.nodeType === ELEMENT_NODE) return child as Element;
+      if (child.parentElement) return child.parentElement;
+    }
+    return element;
+  }
+  return node.parentElement ?? undefined;
+}
+
+function anchorContextElement(selection: Selection, range: Range): Element | undefined {
+  return (
+    elementAtBoundary(selection.focusNode, selection.focusOffset) ??
+    elementAtBoundary(range.endContainer, range.endOffset) ??
+    elementAtBoundary(range.commonAncestorContainer, 0)
+  );
+}
+
 /**
  * A positioning anchor for the toolbar over selected text: it measures the
  * line the selection's focus end is on, each time it is read, so the toolbar
- * follows the text when it scrolls. Pass it to `PopoverContent`'s `anchor`.
- * Returns `null` when nothing is selected.
+ * follows the text when any ancestor scrolls or resizes. Pass it to
+ * `PopoverContent`'s `anchor`. Returns `null` when nothing is selected.
  */
 export function createTextSelectionAnchor(
   selection: Selection,
@@ -120,7 +143,7 @@ export function createTextSelectionAnchor(
   const getBoundingClientRect = () => getTextSelectionFocusRect(range, backward);
 
   return {
-    contextElement,
+    contextElement: contextElement ?? anchorContextElement(selection, range),
     getBoundingClientRect,
     getClientRects: () => [getBoundingClientRect()],
   };

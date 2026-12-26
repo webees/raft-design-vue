@@ -16,7 +16,8 @@ const classes = computed(() => cn(combobox().chipRemove(), props.className, attr
   <button
     v-bind="{ ...attrs, class: undefined }"
     type="button"
-    data-slot="combobox-chip-remove"
+    :tabindex="(attrs.tabindex as string | number | undefined) ?? -1"
+    :data-slot="(attrs['data-slot'] as string) ?? 'combobox-chip-remove'"
     :aria-label="label"
     :class="classes"
     @click="

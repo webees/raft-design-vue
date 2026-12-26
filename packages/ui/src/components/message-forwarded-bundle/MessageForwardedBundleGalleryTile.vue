@@ -12,7 +12,6 @@ const tileClass = computed(() =>
 <template>
   <MessageImageGalleryItem
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="message-forwarded-bundle-gallery-tile"
     :class="tileClass"
   >
     <slot />

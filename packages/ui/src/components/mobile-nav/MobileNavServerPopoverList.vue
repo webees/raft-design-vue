@@ -2,6 +2,8 @@
 import ScrollArea from "../scroll-area/ScrollArea.vue";
 import { scrollToElement } from "../scroll-area/scroll-to-element";
 import { mobileNavServer } from "./mobile-nav-server.recipe";
+import { toElement } from "../../lib/dom";
+import { ownerWindow } from "../../lib/owner-window";
 
 defineOptions({ name: "RaftMobileNavServerPopoverList", inheritAttrs: false });
 
@@ -15,30 +17,25 @@ const props = withDefaults(
 
 const attrs = useAttrs();
 let stop: (() => void) | undefined;
-
-function resolveElement(value: unknown): HTMLElement | null {
-  const isElement = (candidate: unknown): candidate is HTMLElement =>
-    typeof HTMLElement !== "undefined" && candidate instanceof HTMLElement;
-  if (isElement(value)) return value;
-  const inner = (value as { $el?: unknown } | null)?.$el;
-  return isElement(inner) ? inner : null;
-}
+let areaElement: HTMLElement | null = null;
+let pinnedArea: HTMLElement | null = null;
 
 function pinCurrentRow(list: HTMLElement) {
-  let pinned = true;
+  const view = ownerWindow(list);
+  let active = true;
   const show = () => {
-    if (!pinned) return;
+    if (!active) return;
     const current = list.querySelector('[aria-current="true"]');
     if (!current) return;
-    const offset = parseFloat(getComputedStyle(list).paddingBottom) || 0;
+    const offset = parseFloat(view.getComputedStyle(list).paddingBottom) || 0;
     scrollToElement(list, current as HTMLElement, "vertical", { block: "nearest", offset });
   };
   const release = () => {
-    pinned = false;
+    active = false;
   };
   const events = ["pointerdown", "touchstart", "wheel", "keydown"] as const;
   for (const type of events) list.addEventListener(type, release, { passive: true });
-  const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(show);
+  const resize = typeof view.ResizeObserver === "undefined" ? null : new view.ResizeObserver(show);
   resize?.observe(list);
   show();
   return () => {
@@ -47,22 +44,40 @@ function pinCurrentRow(list: HTMLElement) {
   };
 }
 
-const setArea = (value: unknown) => {
+function syncPin() {
+  if (!props.openOnCurrent || !areaElement) {
+    stop?.();
+    stop = undefined;
+    pinnedArea = null;
+    return;
+  }
+  if (pinnedArea === areaElement && stop) return;
   stop?.();
   stop = undefined;
-  if (!props.openOnCurrent) return;
-  const element = resolveElement(value);
-  if (element) stop = pinCurrentRow(element);
+  pinnedArea = areaElement;
+  stop = pinCurrentRow(areaElement);
+}
+
+const setArea = (value: unknown) => {
+  areaElement = toElement(value);
+  syncPin();
 };
 
-onBeforeUnmount(() => stop?.());
+watch(() => props.openOnCurrent, syncPin, { flush: "post" });
+
+onBeforeUnmount(() => {
+  stop?.();
+  stop = undefined;
+  areaElement = null;
+  pinnedArea = null;
+});
 </script>
 
 <template>
   <ScrollArea
     :ref="setArea"
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="mobile-nav-server-popover-list"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'mobile-nav-server-popover-list'"
     overscroll="contain"
     :tabindex="-1"
     :class="mobileNavServer().list({ class: props.class })"

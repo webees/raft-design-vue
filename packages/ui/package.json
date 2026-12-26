@@ -39,18 +39,22 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "bun run build:tokens && bun run build:themes && rslib build && bun run build:css && bun run build:types",
-    "build:css": "tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify && node scripts/copy-css-assets.mjs",
-    "build:types": "vue-tsc -p tsconfig.build.json && node scripts/normalize-dts.mjs",
-    "generate:props": "node scripts/generate-component-props.mjs",
-    "check:props": "node scripts/generate-component-props.mjs --check",
-    "build:tokens": "node scripts/vendor-build-tokens.mjs",
-    "build:themes": "node scripts/build-themes.mjs",
+    "build": "bun run build:tokens && bun run build:themes && bun scripts/clean-dist.mjs && rslib build && bun run build:css && bun run build:types",
+    "build:css": "tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify && bun scripts/copy-css-assets.mjs",
+    "build:types": "vue-tsc -p tsconfig.build.json && bun scripts/normalize-dts.mjs",
+    "generate:props": "bun scripts/generate-component-props.mjs",
+    "check:props": "bun scripts/generate-component-props.mjs --check",
+    "build:tokens": "bun scripts/vendor-build-tokens.mjs",
+    "build:themes": "bun scripts/build-themes.mjs",
     "dev": "rslib build --watch",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-    "check:api": "node scripts/check-api-surface.mjs",
-    "test": "node ./node_modules/vitest/vitest.mjs run",
-    "test:watch": "node ./node_modules/vitest/vitest.mjs"
+    "check:api": "bun scripts/check-api-surface.mjs",
+    "test": "bun ./node_modules/vitest/vitest.mjs run",
+    "test:browser": "bun ./node_modules/vitest/vitest.mjs run --config vitest.browser.config.ts",
+    "test:browser:firefox": "PLAYWRIGHT_BROWSER=firefox bun ./node_modules/vitest/vitest.mjs run --config vitest.browser.config.ts",
+    "test:browser:webkit": "PLAYWRIGHT_BROWSER=webkit bun ./node_modules/vitest/vitest.mjs run --config vitest.browser.config.ts",
+    "test:coverage": "bun ./node_modules/vitest/vitest.mjs run --coverage",
+    "test:watch": "bun ./node_modules/vitest/vitest.mjs"
   },
   "peerDependencies": {
     "vue": "^3.5.0"
@@ -68,11 +72,14 @@
     "@rsbuild/plugin-vue": "^2.0.1",
     "@rslib/core": "^1.0.7",
     "@tailwindcss/cli": "^4.1.18",
+    "@tailwindcss/postcss": "^4.1.18",
     "@types/node": "^26.6.6",
     "@vitejs/plugin-vue": "^6.0.2",
+    "@vitest/browser-playwright": "5.1.1",
     "@vitest/coverage-v8": "5.1.1",
     "@vue/test-utils": "^2.4.6",
     "jsdom": "^28.1.0",
+    "playwright": "1.66.1",
     "tailwindcss": "^4.1.18",
     "typescript": "^5.9.3",
     "unplugin-auto-import": "21.1.0",
@@ -82,8 +89,5 @@
   },
   "publishConfig": {
     "access": "public"
-  },
-  "engines": {
-    "node": ">=22"
   }
 }

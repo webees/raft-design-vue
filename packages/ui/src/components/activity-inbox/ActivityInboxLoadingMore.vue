@@ -11,9 +11,9 @@ const rootClass = computed(() =>
 
 <template>
   <div
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="activity-inbox-loading-more"
     :class="rootClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </div>

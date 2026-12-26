@@ -1,14 +1,11 @@
 import { mount } from "@vue/test-utils";
+import { vi } from "vitest";
 import { describe, expect, it } from "vitest";
-import {
-  PreviewCardBody,
-  PreviewCardEyebrow,
-  PreviewCardFooter,
-  PreviewCardHeader,
-  PreviewCardMeta,
-  PreviewCardTitle,
-} from "./parts";
+import { PreviewCardEyebrow, PreviewCardFooter, PreviewCardHeader, PreviewCardMeta } from "./parts";
 import PreviewCard from "./PreviewCard.vue";
+import PreviewCardBody from "./PreviewCardBody.vue";
+import PreviewCardContent from "./PreviewCardContent.vue";
+import PreviewCardTitle from "./PreviewCardTitle.vue";
 import { PreviewCardActions, PreviewCardDescription, PreviewCardSeparator } from "./parts";
 
 describe("preview-card", () => {
@@ -37,11 +34,38 @@ describe("preview-card", () => {
     const actions = mount(PreviewCardActions);
     const footer = mount(PreviewCardFooter, { slots: { default: "raft.build" } });
 
-    expect(body.classes()).toContain("p-3");
+    expect(body.find("[data-slot=scroll-area-content]").classes()).toContain("p-3");
     expect(eyebrow.classes()).toContain("font-mono");
     expect(meta.classes()).toContain("text-callout");
     expect(actions.classes()).toContain("justify-end");
     expect(footer.element.tagName).toBe("P");
     expect(footer.classes()).toContain("border-t");
+  });
+
+  it("closes when its anchor is gone", async () => {
+    const anchor = document.createElement("button");
+    document.body.append(anchor);
+    const onUpdateOpen = vi.fn();
+    Object.defineProperties(document.documentElement, {
+      clientWidth: { configurable: true, value: 800 },
+      clientHeight: { configurable: true, value: 600 },
+    });
+    const wrapper = mount(PreviewCard, {
+      attachTo: document.body,
+      props: { open: true, "onUpdate:open": onUpdateOpen },
+      slots: {
+        default: () => h(PreviewCardContent, { anchor }, { default: () => "Preview" }),
+      },
+    });
+    await nextTick();
+    await nextTick();
+    anchor.remove();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(onUpdateOpen).toHaveBeenCalledWith(false);
+    wrapper.unmount();
+    Object.defineProperties(document.documentElement, {
+      clientWidth: { configurable: true, value: 0 },
+      clientHeight: { configurable: true, value: 0 },
+    });
   });
 });

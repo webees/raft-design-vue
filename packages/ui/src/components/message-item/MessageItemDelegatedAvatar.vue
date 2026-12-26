@@ -10,6 +10,7 @@ const props = withDefaults(
 );
 const attrs = useAttrs();
 const classes = computed(() => messageItem().delegatedAvatar({ className: props.class }));
+const ariaHidden = computed(() => (attrs["aria-hidden"] as string | boolean | undefined) ?? "true");
 </script>
 
 <template>
@@ -17,9 +18,9 @@ const classes = computed(() => messageItem().delegatedAvatar({ className: props.
     :as="as"
     :as-child="asChild"
     v-bind="{ ...attrs, class: undefined }"
-    aria-hidden="true"
-    data-slot="message-item-delegated-avatar"
-    :data-deleted="deleted ? '' : undefined"
+    :aria-hidden="ariaHidden"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-item-delegated-avatar'"
+    :data-deleted="(attrs['data-deleted'] as string | undefined) ?? (deleted ? '' : undefined)"
     :class="classes"
   >
     <slot />

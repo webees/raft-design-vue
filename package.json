@@ -6,7 +6,7 @@
   "license": "MIT",
   "packageManager": "bun@1.4.4",
   "engines": {
-    "node": ">=22"
+    "bun": ">=1.4.4"
   },
   "workspaces": [
     "packages/*",
@@ -15,11 +15,12 @@
   ],
   "scripts": {
     "dev": "bun run --filter @webees/docs dev",
-    "build": "bun run build:tokens && bun run build:ui && bun run build:docs",
+    "build": "bun run build:ui && bun run build:docs",
     "build:tokens": "bun run --cwd packages/ui build:tokens",
     "build:ui": "bun run --cwd packages/ui build",
     "build:docs": "bun run --cwd apps/docs build",
     "test": "bun run --cwd packages/ui test",
+    "test:tooling": "bun test tooling/upstream/src",
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "biome check .",
     "format": "biome check --write .",
@@ -29,12 +30,23 @@
     "check:upstream": "bun run --cwd tooling/upstream check",
     "check:parity": "bun run --cwd tooling/upstream parity",
     "check:audit": "bun run --cwd tooling/upstream audit --check",
+    "check:behavior": "bun run --cwd tooling/upstream behavior --check",
+    "check:recipes": "bun run --cwd tooling/upstream recipes --check",
     "check:docs-links": "bun run --cwd tooling/upstream docs-links --check",
+    "check:static": "bun run --cwd tooling/upstream static",
     "check:api": "bun run --cwd packages/ui check:api",
     "check:props": "bun run --cwd packages/ui check:props",
+    "check:duplicates": "jscpd packages/ui/src --min-lines 6 --min-tokens 40 --ignore '**/*.test.ts,**/*.generated.ts,**/*.css,**/*.json,**/node_modules/**' --exit-code=1 --threshold 0 --silent",
+    "check:unused": "knip --reporter compact",
+    "check:audit-state": "bun run --cwd tooling/quality check",
+    "check:lockfile": "bun tooling/quality/normalize-lockfile.mjs --check",
+    "audit:state": "bun run --cwd tooling/quality update",
+    "audit:integrity": "bun run --cwd tooling/quality integrity",
     "check:consumer-types": "cd tests/type-consumer && tsc -p tsconfig.json",
+    "check:consumer-ssr": "bun packages/ui/tests/ssr-consumer.ts",
+    "check:tree-shaking": "bun apps/docs/scripts/check-tree-shaking.mjs",
     "changeset": "changeset",
-    "verify": "bun run check:parity && bun run check:audit && bun run check:docs-links && bun run lint && bun run typecheck && bun run check:api && bun run check:props && bun run test && bun run build && bun run check:consumer-types"
+    "verify": "bun run check:parity && bun run check:audit && bun run check:behavior && bun run check:recipes && bun run check:docs-links && bun run check:static && bun run check:lockfile && bun run check:audit-state && bun run lint && bun run typecheck && bun run check:api && bun run check:props && bun run test:tooling && bun run test && bun run --cwd packages/ui test:browser && bun run build && bun run check:tree-shaking && bun run check:consumer-ssr && bun run check:consumer-types"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
@@ -42,6 +54,8 @@
     "@types/bun": "^1.3.11",
     "@types/node": "^26.6.6",
     "@types/web-bluetooth": "0.0.22",
+    "jscpd": "5.4.4",
+    "knip": "6.57.0",
     "typescript": "^5.9.3"
   }
 }

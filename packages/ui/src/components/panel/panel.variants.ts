@@ -1,10 +1,24 @@
 import { barButtonHit, barIconInset, headEdges } from "../../lib/head-edges";
 import { tv } from "../../lib/tv";
 
+export const canvasOnSheet = [
+  "in-data-[slot=drawer-content]:bg-layer-canvas",
+  "in-[[data-slot=dialog-content][data-sheet]]:bg-layer-canvas",
+];
+
+export const onSheetSurface = [
+  "in-data-[slot=drawer-content]:bg-layer-popover",
+  "in-[[data-slot=dialog-content][data-sheet]]:bg-layer-popover",
+];
+
 export const panel = tv({
   slots: {
-    root: ["[--panel-footer-clearance:10rem]", "bg-layer-canvas text-foreground"],
-    header: ["[@media(max-height:600px)]:h-(--header-height-short)"],
+    root: [
+      "[--panel-footer-clearance:10rem]",
+      "bg-layer-canvas text-foreground",
+      ...onSheetSurface,
+    ],
+    header: ["short-head:h-(--header-height-short)"],
     body: ["relative min-h-0 flex-1 overflow-hidden"],
     scrollViewport: ["h-full min-h-0", "[overflow-anchor:auto]"],
     nativeScrollViewport: [
@@ -16,6 +30,8 @@ export const panel = tv({
     footer: [
       "relative flex shrink-0 items-center pt-3",
       "bg-layer-canvas",
+      "in-data-[slot=drawer-content]:bg-layer-popover",
+      "in-[[data-slot=dialog-content][data-sheet]]:bg-layer-popover",
       "px-(--column-margin)",
       "pb-[calc(env(safe-area-inset-bottom)+1rem)] max-md:pb-[calc(env(safe-area-inset-bottom)+0.5rem)]",
     ],
@@ -34,6 +50,8 @@ const headBar = [
   "flex h-(--shell-header-height,var(--header-height)) shrink-0 items-center gap-3 max-md:gap-2",
   headEdges,
   "border-b border-line-seam bg-layer-canvas text-foreground",
+  "in-data-[slot=drawer-content]:bg-layer-popover",
+  "in-[[data-slot=dialog-content][data-sheet]]:bg-layer-popover",
   "max-md:sticky max-md:top-0 max-md:z-chrome",
 ];
 
@@ -50,6 +68,7 @@ export const panelHeader = tv({
     sectionHeader: [
       ...headBar,
       "max-md:bg-layer-frame max-md:text-foreground-on-frame",
+      "max-md:select-none",
       "max-md:*:data-[slot=panel-header-icon]:hidden",
       "max-md:**:data-[slot=panel-title]:text-foreground-on-frame",
       "max-md:**:data-[slot=panel-title-trigger]:text-foreground-on-frame",
@@ -101,15 +120,14 @@ export const panelHeader = tv({
 const panelActionBase = [
   "relative inline-flex w-auto shrink-0 items-center justify-center",
   "overflow-visible font-sans leading-none tabular-nums select-none outline-none",
-  "transition-all duration-100",
   "[&>svg]:pointer-events-none [&>svg]:shrink-0",
   "h-(--bar-button-size) min-w-(--bar-button-size) rounded-(--bar-button-radius) border-[1.5px] border-transparent bg-transparent py-0",
-  "px-2 md:pointer-fine:px-[calc((var(--bar-button-size)-var(--control-icon-size)-3px)/2)]",
+  "px-2 md:px-[calc((var(--bar-button-size)-var(--bar-icon-size)-3px)/2)]",
   barButtonHit,
   "text-foreground",
   "hover:bg-fill-medium active:bg-fill-medium",
   "focus-visible:shadow-focus",
-  "[&>svg]:size-control-icon",
+  "[&>svg]:size-(--bar-icon-size)",
   barIconInset,
 ];
 
@@ -122,6 +140,7 @@ export const panelAction = tv({
     "disabled:bg-transparent disabled:text-foreground-disabled disabled:opacity-100",
     "aria-pressed:border-sticker-ink aria-pressed:bg-selected aria-pressed:text-sticker-ink aria-pressed:ring-[1.5px] aria-pressed:ring-sticker-edge",
     "aria-pressed:active:overlay-sticker-medium",
+    "open-popup:bg-fill-medium",
   ],
 });
 
@@ -209,7 +228,7 @@ export const panelTitleTrigger = tv({
     "max-w-full min-w-0 shrink justify-start gap-1",
     "text-headline",
     "[--title-trigger-inset:calc(--spacing(2)+1.5px)] md:pointer-fine:[--title-trigger-inset:var(--icon-inset)]",
-    "border-0 px-(--title-trigger-inset) md:pointer-fine:px-(--title-trigger-inset) -ms-(--title-trigger-inset)",
+    "border-0 px-(--title-trigger-inset) md:px-(--title-trigger-inset) -ms-(--title-trigger-inset)",
     "max-md:h-auto",
     "max-md:after:inset-x-0 max-md:after:-inset-y-[calc((var(--control-height)+2*var(--control-hit-inset)-1lh)/2)]",
     "data-popup-open:bg-fill-medium",
@@ -222,14 +241,23 @@ export const panelTitleTriggerLabel = "min-w-0 truncate";
 export const panelNotice = tv({
   slots: {
     root: [
-      "flex shrink-0 items-start",
-      "min-h-10 gap-2.5 border-b border-line-seam px-(--column-margin) py-2.5",
+      "@container grid shrink-0 grid-cols-[[lead]_auto_[text]_minmax(0,1fr)_[end]_auto] items-start gap-y-2.5",
+      "min-h-10 border-b border-line-seam px-(--column-margin) py-2.5",
       "font-sans text-callout font-semibold text-foreground",
-      "[&>svg]:lead-icon",
+      "[&>svg]:lead-icon [&>svg]:col-start-[lead] [&>svg]:me-2.5",
+      "*:data-[slot=spinner]:col-start-[lead] *:data-[slot=spinner]:me-2.5",
       "*:data-[slot=spinner]:lead-icon *:data-[slot=spinner]:w-4 *:data-[slot=spinner]:leading-[inherit]",
     ],
-    content: ["min-w-0 flex-1"],
-    actions: ["flex shrink-0 items-center", "-my-1.5 gap-3"],
+    content: ["col-start-[text] min-w-0"],
+    actions: [
+      "col-start-[end] flex shrink-0 items-center",
+      "-my-1.5 ms-2.5 gap-3",
+      "@max-[448px]:has-[>:not([data-icon-inset],[data-base-ui-focus-guard],[aria-owns])]:col-start-[text] @max-[448px]:has-[>:not([data-icon-inset],[data-base-ui-focus-guard],[aria-owns])]:-col-end-1",
+      "@max-[448px]:has-[>:not([data-icon-inset],[data-base-ui-focus-guard],[aria-owns])]:ms-0 @max-[448px]:has-[>:not([data-icon-inset],[data-base-ui-focus-guard],[aria-owns])]:flex-wrap",
+      "@max-[448px]:has-[>:not([data-icon-inset],[data-base-ui-focus-guard],[aria-owns])]:[--panel-notice-pull:1]",
+      "[&>[data-icon-inset]:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:ml-[calc(var(--icon-inset)*-1*var(--panel-notice-pull,0))]",
+      "[&>[data-label-inset]:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:ml-[calc(var(--label-inset)*-1*var(--panel-notice-pull,0))]",
+    ],
   },
   variants: {
     status: {

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { ClassValue } from "vue";
+import { cn } from "../../lib/cn";
 import ScrollArea from "../scroll-area/ScrollArea.vue";
 import type {
   ScrollAreaOrientation,
@@ -33,12 +35,18 @@ const props = withDefaults(
 );
 
 const attrs = useAttrs();
-const rootClass = computed(() => files().viewport({ className: attrs.class as string }));
+const rootClass = computed(() =>
+  files().viewport({ className: cn(attrs.class as ClassValue | undefined) }),
+);
 const viewport = ref<InstanceType<typeof ScrollArea> | null>(null);
+const rootElement = () => viewport.value?.$el as HTMLElement | undefined;
 
 defineExpose({
   get element() {
-    return viewport.value?.$el as HTMLElement | undefined;
+    return rootElement();
+  },
+  get el() {
+    return rootElement();
   },
   scrollToElement: (...args: Parameters<InstanceType<typeof ScrollArea>["scrollToElement"]>) =>
     viewport.value?.scrollToElement(...args),
@@ -49,9 +57,9 @@ defineExpose({
 
 <template>
   <ScrollArea
+    data-slot="files-viewport"
     v-bind="{ ...attrs, class: undefined }"
     ref="viewport"
-    data-slot="files-viewport"
     :as="props.as"
     :class="rootClass"
     :fade="props.fade"

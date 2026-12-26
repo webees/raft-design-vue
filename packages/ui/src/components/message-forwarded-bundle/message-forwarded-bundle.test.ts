@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import MessageForwardedBundle from "./MessageForwardedBundle.vue";
 import MessageForwardedBundleFooter from "./MessageForwardedBundleFooter.vue";
+import MessageForwardedBundleFooterAction from "./MessageForwardedBundleFooterAction.vue";
 import MessageForwardedBundleItems from "./MessageForwardedBundleItems.vue";
 import {
   MessageForwardedBundleItem,
@@ -76,5 +77,46 @@ describe("message-forwarded-bundle fold", () => {
     expect(wrapper.find('[data-slot="message-embed-content"]').attributes("style")).toContain(
       "max-height: 20px",
     );
+  });
+
+  it("updates the provided line limit when the bundle prop changes", async () => {
+    stubRowHeight(80);
+    const wrapper = mount(MessageForwardedBundle, {
+      props: { foldLineLimit: 1 },
+      slots: {
+        default: () => [
+          h(MessageForwardedBundleItems, null, {
+            default: () =>
+              h(MessageForwardedBundleItem, null, {
+                default: () => h(MessageForwardedBundleItemContent, null, () => "Forwarded"),
+              }),
+          }),
+          h(MessageForwardedBundleFooter),
+        ],
+      },
+    });
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-slot="message-embed-content"]').attributes("style")).toContain(
+      "max-height: 20px",
+    );
+
+    await wrapper.setProps({ foldLineLimit: 2 });
+    expect(wrapper.find('[data-slot="message-embed-content"]').attributes("style")).toContain(
+      "max-height: 40px",
+    );
+  });
+
+  it("lets callers override data-slot and button type", () => {
+    const bundle = mount(MessageForwardedBundle, {
+      attrs: { "data-slot": "custom-bundle" },
+      slots: { default: () => "Forwarded" },
+    });
+    expect(bundle.find('[data-slot="custom-bundle"]').exists()).toBe(true);
+
+    const action = mount(MessageForwardedBundleFooterAction, {
+      attrs: { type: "submit", "data-slot": "custom-footer-action" },
+      slots: { default: () => "Show more" },
+    });
+    expect(action.find('[data-slot="custom-footer-action"]').attributes("type")).toBe("submit");
   });
 });

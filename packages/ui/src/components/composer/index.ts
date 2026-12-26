@@ -5,6 +5,7 @@ export { default as ComposerSubmit } from "./ComposerSubmit.vue";
 export { default as ComposerIconButton } from "./ComposerIconButton.vue";
 export { default as ComposerToolbarLabel } from "./ComposerToolbarLabel.vue";
 export { ComposerActions, ComposerMeta, ComposerToolbar } from "./composer-parts";
+export { ComposerAnchor, ComposerAnchorRemove } from "./composer-anchor";
 
 export {
   ComposerAttachment,

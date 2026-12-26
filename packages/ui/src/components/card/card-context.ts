@@ -1,12 +1,26 @@
-import { inject, provide, type InjectionKey } from "vue";
+import {
+  computed,
+  inject,
+  provide,
+  toValue,
+  type ComputedRef,
+  type InjectionKey,
+  type MaybeRefOrGetter,
+} from "vue";
 import type { CardVariant } from "./card.variants";
 
-const CARD_VARIANT: InjectionKey<CardVariant> = Symbol("raft-card-variant");
+const CARD_VARIANT: InjectionKey<ComputedRef<CardVariant>> = Symbol("raft-card-variant");
 
-export function provideCardVariant(variant: CardVariant) {
-  provide(CARD_VARIANT, variant);
+export function provideCardVariant(variant: MaybeRefOrGetter<CardVariant>) {
+  provide(
+    CARD_VARIANT,
+    computed(() => toValue(variant)),
+  );
 }
 
-export function useCardVariant(): CardVariant {
-  return inject(CARD_VARIANT, "default");
+export function useCardVariant(): ComputedRef<CardVariant> {
+  return inject(
+    CARD_VARIANT,
+    computed(() => "default" as const),
+  );
 }

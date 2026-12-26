@@ -1,14 +1,15 @@
 import { tv } from "../../lib/tv";
+import { chipRemoveBase } from "../../lib/chip-remove";
 
 export const combobox = tv({
   slots: {
     trigger: [
       "inline-flex select-none items-center justify-between",
-      "outline-none transition-colors",
+      "outline-none",
       "**:data-[slot='button-content']:w-full **:data-[slot='button-content']:justify-between",
       "[&>span[data-slot='combobox-trigger-content']]:min-w-0 [&>span[data-slot='combobox-trigger-content']]:flex-1",
       "[&>span[data-slot='combobox-trigger-content']>svg]:shrink-0",
-      "h-8 md:pointer-fine:h-control gap-1.5 rounded-control border-transparent bg-transparent px-2.5",
+      "h-control-small gap-1.5 rounded-control border-transparent bg-transparent px-2.5",
       "text-control font-semibold text-foreground-muted",
       "inset-ring inset-ring-line-seam hover:bg-transparent",
       "data-has-value:bg-info-soft data-has-value:text-foreground data-has-value:inset-ring-0 data-has-value:hover:bg-info-soft",
@@ -23,7 +24,6 @@ export const combobox = tv({
     ],
     triggerIndicator: [
       "ml-auto flex shrink-0 items-center justify-center",
-      "transition-[background-color,color] duration-100",
       "[&>svg]:shrink-0",
       "rounded-sticker text-foreground-hint opacity-100",
       "[&>svg]:size-3.5 [&>svg]:stroke-2 [&>svg_*]:stroke-2",
@@ -32,9 +32,9 @@ export const combobox = tv({
       "flex min-w-0 items-center gap-2",
       "outline-none",
       "[&>svg]:pointer-events-none [&>svg]:shrink-0",
-      "**:data-[slot='combobox-clear']:size-control-embedded [&_[data-slot='combobox-clear']]:px-0 **:data-[slot='combobox-clear']:shrink-0",
+      "**:data-[slot='combobox-clear']:size-control-embedded **:data-[slot='combobox-clear']:px-0 **:data-[slot='combobox-clear']:shrink-0",
       "[&>[data-slot=combobox-clear]:last-child]:me-[calc(var(--control-embedded-inset)-0.75rem-1px)]",
-      "[&_[data-slot='combobox-trigger-indicator']]:size-4",
+      "**:data-[slot='combobox-trigger-indicator']:size-4",
       "[&_[data-slot='combobox-trigger-indicator']>svg]:shrink-0",
       "min-h-control rounded-(--control-radius) border-[1.5px] border-line-field bg-layer-card px-3 py-0",
       "font-sans text-body text-foreground",
@@ -50,10 +50,14 @@ export const combobox = tv({
       "[&>svg]:size-4 [&>svg]:shrink-0",
       "first:rounded-t-container has-focus-visible:keyboard:inset-ring-2 has-focus-visible:keyboard:inset-ring-foreground",
     ],
-    input: ["w-full outline-none"],
-    positioner: ["isolate z-popup outline-none"],
+    input: ["w-full outline-none", "not-focus:text-ellipsis read-only:text-ellipsis"],
+    positioner: [
+      "isolate z-popup outline-none",
+      "data-anchor-hidden:invisible data-anchor-hidden:pointer-events-none",
+    ],
     content: [
-      "h-auto max-h-(--available-height) min-w-[220px] overflow-hidden",
+      "max-h-popup-list",
+      "flex h-auto min-w-[220px] flex-col overflow-hidden",
       "max-w-[min(var(--available-width),max(var(--anchor-width),24rem))]",
       "outline-none",
       "rounded-container bg-layer-popover text-foreground",
@@ -82,7 +86,7 @@ export const combobox = tv({
     label: ["m-0", "font-sans text-caption font-bold text-foreground-hint"],
     clear: [
       "inline-flex items-center justify-center",
-      "pointer-events-none opacity-0 outline-none transition-[background-color,color] duration-100",
+      "pointer-events-none opacity-0 outline-none",
       "data-visible:pointer-events-auto data-visible:opacity-100",
       "h-7 min-w-0 rounded-chip px-2",
       "font-sans text-control font-semibold text-foreground-muted",
@@ -103,12 +107,14 @@ export const combobox = tv({
       "[&>:not([data-slot=combobox-chip-remove])]:min-w-0 [&>:not([data-slot=combobox-chip-remove])]:truncate",
       "h-control-embedded gap-1.5 rounded-chip bg-fill-muted pr-0.5 pl-2",
       "text-footnote font-semibold text-foreground",
+      "data-[size=sm]:h-6 data-[size=sm]:gap-1 data-[size=sm]:pr-[3px] data-[size=sm]:pl-2",
+      "data-[size=sm]:bg-layer-canvas data-[size=sm]:text-caption data-[size=sm]:ring-1 data-[size=sm]:ring-line-seam",
     ],
     chipRemove: [
-      "inline-flex size-4 shrink-0 items-center justify-center rounded-full",
+      ...chipRemoveBase,
       "size-[calc(var(--control-embedded-size)-4px)]",
-      "text-foreground-hint hover:bg-fill-medium hover:text-foreground",
-      "focus-visible:shadow-focus [&>svg]:size-3",
+      "in-data-[size=sm]:size-[18px] in-data-[size=sm]:rounded-sticker in-data-[size=sm]:[&>svg]:size-3",
+      "relative pointer-coarse:in-data-[size=sm]:after:absolute pointer-coarse:in-data-[size=sm]:after:inset-[-3px] pointer-coarse:in-data-[size=sm]:after:content-['']",
     ],
   },
   variants: {

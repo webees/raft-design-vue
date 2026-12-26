@@ -15,4 +15,21 @@ describe("Spinner", () => {
     expect(wrapper.attributes("aria-label")).toBe("Connecting");
     expect(wrapper.attributes("data-size")).toBe("lg");
   });
+
+  it("keeps caller role and data-slot overrides", () => {
+    const wrapper = mount(Spinner, {
+      props: { as: "div" },
+      attrs: {
+        role: "img",
+        "data-slot": "progress-spinner",
+        "data-size": "caller-size",
+        "aria-label": "Connecting",
+      },
+    });
+    expect(wrapper.element.tagName).toBe("DIV");
+    expect(wrapper.attributes("role")).toBe("img");
+    expect(wrapper.attributes("data-slot")).toBe("progress-spinner");
+    expect(wrapper.attributes("data-size")).toBe("caller-size");
+    expect(wrapper.attributes("aria-label")).toBe("Connecting");
+  });
 });

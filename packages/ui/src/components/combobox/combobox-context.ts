@@ -7,6 +7,7 @@ export type ComboboxContext = {
   open: Ref<boolean>;
   setOpen: (open: boolean) => void;
   multiple: Ref<boolean>;
+  disabled: Ref<boolean>;
 };
 
 const COMBOBOX_KEY: InjectionKey<ComboboxContext> = Symbol("raft-combobox");

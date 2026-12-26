@@ -6,6 +6,8 @@ import {
   type MaybeRefOrGetter,
 } from "vue";
 
+import { isHTMLElement, ownerWindow } from "./owner-window";
+
 /**
  * Base UI marks an entering element `data-starting-style` for one frame and a
  * leaving one `data-ending-style` until its transition finishes. Reka only
@@ -30,7 +32,7 @@ function toMilliseconds(value: string): number {
 }
 
 function transitionLength(node: Element): number {
-  const style = getComputedStyle(node);
+  const style = ownerWindow(node).getComputedStyle(node);
   const durations = style.transitionDuration.split(",").map(toMilliseconds);
   const delays = style.transitionDelay.split(",").map(toMilliseconds);
   return durations.reduce(
@@ -43,8 +45,8 @@ function transitionLength(node: Element): number {
 function resolveElement(
   target: Element | ComponentPublicInstance | null | undefined,
 ): HTMLElement | null {
-  const element = "nodeType" in (target ?? {}) ? target : (target as { $el?: unknown })?.$el;
-  return element instanceof HTMLElement ? element : null;
+  const element = isHTMLElement(target) ? target : (target as { $el?: unknown } | null)?.$el;
+  return isHTMLElement(element) ? element : null;
 }
 
 export function usePresenceStyle(
@@ -59,8 +61,9 @@ export function usePresenceStyle(
   let previous: boolean | undefined;
 
   const reset = () => {
-    if (frame) cancelAnimationFrame(frame);
-    if (timer) clearTimeout(timer);
+    const view = node ? ownerWindow(node) : typeof window === "undefined" ? undefined : window;
+    if (frame) view?.cancelAnimationFrame(frame);
+    if (timer) view?.clearTimeout(timer);
     frame = 0;
     timer = 0;
     if (node && onEnd) node.removeEventListener("animationend", onEnd);
@@ -71,9 +74,10 @@ export function usePresenceStyle(
 
   const enter = () => {
     if (!node) return;
+    const view = ownerWindow(node);
     node.setAttribute("data-starting-style", "");
-    frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
+    frame = view.requestAnimationFrame(() => {
+      frame = view.requestAnimationFrame(() => {
         frame = 0;
         node?.removeAttribute("data-starting-style");
       });
@@ -82,6 +86,7 @@ export function usePresenceStyle(
 
   const leave = () => {
     if (!node) return;
+    const view = ownerWindow(node);
     node.setAttribute("data-ending-style", "");
     const length = transitionLength(node);
     node.style.setProperty("--raft-presence-exit", `${Math.max(length, 1)}ms`);
@@ -89,7 +94,7 @@ export function usePresenceStyle(
       if (event.target === node) reset();
     };
     node.addEventListener("animationend", onEnd);
-    timer = window.setTimeout(reset, Math.max(length, fallbackMs) + 64);
+    timer = view.setTimeout(reset, Math.max(length, fallbackMs) + 64);
   };
 
   watch(

@@ -20,32 +20,32 @@ const context = useTaskDnd();
 const root = ref<HTMLElement | null>(null);
 
 const dropState = useTaskDropState(() => props.id, { data: () => props.data });
+const rootAttrs = computed(() => ({
+  "data-drag-into": props.dragInto && dropState.value === "allowed" ? "" : undefined,
+  "data-drop-state": dropState.value,
+  "data-slot": "task-drop-zone",
+  ...attrs,
+}));
 
-let unregister: (() => void) | null = null;
-
-onMounted(() => {
+watchEffect((onCleanup) => {
   const node = root.value;
   if (!node || !context) return;
-  unregister = context.engine.registerDroppable({
+  const unregister = context.engine.registerDroppable({
     data: props.data ?? {},
     disabled: props.disabled,
     element: node,
     id: props.id,
   });
+  onCleanup(unregister);
 });
-
-onBeforeUnmount(() => unregister?.());
 </script>
 
 <template>
   <component
     :is="props.as"
     ref="root"
-    v-bind="attrs"
+    v-bind="rootAttrs"
     :class="props.class"
-    :data-drag-into="props.dragInto && dropState === 'allowed' ? '' : undefined"
-    :data-drop-state="dropState"
-    data-slot="task-drop-zone"
   >
     <slot :dropState="dropState" />
   </component>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from "vue";
 import { cn } from "../../lib/cn";
+import { isHTMLElement } from "../../lib/owner-window";
 import DialogBodyScrollArea from "./DialogBodyScrollArea.vue";
 import { dialog } from "./dialog.variants";
 import { dialogSheet, useInDialogSheet } from "./dialog-sheet-context";
@@ -27,7 +28,7 @@ const scrollMode = computed(() => props.unstableScrollArea && !ctx.bar());
 const contentClass = computed(() => attrs.class as string | undefined);
 const bodyEndSlot = sheet?.bodyEndSlot ?? ref<HTMLElement | null>(null);
 const setBodyEndSlot = (node: Element | ComponentPublicInstance | null) => {
-  bodyEndSlot.value = node instanceof HTMLElement ? node : null;
+  bodyEndSlot.value = isHTMLElement(node) ? node : null;
 };
 const bodyClass = computed(() => {
   if (!inSheet.value) return dialog({ bar: ctx.bar() }).body({ className: attrs.class as string });

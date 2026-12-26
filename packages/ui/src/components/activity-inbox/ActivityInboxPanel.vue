@@ -12,10 +12,11 @@ const rootClass = computed(() =>
 
 <template>
   <Panel
+    as="div"
     edge="inset"
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="activity-inbox-root"
     :class="rootClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </Panel>

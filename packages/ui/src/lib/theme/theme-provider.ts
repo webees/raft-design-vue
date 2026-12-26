@@ -37,8 +37,12 @@ export interface ThemeProviderProps {
 
 function readStoredMode(storageKey: string | undefined, fallback: ThemeMode): ThemeMode {
   if (typeof window === "undefined" || !storageKey) return fallback;
-  const stored = window.localStorage.getItem(storageKey);
-  return stored === "light" || stored === "dark" || stored === "system" ? stored : fallback;
+  try {
+    const stored = window.localStorage.getItem(storageKey);
+    return stored === "light" || stored === "dark" || stored === "system" ? stored : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 function darkQuery(): MediaQueryList | null {

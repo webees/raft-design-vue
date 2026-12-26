@@ -1,7 +1,12 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
-import AnnouncementDialogAction from "./AnnouncementDialogAction.vue";
-import AnnouncementDialogBody from "./AnnouncementDialogBody.vue";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  AnnouncementDialog,
+  AnnouncementDialogAction,
+  AnnouncementDialogBody,
+  AnnouncementDialogContent,
+  AnnouncementDialogTitle,
+} from "./index";
 import {
   AnnouncementDialogFooter,
   AnnouncementDialogHeader,
@@ -12,6 +17,10 @@ import AnnouncementDialogLabel from "./AnnouncementDialogLabel.vue";
 import AnnouncementDialogSecondaryAction from "./AnnouncementDialogSecondaryAction.vue";
 
 describe("announcement-dialog", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
   it("labels the announcement with an attention square", () => {
     const wrapper = mount(AnnouncementDialogLabel, { slots: { default: "What's new" } });
 
@@ -21,9 +30,13 @@ describe("announcement-dialog", () => {
   });
 
   it("scrolls its body natively and caps it at 70dvh", () => {
-    const wrapper = mount(AnnouncementDialogBody, { slots: { default: "Notes" } });
+    const wrapper = mount(AnnouncementDialogBody, {
+      attrs: { "data-slot": "custom-body" },
+      slots: { default: "Notes" },
+    });
 
-    expect(wrapper.attributes("data-slot")).toBe("announcement-body");
+    expect(wrapper.attributes("data-slot")).toBe("custom-body");
+    expect(wrapper.attributes("tabindex")).toBeUndefined();
     expect(wrapper.classes()).toContain("r-scroll-area");
     expect(wrapper.classes()).toContain("max-h-[70dvh]");
   });
@@ -49,5 +62,31 @@ describe("announcement-dialog", () => {
     expect(action.attributes("data-announcement-action")).toBeDefined();
     expect(action.classes()).toContain("font-bold");
     expect(secondary.classes()).toContain("whitespace-normal");
+  });
+
+  it("focuses the primary action inside its own dialog", async () => {
+    const decoy = document.createElement("button");
+    decoy.id = "decoy-announcement-action";
+    decoy.dataset.announcementAction = "";
+    document.body.appendChild(decoy);
+    const wrapper = mount(AnnouncementDialog, {
+      props: { open: true },
+      slots: {
+        default: () =>
+          h(AnnouncementDialogContent, { "aria-describedby": "update-description" }, () => [
+            h(AnnouncementDialogTitle, null, () => "Update"),
+            h("p", { id: "update-description" }, "Details"),
+            h(AnnouncementDialogAction, null, () => "Read more"),
+          ]),
+      },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+
+    expect(document.activeElement).toBe(
+      document.querySelector("[data-announcement-action]:not(#decoy-announcement-action)"),
+    );
+    wrapper.unmount();
   });
 });

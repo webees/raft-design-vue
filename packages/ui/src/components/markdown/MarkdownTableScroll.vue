@@ -14,7 +14,7 @@ const tableScrollClass = computed(() =>
   <TableScroll
     v-bind="{ ...attrs, class: undefined }"
     :class="tableScrollClass"
-    data-slot="markdown-table-scroll"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'markdown-table-scroll'"
   >
     <slot />
   </TableScroll>

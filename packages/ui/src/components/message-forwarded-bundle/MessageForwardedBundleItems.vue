@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from "vue";
+import { ownerWindow } from "../../lib/owner-window";
 import { MessageEmbedContent } from "../message-embed/parts";
 import { messageForwardedBundle } from "./message-forwarded-bundle.recipes";
 import { useForwardedBundleFold } from "./message-forwarded-bundle-fold";
@@ -30,8 +31,9 @@ function measure() {
   const contentSlots = [
     ...element.querySelectorAll<HTMLElement>('[data-slot="message-forwarded-bundle-item-content"]'),
   ];
+  const view = ownerWindow(element);
   const lineHeight =
-    Number.parseFloat(getComputedStyle(contentSlots[0] ?? element).lineHeight) ||
+    Number.parseFloat(view.getComputedStyle(contentSlots[0] ?? element).lineHeight) ||
     FOLD_LINE_HEIGHT_FALLBACK;
   const height = contentSlots.reduce(
     (total, slot) => total + slot.getBoundingClientRect().height,
@@ -43,16 +45,32 @@ function measure() {
 
 let observer: ResizeObserver | null = null;
 let mutations: MutationObserver | null = null;
+let measureView: Window | null = null;
+let measureFrame = 0;
+
+function scheduleMeasure() {
+  if (measureFrame !== 0) return;
+  const element = container.value?.$el as HTMLElement | undefined;
+  if (!element) return;
+  measureView = ownerWindow(element);
+  measureFrame = measureView.requestAnimationFrame(() => {
+    measureFrame = 0;
+    measure();
+  });
+}
 
 onMounted(() => {
   measure();
   const element = container.value?.$el as HTMLElement | undefined;
-  if (element && typeof ResizeObserver !== "undefined") {
-    observer = new ResizeObserver(measure);
+  const view = ownerWindow(element);
+  const ResizeObserverCtor = view.ResizeObserver ?? globalThis.ResizeObserver;
+  if (element && typeof ResizeObserverCtor !== "undefined") {
+    observer = new ResizeObserverCtor(scheduleMeasure);
     observer.observe(element);
   }
-  if (element && typeof MutationObserver !== "undefined") {
-    mutations = new MutationObserver(measure);
+  const MutationObserverCtor = view.MutationObserver ?? globalThis.MutationObserver;
+  if (element && typeof MutationObserverCtor !== "undefined") {
+    mutations = new MutationObserverCtor(scheduleMeasure);
     mutations.observe(element, { childList: true, subtree: true, characterData: true });
   }
 });
@@ -60,6 +78,11 @@ onMounted(() => {
 watch([collapsed, lineLimit], measure);
 
 onBeforeUnmount(() => {
+  if (measureFrame !== 0) {
+    measureView?.cancelAnimationFrame(measureFrame);
+    measureFrame = 0;
+  }
+  measureView = null;
   observer?.disconnect();
   observer = null;
   mutations?.disconnect();

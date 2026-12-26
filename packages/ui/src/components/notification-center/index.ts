@@ -1,4 +1,4 @@
-export { default as NotificationCenter } from "./NotificationCenter.vue";
+export { NotificationCenter } from "./NotificationCenter";
 export { default as NotificationCenterTrigger } from "./NotificationCenterTrigger.vue";
 export { default as NotificationCenterPopup } from "./NotificationCenterPopup.vue";
 export { default as NotificationCenterScroller } from "./NotificationCenterScroller.vue";

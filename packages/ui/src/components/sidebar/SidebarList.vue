@@ -13,9 +13,9 @@ const rootClass = computed(() =>
 
 <template>
   <CollapsibleContent
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="sidebar-list"
     :class="rootClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </CollapsibleContent>
