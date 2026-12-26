@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import type { VNodeChild } from "vue";
+import { isVNode, type VNodeChild } from "vue";
 import { Search, X } from "lucide-vue-next";
 
 import { cn } from "../../lib/cn";
 import { omitAttrs } from "../../lib/attrs";
 import { toElement } from "../../lib/dom";
+import { isProduction } from "../../lib/env";
 import { isTextEntry } from "../../lib/tap-activation";
 import { useOverflowTitle } from "../../lib/use-overflow-title";
+import { helperTextAttrs, helperTextContent } from "../../lib/helper-text";
 import Button from "../button/Button.vue";
 import Checkbox from "../checkbox/Checkbox.vue";
 import InputGroup from "../input-group/InputGroup.vue";
 import InputGroupAddon from "../input-group/InputGroupAddon.vue";
 import InputGroupInput from "../input-group/InputGroupInput.vue";
 import RadioGroup from "../radio-group/RadioGroup.vue";
+import type { ChoiceListMetaGroups } from "./choice-list.types";
 import RadioGroupItem from "../radio-group/RadioGroupItem.vue";
 import ScrollArea from "../scroll-area/ScrollArea.vue";
 import { choiceList } from "./choice-list.recipe";
@@ -41,7 +44,6 @@ const props = withDefaults(defineProps<ChoiceListProps>(), {
   ariaLabel: undefined,
   ariaLabelledBy: undefined,
   disabled: false,
-  scroll: false,
   fill: false,
   className: undefined,
 });
@@ -55,6 +57,7 @@ const emit = defineEmits<{
 
 const SEARCH_ABOVE = 5;
 const MAX_DESCRIPTION_LINES = 2;
+const isSearchTextEntry = (node: Element | null) => node?.tagName === "SELECT" || isTextEntry(node);
 
 /** Renders a VNodeChild (text, node or array of nodes). */
 const RenderedNode = defineComponent({
@@ -91,6 +94,7 @@ const CutLine = defineComponent({
 const attrs = useAttrs();
 const baseId = useId();
 const inputRef = ref<unknown>(null);
+const focusedSearch = ref(false);
 const focusSearch = () => toElement(inputRef.value)?.focus({ preventScroll: true });
 
 const uncontrolledValue = ref<string | readonly string[] | null>(
@@ -117,10 +121,17 @@ const needle = computed(() => (searchable.value ? query.value.trim().toLowerCase
 watch(searchable, (now, before) => {
   if (before && !now && query.value) setSearch("");
 });
+watch(
+  [searchable, () => props.searchValue],
+  ([visible, value]) => {
+    if (!visible && value) setSearch("");
+  },
+  { immediate: true, flush: "post" },
+);
 
 const slots = computed(() =>
   choiceList({
-    scroll: props.scroll || searchable.value,
+    scroll: searchable.value && !props.fill,
     fill: props.fill,
     hasAction: props.items.some((item) => item.action !== undefined && item.action !== null),
   }),
@@ -144,9 +155,6 @@ function commit(next: string | readonly string[] | null) {
   if (props.value === undefined) uncontrolledValue.value = next;
   emit("update:value", next as string | string[] | null);
   emit("value-change", next as string | string[] | null);
-  (props.onValueChange as ((value: string | string[] | null) => void) | undefined)?.(
-    next as string | string[] | null,
-  );
 }
 
 function toggle(item: ChoiceListItem, checked: boolean) {
@@ -165,7 +173,6 @@ function setSearch(value: string) {
   if (props.searchValue === undefined) uncontrolledSearch.value = value;
   emit("update:search-value", value);
   emit("search-value-change", value);
-  props.onSearchValueChange?.(value);
 }
 
 function clearSearch() {
@@ -173,18 +180,68 @@ function clearSearch() {
   nextTick(focusSearch);
 }
 
-const isDrawn = (line: unknown) =>
-  line !== null && line !== undefined && line !== false && line !== "";
+const isDrawn = (line: unknown) => {
+  const content = helperTextContent(line);
+  return content !== null && content !== undefined && content !== false && content !== "";
+};
 const asLines = (value: unknown) => (Array.isArray(value) ? value : [value]);
+const isMetaGroups = (line: unknown): line is ChoiceListMetaGroups =>
+  !!line &&
+  typeof line === "object" &&
+  !Array.isArray(line) &&
+  !isVNode(line) &&
+  Array.isArray((line as ChoiceListMetaGroups).groups);
+const isFactGroup = (group: unknown): group is readonly VNodeChild[] => Array.isArray(group);
+const groupsOf = (line: unknown): ChoiceListMetaGroups["groups"] => {
+  const groups: (VNodeChild | readonly VNodeChild[])[] = [];
+  if (!isMetaGroups(line)) return groups;
+  for (const group of line.groups) {
+    if (isFactGroup(group)) {
+      const facts = group.filter(isDrawn);
+      if (facts.length) groups.push(facts);
+    } else if (isDrawn(group)) {
+      groups.push(group);
+    }
+  }
+  return groups;
+};
+const linesOf = (value: unknown) =>
+  asLines(value).flatMap((line) => {
+    if (isMetaGroups(line)) {
+      const groups = groupsOf(line);
+      return groups.length ? [{ groups }] : [];
+    }
+    return isDrawn(line) ? [line] : [];
+  });
 const labelText = (label: unknown) =>
   typeof label === "string" || typeof label === "number" ? String(label) : "";
 
 const descriptionLines = (item: ChoiceListItem) =>
-  asLines(item.description).filter(isDrawn).slice(0, MAX_DESCRIPTION_LINES);
+  linesOf(item.description).slice(0, MAX_DESCRIPTION_LINES);
 const metaLines = (item: ChoiceListItem) =>
-  asLines(item.meta)
-    .filter(isDrawn)
-    .slice(0, MAX_DESCRIPTION_LINES - descriptionLines(item).length);
+  linesOf(item.meta).slice(0, MAX_DESCRIPTION_LINES - descriptionLines(item).length);
+
+if (!isProduction()) {
+  watchEffect(() => {
+    if (!props.ariaLabel && !props.ariaLabelledBy) {
+      console.warn("raft-ui: a ChoiceList has neither aria-label nor aria-labelledby.");
+    }
+    if (props.items.some((item) => linesOf(item.description).length > MAX_DESCRIPTION_LINES)) {
+      console.warn(
+        `raft-ui: a ChoiceList item has more than ${MAX_DESCRIPTION_LINES} description lines; only the first ${MAX_DESCRIPTION_LINES} are drawn.`,
+      );
+    } else if (
+      props.items.some(
+        (item) =>
+          linesOf(item.description).length + linesOf(item.meta).length > MAX_DESCRIPTION_LINES,
+      )
+    ) {
+      console.warn(
+        `raft-ui: a ChoiceList item has more than ${MAX_DESCRIPTION_LINES} description and meta lines together; only the first ${MAX_DESCRIPTION_LINES} are drawn, the description's first.`,
+      );
+    }
+  });
+}
 
 const pinned = ref<readonly string[]>([...selected.value]);
 watch(query, () => {
@@ -216,21 +273,20 @@ const visibleItems = computed(() => {
 });
 
 const layout = computed(() => {
-  const known = new Map((props.groups ?? []).map((group, index) => [group.value, index]));
+  const known = new Set((props.groups ?? []).map((group) => group.value));
   const sections: { key: string; group?: ChoiceListGroup; rows: ChoiceListItem[] }[] = (
     props.groups ?? []
-  ).map((group) => ({ key: group.value, group, rows: [] }));
-  const unknown = new Map<string, ChoiceListItem[]>();
-  for (const item of visibleItems.value) {
-    const index = item.group !== undefined ? known.get(item.group) : undefined;
-    if (index !== undefined) sections[index]!.rows.push(item);
-    else {
-      const key = item.group ?? "";
-      if (!unknown.has(key)) unknown.set(key, []);
-      unknown.get(key)!.push(item);
-    }
-  }
-  for (const [key, rows] of unknown) sections.push({ key: `unknown-${key}`, rows });
+  ).map((group) => ({
+    key: group.value,
+    group,
+    rows: visibleItems.value.filter((item) => item.group === group.value),
+  }));
+  sections.push({
+    key: "unknown",
+    rows: visibleItems.value.filter(
+      (item) => !props.groups || item.group === undefined || !known.has(item.group),
+    ),
+  });
 
   const drawn = sections.filter((section) => section.rows.length > 0);
   const gridRowOf = new Map<string, number>();
@@ -259,22 +315,26 @@ const noMatch = computed(() => {
   );
 });
 
+const rowId = (item: ChoiceListItem) => `${baseId}-${props.items.indexOf(item)}`;
 const describedBy = (item: ChoiceListItem) => {
   const ids: string[] = [];
-  if (descriptionLines(item).length) ids.push(`${baseId}-desc-${item.value}`);
-  if (metaLines(item).length) ids.push(`${baseId}-meta-${item.value}`);
+  if (descriptionLines(item).length) ids.push(`${rowId(item)}-description`);
+  if (metaLines(item).length) ids.push(`${rowId(item)}-meta`);
   return ids.length ? ids.join(" ") : undefined;
 };
 
 watch(
   () => props.search === "always" && searchable.value,
   async (shouldFocus) => {
-    if (!shouldFocus) return;
+    if (!shouldFocus || focusedSearch.value) return;
+    focusedSearch.value = true;
     await nextTick();
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    if (isTextEntry(document.activeElement)) return;
-    focusSearch();
+    const input = toElement(inputRef.value);
+    const view = input?.ownerDocument.defaultView;
+    if (!input || typeof view?.matchMedia !== "function") return;
+    if (!view.matchMedia("(pointer: fine)").matches) return;
+    if (isSearchTextEntry(input.ownerDocument.activeElement)) return;
+    input.focus({ preventScroll: true });
   },
   { immediate: true },
 );
@@ -291,6 +351,8 @@ watch(
         type="search"
         :class="searchInputClass"
         :value="query"
+        :disabled="disabled"
+        autocomplete="off"
         :aria-label="searchLabel"
         :placeholder="searchPlaceholder"
         @input="setSearch(($event.target as HTMLInputElement).value)"
@@ -298,7 +360,7 @@ watch(
       <InputGroupAddon v-if="query" align="inline-end">
         <Button
           type="button"
-          size="icon-xs"
+          size="icon-md"
           variant="ghost"
           :aria-label="clearSearchLabel"
           @click="clearSearch"
@@ -322,7 +384,9 @@ watch(
           <component
             :is="multiple ? 'div' : RadioGroup"
             :model-value="multiple ? undefined : singleValue"
-            :disabled="disabled"
+            :disabled="multiple ? undefined : disabled"
+            :role="multiple ? 'group' : undefined"
+            :aria-disabled="multiple && disabled ? 'true' : undefined"
             data-slot="choice-list-group"
             :class="groupClass"
             :aria-label="ariaLabel"
@@ -331,19 +395,23 @@ watch(
             @update:model-value="multiple ? undefined : commit($event as string)"
           >
             <div
-              v-for="section in layout.sections"
+              v-for="(section, sectionIndex) in layout.sections"
               :key="section.key"
-              role="group"
-              :aria-labelledby="section.group ? `${baseId}-group-${section.key}` : undefined"
-              data-slot="choice-list-section"
-              :class="sectionClass"
-              :style="{
-                gridRow: `${(layout.gridRowOf.get(section.rows[0]!.value) ?? 1) - 1} / span ${section.rows.length + 1}`,
-              }"
+              :role="section.group ? 'group' : undefined"
+              :aria-labelledby="section.group ? `${baseId}-group-${sectionIndex}` : undefined"
+              :data-slot="section.group ? 'choice-list-section' : undefined"
+              :class="section.group ? sectionClass : 'contents'"
+              :style="
+                section.group
+                  ? {
+                      gridRow: `${(layout.gridRowOf.get(section.rows[0]!.value) ?? 1) - 1} / span ${section.rows.length + 1}`,
+                    }
+                  : undefined
+              "
             >
               <div
                 v-if="section.group"
-                :id="`${baseId}-group-${section.key}`"
+                :id="`${baseId}-group-${sectionIndex}`"
                 data-slot="choice-list-heading"
                 :class="headingClass"
               >
@@ -360,7 +428,7 @@ watch(
                   v-if="multiple"
                   :model-value="selected.includes(item.value)"
                   :disabled="disabled || item.disabled"
-                  :aria-labelledby="`${baseId}-label-${item.value}`"
+                  :aria-labelledby="`${rowId(item)}-label`"
                   :aria-describedby="describedBy(item)"
                   @update:model-value="toggle(item, $event === true)"
                 />
@@ -368,7 +436,7 @@ watch(
                   v-else
                   :value="item.value"
                   :disabled="disabled || item.disabled"
-                  :aria-labelledby="`${baseId}-label-${item.value}`"
+                  :aria-labelledby="`${rowId(item)}-label`"
                   :aria-describedby="describedBy(item)"
                 />
                 <span
@@ -380,7 +448,7 @@ watch(
                 </span>
                 <span data-slot="choice-list-body" :class="slots.body()">
                   <CutLine
-                    :line-id="`${baseId}-label-${item.value}`"
+                    :line-id="`${rowId(item)}-label`"
                     slot-name="choice-list-label"
                     :line-class="slots.label()"
                   >
@@ -388,7 +456,7 @@ watch(
                   </CutLine>
                   <span
                     v-if="descriptionLines(item).length"
-                    :id="`${baseId}-desc-${item.value}`"
+                    :id="`${rowId(item)}-description`"
                     class="contents"
                   >
                     <CutLine
@@ -396,23 +464,63 @@ watch(
                       :key="index"
                       slot-name="choice-list-description"
                       :line-class="slots.description()"
+                      v-bind="helperTextAttrs('ChoiceList item description', line)"
                     >
-                      <RenderedNode :node="line" />
+                      <RenderedNode :node="helperTextContent(line)" />
                     </CutLine>
                   </span>
                   <span
                     v-if="metaLines(item).length"
-                    :id="`${baseId}-meta-${item.value}`"
+                    :id="`${rowId(item)}-meta`"
                     class="contents"
                   >
-                    <CutLine
-                      v-for="(line, index) in metaLines(item)"
-                      :key="index"
-                      slot-name="choice-list-meta"
-                      :line-class="slots.meta()"
-                    >
-                      <RenderedNode :node="line" />
-                    </CutLine>
+                    <template v-for="(line, index) in metaLines(item)" :key="index">
+                      <span
+                        v-if="isMetaGroups(line)"
+                        data-slot="choice-list-meta"
+                        data-grouped=""
+                        :class="slots.metaGrouped()"
+                      >
+                        <span :class="slots.metaGroups()">
+                          <span
+                            v-for="(group, groupIndex) in groupsOf(line)"
+                            :key="groupIndex"
+                            data-slot="choice-list-meta-group"
+                            :class="slots.metaGroup()"
+                          >
+                            <span
+                              :aria-hidden="groupIndex === 0 ? 'true' : undefined"
+                              :class="slots.metaSeparator()"
+                              >·</span
+                            >
+                            <span v-if="Array.isArray(group)" :class="slots.metaFacts()">
+                              <template
+                                v-for="(fact, factIndex) in group"
+                                :key="factIndex"
+                              >
+                                <span
+                                  data-slot="choice-list-meta-fact"
+                                  :class="slots.metaFact()"
+                                >
+                                  <RenderedNode :node="fact" />{{
+                                    factIndex === group.length - 1 ? "" : "\u00a0·"
+                                  }}
+                                </span>
+                                {{ factIndex === group.length - 1 ? "" : " " }}
+                              </template>
+                            </span>
+                            <RenderedNode v-else :node="group" />
+                          </span>
+                        </span>
+                      </span>
+                      <CutLine
+                        v-else
+                        slot-name="choice-list-meta"
+                        :line-class="slots.meta()"
+                      >
+                        <RenderedNode :node="line" />
+                      </CutLine>
+                    </template>
                   </span>
                 </span>
               </label>
@@ -439,7 +547,12 @@ watch(
               </div>
             </div>
           </component>
-          <p role="status" data-slot="choice-list-status" :class="noMatch ? noteClass : 'sr-only'">
+          <p
+            v-if="searchable"
+            role="status"
+            data-slot="choice-list-status"
+            :class="noMatch ? noteClass : 'sr-only'"
+          >
             {{ noMatch ? noMatchLabel : null }}
           </p>
         </div>

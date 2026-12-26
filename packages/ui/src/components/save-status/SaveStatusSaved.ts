@@ -5,5 +5,6 @@
  */
 export const SaveStatusSaved = defineComponent({
   name: "RaftSaveStatusSaved",
+  inheritAttrs: false,
   setup: () => () => null,
 });

@@ -1,6 +1,23 @@
 export { cn, Z_INDEX_NAMES } from "./lib/cn";
 export type { ClassValue } from "./lib/cn";
-export { OverlayLayer, OverlayLayerProvider, useParentOverlayKind } from "./lib/overlay-depth";
+export { HelperTextContent, helperText, isHelperText } from "./lib/helper-text";
+export type {
+  HelperTextAbout,
+  HelperTextMeta,
+  HelperTextRegister,
+  HelperTextWhy,
+} from "./lib/helper-text";
+export {
+  PortalContainerProvider,
+  useOverlayPortalNode,
+  usePortalWindow,
+} from "./lib/portal-container";
+export {
+  OverlayLayer,
+  OverlayLayerProvider,
+  useParentOverlayKind,
+  useStackedOnKind,
+} from "./lib/overlay-depth";
 export type { OverlayLayerKind } from "./lib/overlay-depth";
 export {
   PopupSheetReset,
@@ -55,6 +72,19 @@ export * from "./components/textarea";
 export * from "./components/kbd";
 export * from "./components/status";
 export * from "./components/progress";
+export * from "./components/quote";
+export * from "./components/site-domain";
+export * from "./components/timecode";
+export * from "./components/page-loading-line";
+export * from "./components/pane";
+export * from "./components/pane-drop-overlay";
+export * from "./components/scrubber";
+export * from "./components/video-controls";
+export * from "./components/tab-bar";
+export * from "./components/tab";
+export * from "./components/panel-stack";
+export * from "./components/pane-grid";
+export * from "./components/tag-filter";
 export * from "./components/text-link";
 export * from "./components/inline-code";
 export * from "./components/markdown";
@@ -139,3 +169,4 @@ export * from "./components/comment";
 export * from "./components/drag";
 export * from "./components/task-dnd";
 export * from "./components/composer";
+export * from "./components/filter-menu";

@@ -13,10 +13,10 @@ const rootClass = computed(() =>
 
 <template>
   <CollapsibleTrigger
-    v-bind="{ ...attrs, class: undefined }"
     type="button"
     data-slot="sidebar-section-disclosure"
     :class="rootClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </CollapsibleTrigger>

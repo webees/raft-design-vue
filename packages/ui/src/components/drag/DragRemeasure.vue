@@ -1,12 +1,14 @@
 <script setup lang="ts">
+import { useDragEngine } from "./drag-context";
+
 defineOptions({ name: "RaftDragRemeasure", inheritAttrs: false });
 const attrs = useAttrs();
+const engine = useDragEngine();
 
 const props = defineProps<{ version?: unknown }>();
 
 function remeasure() {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new Event("resize"));
+  engine?.remeasure();
 }
 
 onMounted(remeasure);

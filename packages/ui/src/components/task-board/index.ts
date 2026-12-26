@@ -1,7 +1,7 @@
 export { TaskBoardRoot } from "./parts";
 export { TaskBoardColumn } from "./TaskBoardColumn";
 export { default as TaskBoardColumnPanel } from "./TaskBoardColumnPanel.vue";
-export { default as TaskBoardColumnTrigger } from "./TaskBoardColumnTrigger.vue";
+export { TaskBoardColumnTrigger } from "./TaskBoardColumnTrigger";
 export {
   TaskBoardColumnBadge,
   TaskBoardColumnChevron,

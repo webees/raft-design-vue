@@ -24,10 +24,13 @@ const headClass = computed(() =>
     v-bind="{ ...attrs, class: undefined }"
     :class="headClass"
     :scope="scope"
-    :aria-sort="sort"
-    data-slot="table-sortable-head"
+    :aria-sort="
+      (attrs['aria-sort'] as 'none' | 'other' | 'ascending' | 'descending' | undefined) ?? sort
+    "
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'table-sortable-head'"
   >
     <TableSortButton
+      head
       :sort="sort"
       :first-sort="firstSort"
       :align="align"

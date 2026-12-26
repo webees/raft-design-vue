@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Primitive } from "reka-ui";
 
-import { cn } from "../../lib/cn";
 import { comment } from "./comment.recipe";
 
 defineOptions({ name: "RaftCommentMarker", inheritAttrs: false });
@@ -17,6 +16,12 @@ const props = withDefaults(
 
 const attrs = useAttrs();
 const classes = computed(() => comment().marker({ class: props.class }));
+const dataSlot = computed(() => (attrs["data-slot"] as string | undefined) ?? "comment-marker");
+const buttonType = computed<"button" | "submit" | "reset" | undefined>(
+  () =>
+    (attrs.type as "button" | "submit" | "reset" | undefined) ??
+    (props.as === "button" ? "button" : undefined),
+);
 </script>
 
 <template>
@@ -25,8 +30,8 @@ const classes = computed(() => comment().marker({ class: props.class }));
     v-bind="attrs"
     :class="classes"
     :data-active="props.active ? '' : undefined"
-    data-slot="comment-marker"
-    :type="props.as === 'button' ? 'button' : undefined"
+    :data-slot="dataSlot"
+    :type="buttonType"
   >
     <slot />
   </Primitive>

@@ -1,5 +1,7 @@
-import { cloneVNode, defineComponent, mergeProps, type VNode } from "vue";
+import { cloneVNode, defineComponent, mergeProps, onScopeDispose, type VNode } from "vue";
 import { injectTooltipProviderContext, injectTooltipRootContext, useId } from "reka-ui";
+import { toElement } from "../../lib/dom";
+import { ownerWindow } from "../../lib/owner-window";
 
 /**
  * Reka's `TooltipTrigger` writes `data-state` on its child, which would clobber
@@ -9,23 +11,42 @@ import { injectTooltipProviderContext, injectTooltipRootContext, useId } from "r
 export default defineComponent({
   name: "RaftSegmentedControlItemTrigger",
   inheritAttrs: false,
-  setup(_, { slots }) {
+  props: {
+    onElement: { type: Function, default: undefined },
+  },
+  setup(props, { slots }) {
     const provider = injectTooltipProviderContext();
     const root = injectTooltipRootContext();
     root.contentId ||= useId(undefined, "reka-tooltip-content");
 
     let pointerDown = false;
     let pointerMoveOpened = false;
+    let pointerDoc: Document | undefined;
+    let resetTimer: number | undefined;
+    let resetView: Window | undefined;
 
     function onPointerUp() {
-      window.setTimeout(() => {
+      const view = ownerWindow(pointerDoc);
+      pointerDoc?.removeEventListener("pointerup", onPointerUp);
+      pointerDoc = undefined;
+      if (resetTimer !== undefined) resetView?.clearTimeout(resetTimer);
+      resetView = view;
+      resetTimer = view.setTimeout(() => {
         pointerDown = false;
+        resetTimer = undefined;
+        resetView = undefined;
       }, 1);
     }
-    function onPointerDown() {
+    function onPointerDown(event: PointerEvent) {
       if (root.open && !root.disableClosingTrigger.value) root.onClose();
+      if (resetTimer !== undefined) resetView?.clearTimeout(resetTimer);
+      resetTimer = undefined;
+      resetView = undefined;
+      pointerDoc?.removeEventListener("pointerup", onPointerUp);
       pointerDown = true;
-      document.addEventListener("pointerup", onPointerUp, { once: true });
+      const target = event.currentTarget as Element | null;
+      pointerDoc = target?.ownerDocument ?? document;
+      pointerDoc.addEventListener("pointerup", onPointerUp, { once: true });
     }
     function onPointerMove(event: PointerEvent) {
       if (event.pointerType === "touch") return;
@@ -54,6 +75,15 @@ export default defineComponent({
     function onClick() {
       if (!root.disableClosingTrigger.value) root.onClose();
     }
+    function cleanup() {
+      pointerDoc?.removeEventListener("pointerup", onPointerUp);
+      if (resetTimer !== undefined) resetView?.clearTimeout(resetTimer);
+      pointerDoc = undefined;
+      resetTimer = undefined;
+      resetView = undefined;
+      pointerDown = false;
+    }
+    onScopeDispose(cleanup);
 
     return () => {
       const node: VNode | undefined = slots.default?.()[0];
@@ -73,9 +103,9 @@ export default defineComponent({
         mergeProps(
           {
             ref: (value: unknown) => {
-              const inner = (value as { $el?: unknown } | null)?.$el;
-              const element = (value ?? inner) as HTMLElement | null;
+              const element = toElement(value);
               root.onTriggerChange(element ?? undefined);
+              props.onElement?.(element);
             },
             "aria-describedby": root.open.value ? root.contentId : undefined,
             "data-grace-area-trigger": "",

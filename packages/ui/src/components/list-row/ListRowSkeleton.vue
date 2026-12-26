@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cn } from "../../lib/cn";
 import Skeleton from "../skeleton/Skeleton.vue";
 import ListRow from "./ListRow.vue";
 import {

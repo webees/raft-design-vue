@@ -14,20 +14,20 @@ const props = withDefaults(
     as?: string;
     asChild?: boolean;
     class?: string;
-    scrollArea?: boolean;
+    unstableScrollArea?: boolean;
     tabIndex?: number;
     wrapperClassName?: string;
   }>(),
   {
     as: "div",
     asChild: false,
-    scrollArea: false,
+    unstableScrollArea: false,
   },
 );
 
 const attrs = useAttrs();
 const config = useDrawerConfig();
-const scrollMode = computed(() => props.scrollArea && config.swipeAxis === "x");
+const scrollMode = computed(() => props.unstableScrollArea && config.swipeAxis === "x");
 
 const area = useScrollAreaContainer({
   guttersPosition: "absolute",

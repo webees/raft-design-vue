@@ -5,8 +5,8 @@ import { tv } from "../../lib/tv";
 export const checkboxIndicator = tv({
   slots: {
     root: [
-      "inline-flex size-5 shrink-0 items-center justify-center",
-      "rounded-sticker border-[1.5px] border-line-strong transition-colors",
+      "inline-flex size-5 shrink-0 items-center justify-center select-none",
+      "rounded-sticker border-[1.5px] border-line-strong",
       "[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:stroke-2",
     ],
   },
@@ -16,7 +16,7 @@ export const checkboxIndicator = tv({
       circle: { root: "rounded-full" },
     },
     checked: {
-      true: { root: "border-foreground bg-foreground text-foreground-inverse" },
+      true: { root: "border-foreground bg-foreground text-foreground-inverse select-none" },
       false: { root: "bg-layer-card text-transparent" },
     },
     disabled: {

@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, Ref, StyleValue } from "vue";
+import type { CSSProperties, HTMLAttributes, MaybeRefOrGetter, Ref, StyleValue } from "vue";
 
 export type ScrollAreaEdges = {
   top: boolean;
@@ -101,11 +101,31 @@ export type ScrollAreaTextareaOwnProps = ScrollAreaOptions & {
 export type ScrollAreaTextareaProps = ScrollAreaTextareaOwnProps &
   Omit<HTMLAttributes, keyof ScrollAreaTextareaOwnProps>;
 
-export type ScrollAreaContainerOptions = ScrollAreaOptions & {
+type ReactiveScrollAreaOptions = Omit<
+  ScrollAreaOptions,
+  | "fade"
+  | "guttersPosition"
+  | "hideDelay"
+  | "orientation"
+  | "overscroll"
+  | "railInset"
+  | "size"
+  | "trigger"
+> & {
+  fade?: MaybeRefOrGetter<boolean>;
+  guttersPosition?: MaybeRefOrGetter<ScrollAreaGuttersPosition>;
+  hideDelay?: MaybeRefOrGetter<number>;
+  orientation?: MaybeRefOrGetter<ScrollAreaOrientation>;
+  overscroll?: MaybeRefOrGetter<ScrollAreaOverscroll>;
+  railInset?: MaybeRefOrGetter<ScrollAreaRailInset | null>;
+  size?: MaybeRefOrGetter<ScrollAreaSize>;
+  trigger?: MaybeRefOrGetter<ScrollAreaTrigger>;
+};
+
+export type ScrollAreaContainerOptions = ReactiveScrollAreaOptions & {
   containerRef?: Ref<HTMLElement | null>;
   contentRef?: Ref<HTMLElement | null>;
   fadeRef?: Ref<HTMLElement | null>;
   frameRef?: Ref<HTMLElement | null>;
   guttersRef?: Ref<HTMLElement | null>;
-  guttersPosition?: ScrollAreaGuttersPosition;
 };

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { SelectItem } from "reka-ui";
 
-import { cn } from "../../lib/cn";
 import { SelectAction } from "./select-action";
 import { useSelectChrome } from "./select-context";
 import { select } from "./select.variants";

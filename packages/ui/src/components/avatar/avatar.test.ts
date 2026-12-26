@@ -21,8 +21,39 @@ describe("Avatar", () => {
 describe("AvatarBadge", () => {
   it("maps presence onto the status color variable", () => {
     const wrapper = mount(AvatarBadge, { props: { presence: "busy" } });
-    expect(wrapper.find("[data-slot=avatar-badge-dot]").classes()).toContain(
-      "[--status-color:var(--presence-busy)]",
-    );
+    expect(wrapper.classes()).toContain("[--status-color:var(--presence-busy)]");
+    expect(wrapper.classes()).toContain("size-[11px]");
+    expect(wrapper.classes()).toContain("bg-(--status-color)");
+    expect(wrapper.find("[data-slot=avatar-badge-dot]").exists()).toBe(false);
+  });
+
+  it("keeps caller styles alongside an offset and lets custom content omit dot styles", () => {
+    const positioned = mount(AvatarBadge, {
+      props: { offset: ["20%", 4] },
+      attrs: { style: "color: red" },
+    });
+    expect(positioned.attributes("style")).toContain("top: 4px");
+    expect(positioned.attributes("style")).toContain("left: 20%");
+    expect(positioned.attributes("style")).toContain("color: red");
+
+    const custom = mount(AvatarBadge, {
+      attrs: { class: "my-badge" },
+      slots: { default: () => "!" },
+    });
+    expect(custom.classes()).toContain("my-badge");
+    expect(custom.classes()).not.toContain("bg-(--status-color)");
+    expect(custom.text()).toBe("!");
+  });
+
+  it("omits presence-dot styles when rendered as another element", () => {
+    const wrapper = mount(AvatarBadge, { props: { as: "svg", presence: "online" } });
+
+    expect(wrapper.element.tagName.toLowerCase()).toBe("svg");
+    expect(wrapper.classes()).not.toContain("bg-(--status-color)");
+  });
+
+  it("allows callers to override data-slot", () => {
+    const wrapper = mount(AvatarBadge, { attrs: { "data-slot": "presence-dot" } });
+    expect(wrapper.attributes("data-slot")).toBe("presence-dot");
   });
 });

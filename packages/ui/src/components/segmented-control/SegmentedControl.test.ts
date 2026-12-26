@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   SegmentedControl,
   SegmentedControlCount,
@@ -93,5 +93,35 @@ describe("SegmentedControl", () => {
       },
     });
     expect(wrapper.findAll("[role=radio]")[1]?.attributes("disabled")).toBeDefined();
+  });
+
+  it("lets callers override static slots", () => {
+    const wrapper = mount(SegmentedControl, {
+      attrs: { "data-slot": "custom-group" },
+      props: { modelValue: "a" },
+      slots: {
+        default: () => [
+          h(SegmentedControlItem, { value: "a", "data-slot": "custom-a" }, () => "A"),
+          h(SegmentedControlItem, { value: "b" }, () => "B"),
+        ],
+      },
+    });
+    const radios = wrapper.findAll("[role=radio]");
+    expect(wrapper.attributes("data-slot")).toBe("custom-group");
+    expect(radios[0]?.attributes("data-slot")).toBe("custom-a");
+  });
+
+  it("anchors the icons-only tooltip to the radio element", async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(Control, {
+      props: { iconsOnlyBelow: "xs" },
+      attachTo: document.body,
+    });
+    const radio = wrapper.find("[role=radio]");
+    await radio.trigger("pointermove", { pointerType: "mouse" });
+    await vi.advanceTimersByTimeAsync(800);
+    expect(document.querySelector("[data-slot=tooltip-content]")?.textContent).toContain("Grid");
+    wrapper.unmount();
+    vi.useRealTimers();
   });
 });

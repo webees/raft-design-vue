@@ -1,12 +1,20 @@
-import { computed, onBeforeUnmount, ref, watch, type Ref } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  ref,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+  type Ref,
+} from "vue";
 
 import { toElement } from "../../lib/dom";
 import { useDragEngine } from "./drag-context";
 
 export type UseSortableItemOptions = {
-  id: string;
-  data?: Record<string, unknown>;
-  disabled?: boolean;
+  id: MaybeRefOrGetter<string>;
+  data?: MaybeRefOrGetter<Record<string, unknown> | undefined>;
+  disabled?: MaybeRefOrGetter<boolean | undefined>;
   /** A component ref to the element to make sortable, instead of a wrapper. */
   target?: Ref<unknown>;
 };
@@ -17,6 +25,9 @@ export type UseSortableItemOptions = {
  */
 export function useSortableItem(options: UseSortableItemOptions) {
   const engine = useDragEngine();
+  const id = computed(() => toValue(options.id));
+  const data = computed(() => toValue(options.data) ?? {});
+  const disabled = computed(() => toValue(options.disabled) ?? false);
   const ownElement = ref<HTMLElement | null>(null);
   const element = computed<HTMLElement | null>(() =>
     options.target ? toElement(options.target.value) : ownElement.value,
@@ -30,12 +41,14 @@ export function useSortableItem(options: UseSortableItemOptions) {
     if (!node || !engine) return;
     const registration = {
       element: node,
-      id: options.id,
+      get id() {
+        return id.value;
+      },
       get data() {
-        return options.data ?? {};
+        return data.value;
       },
       get disabled() {
-        return options.disabled ?? false;
+        return disabled.value;
       },
     };
     const offDraggable = engine.registerDraggable(registration);
@@ -49,17 +62,17 @@ export function useSortableItem(options: UseSortableItemOptions) {
   watch(element, bind, { flush: "post", immediate: true });
   onBeforeUnmount(() => cleanup?.());
 
-  const dragging = computed(() => engine?.active.value?.id === options.id);
-  const over = computed(() => engine?.active.value?.over?.id === options.id);
+  const dragging = computed(() => engine?.active.value?.id === id.value);
+  const over = computed(() => engine?.active.value?.over?.id === id.value);
 
   function onPointerDown(event: PointerEvent) {
     const node = element.value;
     if (!node || !engine) return;
     engine.startPointer(event, {
-      data: options.data ?? {},
-      disabled: options.disabled ?? false,
+      data: data.value,
+      disabled: disabled.value,
       element: node,
-      id: options.id,
+      id: id.value,
     });
   }
 
@@ -71,18 +84,21 @@ export function useSortableItem(options: UseSortableItemOptions) {
       event.preventDefault();
       event.stopPropagation();
       if (!active) {
-        engine.keyboard.start({
-          data: options.data ?? {},
-          disabled: options.disabled ?? false,
-          element: node,
-          id: options.id,
-        });
-      } else if (active.id === options.id) {
+        engine.keyboard.start(
+          {
+            data: data.value,
+            disabled: disabled.value,
+            element: node,
+            id: id.value,
+          },
+          event,
+        );
+      } else if (active.id === id.value) {
         engine.keyboard.drop();
       }
       return;
     }
-    if (!active || active.id !== options.id) return;
+    if (!active || active.id !== id.value) return;
     if (event.code === "Escape") {
       event.preventDefault();
       event.stopPropagation();

@@ -2,22 +2,34 @@ type CopyToClipboardOptions = {
   timeout?: number;
 };
 
-async function writeWithFallback(text: string) {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-
+function legacyCopy(text: string) {
   const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  const copied = document.execCommand("copy");
-  textarea.remove();
-  if (!copied) throw new Error("Clipboard write failed.");
+  try {
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "0";
+    textarea.style.opacity = "0";
+    document.body.append(textarea);
+    textarea.select();
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    textarea.remove();
+  }
+}
+
+async function writeClipboard(text: string) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to the synchronous copy command.
+  }
+  return legacyCopy(text);
 }
 
 /**
@@ -28,6 +40,7 @@ export function useCopyToClipboard(options: CopyToClipboardOptions = {}) {
   const { timeout = 1400 } = options;
   const copied = ref(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let disposed = false;
 
   function clear() {
     if (timer) clearTimeout(timer);
@@ -35,10 +48,13 @@ export function useCopyToClipboard(options: CopyToClipboardOptions = {}) {
   }
 
   async function copyText(text: string) {
-    await writeWithFallback(text);
+    const copiedSuccessfully = await writeClipboard(text);
+    if (!copiedSuccessfully) throw new Error("copy_failed");
+    if (disposed) return;
     copied.value = true;
     clear();
     timer = setTimeout(() => {
+      timer = undefined;
       copied.value = false;
     }, timeout);
   }
@@ -48,7 +64,10 @@ export function useCopyToClipboard(options: CopyToClipboardOptions = {}) {
     copied.value = false;
   }
 
-  onBeforeUnmount(clear);
+  onBeforeUnmount(() => {
+    disposed = true;
+    clear();
+  });
 
   return { copied, copyText, reset };
 }

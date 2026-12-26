@@ -22,7 +22,7 @@ const rootClass = computed(() => {
     className: cn(
       attrs.class as string,
       collapsible && [
-        "absolute inset-y-0 right-0 left-0",
+        "absolute inset-0",
         "group-data-[state=collapsed]/app-shell:-left-(--app-shell-sidebar-width)",
       ],
     ),
@@ -34,9 +34,9 @@ const rootClass = computed(() => {
   <Primitive
     :as="as"
     :as-child="asChild"
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="app-shell-main-slot"
     :class="rootClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </Primitive>

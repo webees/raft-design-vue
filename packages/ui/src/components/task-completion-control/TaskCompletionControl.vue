@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CheckboxIndicator } from "../checkbox";
+import { callHandlers } from "../../lib/call-handlers";
 import { taskCompletionControl } from "./task-completion-control.variants";
 
 defineOptions({ name: "RaftTaskCompletionControl", inheritAttrs: false });
@@ -31,7 +32,7 @@ function onClick(event: MouseEvent) {
     event.preventDefault();
     return;
   }
-  (attrs.onClick as ((event: MouseEvent) => void) | undefined)?.(event);
+  callHandlers(attrs.onClick, event);
   if (event.defaultPrevented) return;
   emit("checkedChange", !props.checked, event);
 }
@@ -39,7 +40,7 @@ function onClick(event: MouseEvent) {
 function onKeyDown(event: KeyboardEvent) {
   if (event.key === " " || event.key === "Enter") event.stopPropagation();
   if (event.key === "Enter" || (props.disabled && event.key === " ")) event.preventDefault();
-  (attrs.onKeydown as ((event: KeyboardEvent) => void) | undefined)?.(event);
+  callHandlers(attrs.onKeydown, event);
 }
 </script>
 

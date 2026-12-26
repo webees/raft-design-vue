@@ -8,9 +8,7 @@ defineOptions({ name: "RaftSidebarContent", inheritAttrs: false });
 const attrs = useAttrs();
 const isMobile = useMobileViewport();
 const styles = sidebarRecipe();
-const rootClass = computed(() =>
-  styles.sidebarContent({ class: attrs.class as string | undefined }),
-);
+const rootClass = computed(() => styles.sidebarContent());
 const innerClass = computed(() =>
   styles.sidebarContentInner({ class: attrs.class as string | undefined }),
 );
@@ -18,19 +16,23 @@ const innerClass = computed(() =>
 
 <template>
   <div v-if="isMobile" data-slot="sidebar-native-scroll-area" :class="rootClass">
-    <div data-slot="sidebar-content" :class="styles.sidebarViewport()">
+    <div
+      data-slot="sidebar-content"
+      :class="styles.sidebarViewport()"
+      v-bind="{ ...attrs, class: undefined }"
+    >
       <div :class="innerClass" style="min-width: 0; width: 100%"><slot /></div>
     </div>
   </div>
   <div v-else data-slot="sidebar-scroll-area" :class="rootClass">
     <ScrollArea
       v-bind="{ ...attrs, class: undefined }"
-      data-slot="sidebar-content"
-      trigger="scroll"
-      overscroll="contain"
       :class="styles.sidebarViewport()"
       :content-class="innerClass"
       :content-style="{ minWidth: 0, width: '100%' }"
+      data-slot="sidebar-content"
+      trigger="scroll"
+      overscroll="contain"
     >
       <slot />
     </ScrollArea>

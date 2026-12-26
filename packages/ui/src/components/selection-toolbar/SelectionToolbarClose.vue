@@ -19,7 +19,6 @@ const rootClass = computed(() =>
     v-bind="{ ...attrs, class: undefined }"
     variant="ghost"
     size="icon-md"
-    data-slot="button"
     data-selection-toolbar-close=""
     :aria-label="ariaLabel"
     :class="rootClass"

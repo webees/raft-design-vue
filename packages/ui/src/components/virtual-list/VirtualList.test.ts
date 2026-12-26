@@ -1,7 +1,9 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it } from "vitest";
 
 import VirtualList from "./VirtualList.vue";
+
+enableAutoUnmount(afterEach);
 
 const items = Array.from({ length: 200 }, (_, index) => ({
   id: `row-${index}`,

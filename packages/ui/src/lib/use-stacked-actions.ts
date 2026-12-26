@@ -1,6 +1,7 @@
-import { onBeforeUnmount, ref, watch, type Ref, type ShallowRef } from "vue";
+import { onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
 import { laidOutChildren } from "./laid-out-children";
+import { ownerWindow } from "./owner-window";
 
 /**
  * The commit button goes on top of the stack, Cancel under it. The markup
@@ -58,7 +59,7 @@ export function useStackedActions<T extends HTMLElement>(
   options: { inParent?: boolean } = {},
 ): { row: ShallowRef<T | null>; rowRef: (element: unknown) => void; stacked: Ref<boolean> } {
   const { inParent = false } = options;
-  const row = ref(null) as ShallowRef<T | null>;
+  const row = shallowRef(null) as ShallowRef<T | null>;
   const rowRef = (element: unknown) => {
     row.value = (element ?? null) as T | null;
   };
@@ -72,7 +73,9 @@ export function useStackedActions<T extends HTMLElement>(
     (current) => {
       cleanup();
       const frame = inParent ? current?.parentElement : current;
-      if (!current || !frame || typeof ResizeObserver === "undefined") return;
+      if (!current || !frame) return;
+      const view = ownerWindow(current);
+      if (typeof view.ResizeObserver === "undefined") return;
 
       let raf = 0;
       let settle = 0;
@@ -81,25 +84,25 @@ export function useStackedActions<T extends HTMLElement>(
         if (overflows === undefined) return;
         stacked.value = overflows;
         if (!settle && !current.hasAttribute("data-measured")) {
-          settle = requestAnimationFrame(() => {
-            settle = requestAnimationFrame(() => current.setAttribute("data-measured", ""));
+          settle = view.requestAnimationFrame(() => {
+            settle = view.requestAnimationFrame(() => current.setAttribute("data-measured", ""));
           });
         }
       };
       const schedule = () => {
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(measure);
+        view.cancelAnimationFrame(raf);
+        raf = view.requestAnimationFrame(measure);
       };
 
       measure();
-      const resize = new ResizeObserver(schedule);
+      const resize = new view.ResizeObserver(schedule);
       resize.observe(frame);
       resize.observe(current);
       for (const child of current.children) resize.observe(child);
       const mutation = new MutationObserver(schedule);
       mutation.observe(current, { childList: true, characterData: true, subtree: true });
 
-      const fonts = typeof document === "undefined" ? undefined : document.fonts;
+      const fonts = current.ownerDocument.fonts;
       let live = true;
       void fonts?.ready.then(() => {
         if (live) schedule();
@@ -108,8 +111,8 @@ export function useStackedActions<T extends HTMLElement>(
 
       stop = () => {
         live = false;
-        cancelAnimationFrame(raf);
-        cancelAnimationFrame(settle);
+        view.cancelAnimationFrame(raf);
+        view.cancelAnimationFrame(settle);
         resize.disconnect();
         mutation.disconnect();
         fonts?.removeEventListener("loadingdone", schedule);

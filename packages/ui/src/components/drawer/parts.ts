@@ -18,12 +18,14 @@ const part = (
   style: (styles: DrawerStyles, className?: string) => string,
   tag: string | Component = "div",
   dataSlot = kebabCase(name),
+  helperText?: string,
 ) =>
   createSlotComponent({
     name: `Raft${name}`,
     tag,
     dataSlot,
     as: false,
+    helperText,
     context: () => useDrawerRecipe(),
     classes: (className, styles) => style(styles.value, className),
   });
@@ -32,6 +34,8 @@ export const DrawerDescription = part(
   "DrawerDescription",
   (styles, className) => styles.description({ class: className }),
   RekaDrawerDescription,
+  "drawer-description",
+  "DrawerDescription",
 );
 export const DrawerFooter = part("DrawerFooter", (styles, className) =>
   styles.footer({ class: className }),

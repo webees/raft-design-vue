@@ -5,23 +5,37 @@ import { controlIconInset } from "../../lib/head-edges";
 const sticker = (fill: string) => [
   `border-sticker-ink ${fill} text-sticker-ink ring-[1.5px] ring-sticker-edge`,
   "hover:overlay-sticker-medium active:overlay-sticker-medium",
+  "open-popup:overlay-sticker-medium",
 ];
 
 const outline = (ink: string) => [
   `border-line-strong bg-layer-card ${ink}`,
   "hover:overlay-medium active:overlay-medium",
+  "open-popup:overlay-medium",
 ];
 
 const textMd = [
-  "h-8 md:pointer-fine:h-control gap-2 rounded-control px-3 py-0 text-control",
+  "h-control-small gap-2 rounded-control px-3 py-0 text-control",
   "has-data-[icon=inline-start]:pl-2.5 has-data-[icon=inline-end]:pr-2.5",
   "[&_svg:not([class*='size-'])]:size-4 [&_[data-icon]:not(svg):not([class*='size-'])]:size-4",
   "after:absolute after:inset-x-0 after:-inset-y-[calc(--spacing(1.5)+1.5px)]",
   "md:pointer-fine:after:-inset-y-[calc(var(--control-hit-inset)+1.5px)]",
 ];
 
+const textCompact = [
+  "h-control-compact gap-1.5 rounded-(--control-radius-compact) px-2 py-0 text-caption",
+  "[&_svg:not([class*='size-'])]:size-3.5 [&_[data-icon]:not(svg):not([class*='size-'])]:size-3.5",
+  "after:absolute after:inset-x-0 after:-inset-y-[calc(11px+1.5px)]",
+  "md:pointer-fine:after:-inset-y-[calc(var(--control-hit-inset)+1.5px)]",
+];
+
+const iconSm = [
+  "size-row-action rounded-chip p-0 [&_svg:not([class*='size-'])]:size-4",
+  "after:absolute after:-inset-[calc((var(--control-height)+2*var(--control-hit-inset)-var(--row-action-size))/2+1.5px)]",
+];
+
 const iconMd = [
-  "size-8 md:pointer-fine:size-control rounded-control p-0 [&_svg:not([class*='size-'])]:size-[18px]",
+  "size-control-small rounded-control p-0 [&_svg:not([class*='size-'])]:size-[18px]",
   "after:absolute after:-inset-[calc(--spacing(1.5)+1.5px)]",
   "md:pointer-fine:after:-inset-[calc(var(--control-hit-inset)+1.5px)]",
 ];
@@ -32,7 +46,6 @@ export const buttonVariants = tv({
       "relative inline-flex shrink-0 items-center justify-center",
       "whitespace-nowrap select-none",
       "rounded-none border-[1.5px] font-sans font-bold shadow-none",
-      "transition-colors duration-100",
       "outline-[1px] outline-offset-2 outline-transparent focus-visible:outline-transparent",
       "focus-visible:shadow-focus",
       "data-[loading=true]:cursor-wait data-[loading=true]:opacity-100",
@@ -43,7 +56,8 @@ export const buttonVariants = tv({
       "aria-disabled:active:translate-none aria-disabled:active:scale-none",
       "disabled:opacity-100 aria-disabled:opacity-100",
       "disabled:border-line-hairline disabled:bg-fill-muted disabled:bg-none disabled:text-foreground-disabled disabled:ring-0",
-      "aria-disabled:border-line-hairline aria-disabled:bg-fill-muted aria-disabled:bg-none aria-disabled:text-foreground-disabled aria-disabled:ring-0",
+      "aria-disabled:not-data-[loading=true]:border-line-hairline aria-disabled:not-data-[loading=true]:bg-fill-muted aria-disabled:not-data-[loading=true]:bg-none aria-disabled:not-data-[loading=true]:text-foreground-disabled aria-disabled:not-data-[loading=true]:ring-0",
+      "data-[loading=true]:bg-none",
     ],
     content:
       "relative z-raised inline-flex min-w-0 max-w-full items-center justify-center gap-[inherit] data-[loading=true]:invisible",
@@ -67,15 +81,16 @@ export const buttonVariants = tv({
         root: [
           "border-transparent bg-transparent text-foreground",
           "hover:bg-fill-medium active:bg-fill-medium",
+          "open-popup:bg-fill-medium",
         ],
       },
       "on-frame": {
         root: [
           "border-transparent bg-transparent text-foreground-on-frame",
           "hover:bg-fill-frame-medium active:bg-fill-frame-medium",
-          "aria-expanded:bg-fill-frame-medium data-popup-open:bg-fill-frame-medium",
+          "open-popup:bg-fill-frame-medium",
           "disabled:border-transparent disabled:bg-transparent",
-          "aria-disabled:border-transparent aria-disabled:bg-transparent",
+          "aria-disabled:not-data-[loading=true]:border-transparent aria-disabled:not-data-[loading=true]:bg-transparent",
         ],
       },
     },
@@ -83,6 +98,7 @@ export const buttonVariants = tv({
       xs: { root: textMd },
       sm: { root: textMd },
       md: { root: textMd },
+      compact: { root: textCompact },
       lg: {
         root: [
           "h-control gap-2 rounded-(--control-radius) px-4 py-0 text-subhead",
@@ -98,7 +114,7 @@ export const buttonVariants = tv({
         ],
       },
       "icon-xs": { root: iconMd },
-      "icon-sm": { root: iconMd },
+      "icon-sm": { root: iconSm },
       "icon-md": { root: iconMd },
       "icon-lg": {
         root: [
@@ -126,11 +142,18 @@ export const buttonVariants = tv({
     },
     {
       variant: "ghost",
+      size: ["xs", "sm", "md"],
+      class: {
+        root: "[--label-inset:--spacing(3)] has-data-[icon=inline-start]:[--label-inset:--spacing(2.5)]",
+      },
+    },
+    {
+      variant: "ghost",
       size: ["icon-xs", "icon-sm", "icon-md", "icon-lg"],
       class: {
         root: [
           "disabled:border-transparent disabled:bg-transparent",
-          "aria-disabled:border-transparent aria-disabled:bg-transparent",
+          "aria-disabled:not-data-[loading=true]:border-transparent aria-disabled:not-data-[loading=true]:bg-transparent",
         ],
       },
     },
@@ -143,9 +166,14 @@ export const buttonVariants = tv({
     },
     {
       variant: "ghost",
-      size: ["icon-xs", "icon-sm", "icon-md"],
+      size: "icon-sm",
+      class: { root: "[--icon-inset:calc((var(--row-action-size)-16px)/2)]" },
+    },
+    {
+      variant: "ghost",
+      size: ["icon-xs", "icon-md"],
       class: {
-        root: "[--icon-inset:calc((--spacing(8)-18px)/2)] md:pointer-fine:[--icon-inset:calc((var(--control-height)-18px)/2)]",
+        root: "[--icon-inset:calc((var(--control-height-small)-18px)/2)]",
       },
     },
     {
@@ -157,7 +185,7 @@ export const buttonVariants = tv({
     },
     {
       variant: "on-frame",
-      size: ["icon-xs", "icon-sm", "icon-md"],
+      size: ["icon-xs", "icon-md"],
       class: {
         root: [
           "size-(--frame-item-height) after:-inset-[calc((44px-var(--frame-item-height))/2+1.5px)] [&_svg:not([class*='size-'])]:size-5",

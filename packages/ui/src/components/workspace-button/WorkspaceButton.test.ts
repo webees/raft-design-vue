@@ -13,6 +13,16 @@ describe("WorkspaceButton", () => {
     expect(button.find("[data-slot='workspace-button-chevron']").exists()).toBe(true);
   });
 
+  it("merges caller classes once and forwards attributes", () => {
+    const wrapper = mount(WorkspaceButton, {
+      attrs: { class: "custom-workspace", "data-testid": "workspace" },
+      slots: { default: "Acme" },
+    });
+    const button = wrapper.get("button");
+    expect(button.attributes("class")?.match(/\bcustom-workspace\b/g)).toHaveLength(1);
+    expect(button.attributes("data-testid")).toBe("workspace");
+  });
+
   it("forwards attributes to the name label", () => {
     const wrapper = mount(WorkspaceButtonName, {
       slots: { default: "Acme" },

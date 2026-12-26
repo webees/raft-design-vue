@@ -10,9 +10,9 @@ const documentClass = computed(() => filePreview().document({ className: attrs.c
 <template>
   <span
     v-bind="{ ...attrs, class: undefined }"
-    aria-hidden="true"
+    :aria-hidden="(attrs['aria-hidden'] as boolean | 'true' | 'false' | undefined) ?? true"
     :class="documentClass"
-    data-slot="file-preview-document"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'file-preview-document'"
   >
     <span class="block h-0.5 w-full rounded-full bg-ink-10" />
     <span class="flex gap-0.5">

@@ -14,7 +14,7 @@ const props = defineProps<{
 }>();
 
 const attrs = useAttrs();
-const { sheet, inSheet } = useInDialogSheet();
+const { inSheet } = useInDialogSheet();
 
 const area = useScrollAreaContainer({
   guttersPosition: "absolute",

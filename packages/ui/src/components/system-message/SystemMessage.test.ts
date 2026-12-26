@@ -26,6 +26,9 @@ describe("SystemMessage", () => {
     expect(wrapper.get("[data-slot=system-message-item-content]").text()).toBe(
       "Channel renamed to #launch",
     );
+    expect(wrapper.get("[data-slot=system-message-item-content]").classes()).toContain(
+      "text-pretty",
+    );
     expect(wrapper.classes().join(" ")).toContain("font-mono");
   });
 
@@ -34,6 +37,29 @@ describe("SystemMessage", () => {
       slots: { default: () => "A very long system note" },
     });
     expect(wrapper.attributes("title")).toBe("A very long system note");
+  });
+
+  it("preserves an explicit empty title and allows slot/type overrides", () => {
+    const content = mount(SystemMessageContent, {
+      props: { title: "" },
+      attrs: { "data-slot": "custom-system-content" },
+      slots: { default: () => "Hidden title" },
+    });
+    const group = mount(SystemMessageGroup, {
+      slots: {
+        default: () =>
+          h(SystemMessageGroupDisclosure, {
+            type: "submit",
+            "data-slot": "custom-disclosure",
+          }),
+      },
+    });
+    const chevron = mount(SystemMessageGroupChevron, { attrs: { "aria-hidden": "false" } });
+
+    expect(content.attributes("title")).toBe("");
+    expect(content.attributes("data-slot")).toBe("custom-system-content");
+    expect(group.get("[data-slot=custom-disclosure]").attributes("type")).toBe("submit");
+    expect(chevron.attributes("aria-hidden")).toBe("false");
   });
 
   it("collapses a system message group", async () => {

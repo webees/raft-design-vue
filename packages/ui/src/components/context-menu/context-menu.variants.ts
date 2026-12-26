@@ -5,7 +5,7 @@ export const contextMenu = tv({
     trigger: ["select-none"],
     positioner: ["isolate z-popup outline-none"],
     content: [
-      "flex flex-col max-h-(--available-height) overflow-hidden",
+      "flex flex-col max-h-(--available-height) max-w-(--available-width) overflow-hidden",
       "outline-none",
       "min-w-60 gap-0 rounded-container bg-layer-popover p-1 text-foreground",
       "shadow-float ring-1 ring-line-seam",
@@ -56,6 +56,8 @@ export const contextMenu = tv({
       "font-mono text-mono-meta font-normal text-foreground-hint",
     ],
     footer: ["px-3 py-2 text-xs text-foreground-muted tabular-nums"],
+    pinnedFooter: ["flex shrink-0 flex-col", "px-1 pb-1"],
+    pinnedFooterSeparator: ["mt-0"],
     radioGroup: ["flex flex-col gap-0.5"],
     indicator: [
       "pointer-events-none ml-auto flex shrink-0 items-center justify-center",

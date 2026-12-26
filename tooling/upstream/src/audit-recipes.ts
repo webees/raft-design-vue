@@ -1,114 +1,151 @@
 /**
  * Recipe drift audit.
  *
- * Compares every quoted string in upstream `*.recipe.ts` files with the local
- * `*.recipe.ts` / `*.variants.ts` counterpart. Recipes are ordered arrays of
- * class strings, so a multiset diff finds missing/extra classes while staying
- * immune to formatting and ordering changes.
+ * Compares class-bearing expressions in the upstream component snapshot with
+ * local `.ts` and `.tsx` implementations, and local `.vue` templates. A token
+ * multiset diff catches missing classes without depending on formatting,
+ * ordering or unrelated string literals.
  *
- * Usage: bun run tooling/upstream/src/audit-recipes.ts [--json]
+ * Usage: bun run tooling/upstream/src/audit-recipes.ts [--json] [--check]
  */
-import { existsSync, readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { basename, dirname, extname, join, resolve, sep } from "node:path";
+import ts from "typescript";
 
-import { LOCK_PATH, ROOT, SPEC_DIR, WORK_DIR, readJson, walk, type UpstreamLock } from "./shared";
+import {
+  diffRecipeTokens,
+  recipeAuditExitCode,
+  recipeClassTokens,
+  vueClassTokens,
+} from "./recipe-audit";
+import { LOCK_PATH, SPEC_DIR, WORK_DIR, readJson, walk, type UpstreamLock } from "./shared";
 
 const upstreamRoot = join(
   WORK_DIR,
   `raft-design-${readJson<UpstreamLock>(LOCK_PATH).commit}/packages/ui/src/components`,
 );
 const localRoot = join(SPEC_DIR, "components");
+const upstreamSourceRoot = join(
+  WORK_DIR,
+  `raft-design-${readJson<UpstreamLock>(LOCK_PATH).commit}/packages/ui/src`,
+);
 const json = process.argv.includes("--json");
+const check = process.argv.includes("--check");
 
-const strings = (source: string) => {
-  const out: string[] = [];
-  // Comments contain prose that looks like class tokens ("head fits its
-  // column"); strip them before harvesting strings.
-  const clean = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
-  for (const match of clean.matchAll(/"([^"\\\n]*)"/g)) {
-    const raw = match[1]!.trim();
-    // Object keys are variant names, not classes.
-    if (/^\s*:/.test(clean.slice(match.index + match[0].length))) continue;
-    if (!raw || raw.startsWith("../") || raw.startsWith("./")) continue;
-    // Compare token multisets so grouping several utilities into one string
-    // does not count as drift.
-    out.push(...raw.split(/\s+/).map(normalize).filter(Boolean));
-  }
-  return out;
-};
-
-/** Collapse Tailwind shorthands so equivalent class strings compare equal. */
-const normalize = (value: string) =>
-  value
-    .replace(/data-(?!\[)([a-z0-9-]+):/g, "data-[$1]:")
-    .replace(
-      /data-\[state=([a-z-]+)\]:/g,
-      (_m, state: string) => `data-[${state === "on" ? "pressed" : state}]:`,
-    )
-    .replace(
-      /data-state=([a-z-]+)/g,
-      (_m, state: string) => `data-${state === "on" ? "pressed" : state}`,
-    )
-    .replace(/(^|:)disabled:/g, "$1data-[disabled]:")
-    .replace(/group-data-(?!\[)([a-z0-9-]+)\//g, "group-data-[$1]/")
-    .replace(/var\[var\((--[a-z0-9-]+)\)\]/g, "var($1)")
-    .replace(/\[var\((--[a-z0-9-]+)\)\]/g, "($1)")
-    .replace(/\*\*:data-\[slot=([a-z0-9-]+)\]:/g, "[&_[data-slot=$1]]:")
-    .replace(/\*:data-\[slot=([a-z0-9-]+)\]:/g, "[&>*[data-slot=$1]]:")
-    .replace(/\*\*:data-\[slot=['"]([a-z0-9-]+)['"]\]:/g, "[&_[data-slot=$1]]:")
-    .replace(/\*:data-\[slot=['"]([a-z0-9-]+)['"]\]:/g, "[&>*[data-slot=$1]]:")
-    .replace(/\*\*:data-\[([a-z0-9-]+)=([a-z0-9-]+)\]:/g, "[&_[data-$1=$2]]:")
-    .replace(/\[data-slot=['"]([a-z0-9-]+)['"]\]/g, "[data-slot=$1]")
-    .replace(/\[class\*=['"]([^'"]+)['"]\]/g, "[class*=$1]")
-    .replace(/(^|:)-(ml|mr|mt|mb|mx|my)-\[([^\]]+)\]$/, "$1$2-[-$3]");
-
-const multiset = (values: string[]) => {
-  const map = new Map<string, number>();
-  for (const value of values) map.set(value, (map.get(value) ?? 0) + 1);
-  return map;
-};
-
-const diff = (upstream: string[], local: string[]) => {
-  const counts = multiset(local);
-  const missing: string[] = [];
-  for (const value of upstream) {
-    const left = counts.get(value) ?? 0;
-    if (left > 0) counts.set(value, left - 1);
-    else missing.push(value);
-  }
-  const extra = [...counts.entries()].flatMap(([value, count]) => Array<string>(count).fill(value));
-  return { missing: [...new Set(missing)], extra: [...new Set(extra)] };
-};
-
-const recipeFiles = (dir: string) =>
+const sourceFiles = (dir: string) =>
   walk(
     dir,
-    (file) => /\.(recipes?|variants)\.ts$/.test(file) && !basename(file).includes(".test."),
+    (file) =>
+      /\.(recipes?|variants|tsx|vue|ts)$/.test(file) &&
+      !file.endsWith(".d.ts") &&
+      !basename(file).includes(".test."),
   );
 
-const tvBlocks = (source: string) => {
-  const blocks: string[] = [];
-  let index = source.indexOf("tv({");
-  while (index !== -1) {
-    let depth = 0;
-    let cursor = index + 3;
-    for (; cursor < source.length; cursor++) {
-      if (source[cursor] === "{") depth++;
-      else if (source[cursor] === "}") {
-        depth--;
-        if (depth === 0) break;
+interface LocalSource {
+  file: string;
+  source: string;
+  rootNames: ReadonlySet<string>;
+}
+
+const classTokensForFile = ({ file, source, rootNames }: LocalSource) =>
+  file.endsWith(".vue") ? vueClassTokens(source) : recipeClassTokens(source, file, rootNames);
+
+const relativeImports = (file: string, source: string) => {
+  const scripts = file.endsWith(".vue")
+    ? [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((match) => match[1] ?? "")
+    : [source];
+  const imports: Array<{ specifier: string; names: string[] }> = [];
+  for (const script of scripts) {
+    const parsed = ts.createSourceFile(
+      file,
+      script,
+      ts.ScriptTarget.Latest,
+      true,
+      file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+    );
+    const visit = (node: ts.Node) => {
+      if (
+        (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+        node.moduleSpecifier &&
+        ts.isStringLiteral(node.moduleSpecifier) &&
+        node.moduleSpecifier.text.startsWith(".")
+      ) {
+        const names: string[] = [];
+        if (ts.isImportDeclaration(node)) {
+          const bindings = node.importClause?.namedBindings;
+          if (bindings && ts.isNamedImports(bindings)) {
+            for (const specifier of bindings.elements) {
+              names.push(specifier.propertyName?.text ?? specifier.name.text);
+            }
+          }
+        } else if (node.exportClause && ts.isNamedExports(node.exportClause)) {
+          for (const specifier of node.exportClause.elements) names.push(specifier.name.text);
+        }
+        imports.push({ specifier: node.moduleSpecifier.text, names });
       }
-    }
-    blocks.push(source.slice(index, cursor + 1));
-    index = source.indexOf("tv({", cursor);
+      ts.forEachChild(node, visit);
+    };
+    visit(parsed);
   }
-  return blocks;
+  return imports;
 };
 
-const inlineRecipeStrings = (dir: string) =>
-  walk(dir, (file) => file.endsWith(".tsx"))
-    .flatMap((file) => tvBlocks(readFileSync(file, "utf8")))
-    .flatMap((block) => strings(block));
+const resolveImportedFile = (from: string, specifier: string, sourceRoot: string) => {
+  const base = resolve(dirname(from), specifier);
+  const candidates = extname(base)
+    ? [base]
+    : [
+        `${base}.ts`,
+        `${base}.tsx`,
+        `${base}.vue`,
+        join(base, "index.ts"),
+        join(base, "index.tsx"),
+        join(base, "index.vue"),
+      ];
+  const root = `${resolve(sourceRoot)}${sep}`;
+  return candidates.find(
+    (candidate) =>
+      candidate.startsWith(root) &&
+      /\.(tsx?|vue)$/.test(candidate) &&
+      !candidate.endsWith(".d.ts") &&
+      !basename(candidate).includes(".test.") &&
+      existsSync(candidate),
+  );
+};
+
+const withLocalDependencies = (entryFiles: string[], sourceRoot: string) => {
+  const sources = new Map<string, string>();
+  const rootNames = new Map<string, Set<string>>();
+  const helperRoot = `${resolve(sourceRoot, "lib")}${sep}`;
+  const pending = [...entryFiles];
+  while (pending.length) {
+    const file = pending.pop();
+    if (!file || sources.has(file)) continue;
+    const source = readFileSync(file, "utf8");
+    sources.set(file, source);
+    if (!rootNames.has(file)) rootNames.set(file, new Set());
+    for (const { specifier, names } of relativeImports(file, source)) {
+      const imported = resolveImportedFile(file, specifier, sourceRoot);
+      if (!imported?.startsWith(helperRoot)) continue;
+      const importedNames = rootNames.get(imported) ?? new Set<string>();
+      for (const name of names) importedNames.add(name);
+      rootNames.set(imported, importedNames);
+      if (!sources.has(imported)) pending.push(imported);
+    }
+  }
+  return [...sources].map(([file, source]) => ({
+    file,
+    source,
+    rootNames: rootNames.get(file) ?? new Set<string>(),
+  }));
+};
+
+const hasRecipes = (dir: string) =>
+  sourceFiles(dir).some(
+    (file) =>
+      /\.(recipes?|variants)\.ts$/.test(file) ||
+      (file.endsWith(".tsx") && /\btv\s*\(/.test(readFileSync(file, "utf8"))),
+  );
 
 interface Report {
   component: string;
@@ -118,56 +155,55 @@ interface Report {
   extra: string[];
 }
 
+if (!existsSync(upstreamRoot)) {
+  console.error(`Upstream snapshot missing: ${upstreamRoot}`);
+  process.exit(1);
+}
+
+const components = readdirSync(upstreamRoot, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
 const reports: Report[] = [];
 
-const components = [
-  ...new Set(
-    walk(
-      upstreamRoot,
-      (file) => /(\.recipe\.ts|\.tsx)$/.test(file) && !file.includes(".test."),
-    ).map((file) => file.slice(upstreamRoot.length + 1).split("/")[0]!),
-  ),
-]
-  .filter((component) => {
-    const dir = join(upstreamRoot, component);
-    return recipeFiles(dir).length > 0 || inlineRecipeStrings(dir).length > 0;
-  })
-  .sort();
-
 for (const component of components) {
+  const upstreamDir = join(upstreamRoot, component);
+  if (!hasRecipes(upstreamDir)) continue;
+
   const localDir = join(localRoot, component);
   if (!existsSync(localDir)) continue;
-  const upstreamFiles = recipeFiles(join(upstreamRoot, component));
-  const localFiles = recipeFiles(localDir);
+  const upstreamFiles = sourceFiles(upstreamDir);
+  const localFiles = sourceFiles(localDir);
   if (!localFiles.length) continue;
 
-  const upstreamStrings = [
-    ...upstreamFiles.flatMap((file) => strings(readFileSync(file, "utf8"))),
-    ...inlineRecipeStrings(join(upstreamRoot, component)),
-  ];
-  const localStrings = localFiles.flatMap((file) => strings(readFileSync(file, "utf8")));
-  // Classes may also live in SFC templates; treat a token as present when the
-  // component source mentions it anywhere.
-  const localCorpus = normalize(
-    walk(localDir, (file) => /\.(ts|vue)$/.test(file) && !file.includes(".test."))
-      .map((file) => readFileSync(file, "utf8"))
-      .join("\n"),
+  const upstreamStrings = withLocalDependencies(upstreamFiles, upstreamSourceRoot).flatMap(
+    classTokensForFile,
   );
-  const raw = diff(upstreamStrings, localStrings);
-  const missing = raw.missing.filter((token) => !localCorpus.includes(token));
-  const extra = raw.extra;
-  if (!missing.length && !extra.length) continue;
+  const localStrings = withLocalDependencies(localFiles, SPEC_DIR).flatMap(classTokensForFile);
+  const raw = diffRecipeTokens([...new Set(upstreamStrings)], [...new Set(localStrings)]);
+  if (!raw.missing.length && !raw.extra.length) continue;
   reports.push({
     component,
     upstream: upstreamFiles.map((file) => file.slice(upstreamRoot.length + 1)).join(", "),
     local: localFiles.map((file) => file.slice(localRoot.length + 1)).join(", "),
-    missing,
-    extra,
+    missing: raw.missing,
+    extra: raw.extra,
   });
 }
 
 if (json) {
   console.log(JSON.stringify(reports, null, 2));
+} else if (check) {
+  const missing = reports.filter((report) => report.missing.length > 0);
+  for (const report of missing) {
+    console.log(`\n## ${report.component}  (${report.upstream} → ${report.local})`);
+    console.log(`  missing (${report.missing.length}): ${report.missing.join(" · ")}`);
+  }
+  console.log(
+    missing.length
+      ? `\n${missing.length} component(s) are missing upstream recipe tokens`
+      : `\nRecipe check: no missing upstream tokens across ${components.length} components (${reports.length} have local adaptations)`,
+  );
 } else {
   for (const report of reports) {
     console.log(`\n## ${report.component}  (${report.upstream} → ${report.local})`);
@@ -179,4 +215,7 @@ if (json) {
   console.log(`\n${reports.length} of ${components.length} components differ`);
 }
 
-void ROOT;
+process.exitCode = recipeAuditExitCode(
+  check,
+  reports.filter((report) => report.missing.length > 0).length,
+);

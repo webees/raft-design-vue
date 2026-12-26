@@ -8,6 +8,7 @@ import {
 } from "./select-context";
 import { SelectAction } from "./select-action";
 import type { SelectChrome } from "./select.variants";
+import { useDisclosureRoot } from "../../lib/use-disclosure-state";
 
 defineOptions({ name: "RaftSelect", inheritAttrs: false });
 
@@ -41,6 +42,7 @@ const emit = defineEmits<{
   "update:modelValue": [value: unknown];
   "update:open": [open: boolean];
 }>();
+const { open: currentOpen, update: updateOpen } = useDisclosureRoot(props, emit);
 
 provideSelectChrome(toRef(props, "chrome"));
 provideSelectFit(toRef(props, "fit"));
@@ -49,7 +51,7 @@ provideSelectItems(toRef(props, "items"));
 function onModel(value: unknown) {
   if (value instanceof SelectAction) {
     value.run();
-    if (value.close) emit("update:open", false);
+    if (value.close) updateOpen(false);
     return;
   }
   emit("update:modelValue", value);
@@ -60,7 +62,7 @@ function onModel(value: unknown) {
   <SelectRoot
     :model-value="modelValue"
     :default-value="defaultValue"
-    :open="open"
+    :open="currentOpen"
     :default-open="defaultOpen"
     :disabled="disabled"
     :name="name"
@@ -70,7 +72,7 @@ function onModel(value: unknown) {
     :data-chrome="chrome"
     v-bind="$attrs"
     @update:model-value="onModel"
-    @update:open="emit('update:open', $event)"
+    @update:open="updateOpen"
   >
     <slot />
   </SelectRoot>

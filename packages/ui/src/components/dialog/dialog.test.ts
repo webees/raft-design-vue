@@ -110,6 +110,56 @@ describe("Dialog", () => {
     wrapper.unmount();
   });
 
+  it("honours an explicitly hidden footer", async () => {
+    const wrapper = mount(
+      {
+        components,
+        template: `
+          <Dialog default-open>
+            <DialogContent>
+              <DialogTitle>Hidden footer</DialogTitle>
+              <DialogFooter hidden><Button>Save</Button></DialogFooter>
+            </DialogContent>
+          </Dialog>
+        `,
+      },
+      { attachTo: document.body },
+    );
+    await nextTick();
+    await nextTick();
+
+    expect(document.body.querySelector("[data-slot=dialog-footer]")?.hasAttribute("hidden")).toBe(
+      true,
+    );
+    wrapper.unmount();
+  });
+
+  it("forwards overlay props from the overlay object", async () => {
+    const wrapper = mount(
+      {
+        components,
+        template: `
+          <Dialog default-open>
+            <DialogContent
+              :overlay="{ className: 'custom-scrim', id: 'scrim-id', layer: 1 }"
+            >
+              <DialogTitle>Scrimmed</DialogTitle>
+            </DialogContent>
+          </Dialog>
+        `,
+      },
+      { attachTo: document.body },
+    );
+    await nextTick();
+    await nextTick();
+
+    const overlay = document.body.querySelector("[data-slot=dialog-overlay]");
+    expect(overlay?.className).toContain("custom-scrim");
+    expect(overlay?.getAttribute("id")).toBe("scrim-id");
+    expect(overlay?.className).toContain("z-dialog-layer");
+    wrapper.unmount();
+  });
+
   it("keeps the caller class and desktop bar sizing on the close action", async () => {
     const wrapper = mount(
       {
@@ -155,6 +205,41 @@ describe("Dialog", () => {
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("Extraneous non-props"));
     wrapper.unmount();
     warn.mockRestore();
+  });
+
+  it("prefers the top-level portal target over portalProps and forwards other portal attrs", async () => {
+    const right = document.createElement("div");
+    right.id = "right-target";
+    const wrong = document.createElement("div");
+    wrong.id = "wrong-target";
+    document.body.append(right, wrong);
+
+    const wrapper = mount(
+      {
+        components,
+        template: `
+          <Dialog default-open>
+            <DialogContent
+              to="#right-target"
+              :portal-props="{ to: '#wrong-target', 'data-portal-probe': 'yes' }"
+            >
+              <DialogTitle>Portal target</DialogTitle>
+            </DialogContent>
+          </Dialog>
+        `,
+      },
+      { attachTo: document.body },
+    );
+    await nextTick();
+    await nextTick();
+
+    const frame = right.querySelector("[data-slot=dialog-portal]");
+    expect(frame?.getAttribute("data-portal-probe")).toBe("yes");
+    expect(right.querySelector("[role=dialog]")).not.toBeNull();
+    expect(wrong.querySelector("[role=dialog]")).toBeNull();
+    wrapper.unmount();
+    right.remove();
+    wrong.remove();
   });
 
   it("takes an overlay object's class names", async () => {

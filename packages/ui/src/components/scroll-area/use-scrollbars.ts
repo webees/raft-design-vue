@@ -1,5 +1,15 @@
-import { onBeforeUnmount, reactive, ref, watch, type Ref } from "vue";
+import {
+  onBeforeUnmount,
+  reactive,
+  ref,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+  type Ref,
+} from "vue";
 
+import { ownerWindow } from "../../lib/owner-window";
+import { isProduction } from "../../lib/env";
 import type {
   ScrollAreaEdges,
   ScrollAreaGuttersPosition,
@@ -44,13 +54,13 @@ type ScrollbarsOptions = {
   containerRef: Ref<HTMLElement | null>;
   contentRef?: Ref<HTMLElement | null>;
   fadeRef?: Ref<HTMLElement | null>;
-  guttersPosition: ScrollAreaGuttersPosition;
+  guttersPosition: MaybeRefOrGetter<ScrollAreaGuttersPosition>;
   rootRef: Ref<HTMLElement | null>;
   guttersRef: Ref<HTMLElement | null>;
-  orientation: ScrollAreaOrientation;
-  hideDelay: number;
-  trigger: ScrollAreaTrigger;
-  fade?: boolean;
+  orientation: MaybeRefOrGetter<ScrollAreaOrientation>;
+  hideDelay: MaybeRefOrGetter<number>;
+  trigger: MaybeRefOrGetter<ScrollAreaTrigger>;
+  fade?: MaybeRefOrGetter<boolean>;
   onEdgeChange?: (edges: ScrollAreaEdges) => void;
 };
 
@@ -63,6 +73,7 @@ const noEdges: LogicalEdges = {
 
 const defaultMinThumbLength = 24;
 const minScrollTriggerHideDelay = 100;
+const warnedContainers = new WeakSet<Element>();
 
 /** The container class when the gutters are outside it (the frame carries the root's classes). */
 export const scrollAreaContainerClassName = "r-scroll-area__container";
@@ -84,11 +95,16 @@ export function effectiveHideDelay(trigger: ScrollAreaTrigger, hideDelay: number
 const stickyScrollTimelineCondition = "(animation-timeline: scroll())";
 const scrollTimelineCondition = "(animation-timeline: scroll()) and (timeline-scope: none)";
 
-function supportsScrollTimeline(position: ScrollAreaGuttersPosition = "absolute"): boolean {
+function supportsScrollTimeline(
+  view: Window & typeof globalThis,
+  position: ScrollAreaGuttersPosition = "absolute",
+): boolean {
   return (
-    typeof CSS !== "undefined" &&
-    typeof CSS.supports === "function" &&
-    CSS.supports(position === "sticky" ? stickyScrollTimelineCondition : scrollTimelineCondition)
+    typeof view.CSS !== "undefined" &&
+    typeof view.CSS.supports === "function" &&
+    view.CSS.supports(
+      position === "sticky" ? stickyScrollTimelineCondition : scrollTimelineCondition,
+    )
   );
 }
 
@@ -101,7 +117,7 @@ function timelineDrives(
   gutters: HTMLElement | null,
   position: ScrollAreaGuttersPosition,
 ): boolean {
-  if (!supportsScrollTimeline(position) || gutters === null) return false;
+  if (!supportsScrollTimeline(ownerWindow(container), position) || gutters === null) return false;
   if (position === "sticky") {
     return (
       container === root &&
@@ -116,6 +132,36 @@ function timelineDrives(
     gutters.parentElement === root &&
     (container.compareDocumentPosition(gutters) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
   );
+}
+
+function stickyLayoutProblem(style: CSSStyleDeclaration): string | null {
+  const display = style.display;
+  if (display === "grid" || display === "inline-grid")
+    return "is a grid, so the gutters layer takes its first cell";
+  if (display !== "flex" && display !== "inline-flex") return null;
+  if (!style.flexDirection.startsWith("column")) {
+    return "is a flex row, so the gutters layer is a zero-width item and the gutters collapse";
+  }
+  const gap = Number.parseFloat(style.rowGap);
+  return Number.isFinite(gap) && gap > 0
+    ? "is a flex column with a gap, so the gutters layer adds a gap before the first item"
+    : null;
+}
+
+function warnStickyLayout(container: HTMLElement, style: CSSStyleDeclaration) {
+  if (isProduction() || warnedContainers.has(container)) return;
+  const problem = stickyLayoutProblem(style);
+  if (problem === null) return;
+  warnedContainers.add(container);
+  console.warn(
+    `raft-ui: a ScrollArea container with sticky gutters ${problem}. Lay the content out in one wrapper inside it, or use gutter position "absolute".`,
+    container,
+  );
+}
+
+function observedFor(child: Element): Element {
+  if (child.getAttribute("data-slot") !== "virtual-list-items") return child;
+  return child.querySelector(':scope > [data-slot="virtual-list-visible-items"]') ?? child;
 }
 
 /**
@@ -145,7 +191,7 @@ export function useScrollbars(options: ScrollbarsOptions) {
     timeline: false,
     frame: 0,
     frameMeasures: false,
-    idleTimer: 0 as ReturnType<typeof setTimeout> | 0,
+    idleTimer: 0 as number | ReturnType<typeof setTimeout>,
     unbind: null as (() => void) | null,
   };
 
@@ -175,12 +221,22 @@ export function useScrollbars(options: ScrollbarsOptions) {
     const container = options.containerRef.value;
     const root = options.rootRef.value;
     if (!container || !root) return;
+    const guttersPosition = toValue(options.guttersPosition);
+    const fade = toValue(options.fade) ?? false;
 
     const scrollTop = container.scrollTop;
     const scrollLeft = Math.abs(container.scrollLeft);
     layout.scrollHeight = container.scrollHeight;
     layout.scrollWidth = container.scrollWidth;
     const metrics: ScrollMetrics = { ...layout, scrollLeft, scrollTop };
+    const axes = toValue(options.orientation);
+    if (
+      (axes !== "horizontal" && (thumbPlacement(metrics, "y") !== null) !== rails.yRail) ||
+      (axes !== "vertical" && (thumbPlacement(metrics, "x") !== null) !== rails.xRail)
+    ) {
+      remeasure();
+      return;
+    }
 
     for (const axis of ["y", "x"] as const) {
       const element = axis === "y" ? yThumbRef.value : xThumbRef.value;
@@ -208,9 +264,9 @@ export function useScrollbars(options: ScrollbarsOptions) {
       x: rails.xRail && thumbPlacement(metrics, "x") !== null,
       y: rails.yRail && thumbPlacement(metrics, "y") !== null,
     });
-    const masked = !options.fade
+    const masked = !fade
       ? null
-      : options.guttersPosition === "absolute"
+      : guttersPosition === "absolute"
         ? container
         : options.fadeRef?.value;
     if (masked) {
@@ -254,20 +310,23 @@ export function useScrollbars(options: ScrollbarsOptions) {
     const container = options.containerRef.value;
     const root = options.rootRef.value;
     if (!container || !root) return;
-    const axes = options.orientation;
+    const axes = toValue(options.orientation);
+    const guttersPosition = toValue(options.guttersPosition);
     const gutters = options.guttersRef.value;
+    const view = ownerWindow(container);
 
     if (layoutMode) {
-      const style = getComputedStyle(container);
+      const style = view.getComputedStyle(container);
       state.rtl = axes !== "vertical" && style.direction === "rtl";
-      if (gutters && options.guttersPosition === "sticky") {
+      if (gutters && guttersPosition === "sticky") {
         writeVar(gutters, "--r-scroll-area-padding-top", style.paddingTop || "0px");
         writeVar(gutters, "--r-scroll-area-padding-left", style.paddingLeft || "0px");
         writeVar(gutters, "--r-scroll-area-padding-right", style.paddingRight || "0px");
+        warnStickyLayout(container, style);
       }
-      state.timeline = timelineDrives(container, root, gutters, options.guttersPosition);
+      state.timeline = timelineDrives(container, root, gutters, guttersPosition);
       const min = Number.parseFloat(
-        getComputedStyle(root).getPropertyValue("--r-scroll-area-thumb-min-length"),
+        view.getComputedStyle(root).getPropertyValue("--r-scroll-area-thumb-min-length"),
       );
       layout.minLength = Number.isFinite(min) ? min : defaultMinThumbLength;
     }
@@ -277,10 +336,10 @@ export function useScrollbars(options: ScrollbarsOptions) {
     layout.scrollHeight = container.scrollHeight;
     layout.scrollWidth = container.scrollWidth;
 
-    if (options.guttersPosition === "sticky") {
+    if (guttersPosition === "sticky") {
       const height = px(layout.clientHeight);
       if (gutters) writeVar(gutters, "--r-scroll-area-viewport-height", height);
-      const masked = options.fade ? options.fadeRef?.value : null;
+      const masked = toValue(options.fade) ? options.fadeRef?.value : null;
       if (masked) {
         writeVar(masked, "--r-scroll-area-viewport-height", height);
         writeVar(masked, "--r-scroll-area-viewport-width", px(layout.clientWidth));
@@ -313,68 +372,96 @@ export function useScrollbars(options: ScrollbarsOptions) {
       }
       draw();
     };
-    if (typeof requestAnimationFrame !== "function") {
+    const container = options.containerRef.value;
+    const view = container ? ownerWindow(container) : typeof window === "undefined" ? null : window;
+    if (!view || typeof view.requestAnimationFrame !== "function") {
       run();
       return;
     }
-    state.frame = requestAnimationFrame(run);
+    state.frame = view.requestAnimationFrame(run);
   };
   remeasure = () => measure(true);
 
   const handleScroll = () => {
+    const container = options.containerRef.value;
+    if (!container) return;
+    const view = ownerWindow(container);
     state.scrolling = true;
     applyClasses();
     scheduleFrame(false);
-    if (state.idleTimer) clearTimeout(state.idleTimer);
-    state.idleTimer = setTimeout(
+    if (state.idleTimer) view.clearTimeout(state.idleTimer);
+    state.idleTimer = view.setTimeout(
       () => {
         state.scrolling = false;
         applyClasses();
+        state.idleTimer = 0;
       },
-      effectiveHideDelay(options.trigger, options.hideDelay),
+      effectiveHideDelay(toValue(options.trigger), toValue(options.hideDelay)),
     );
   };
 
   const bind = (container: HTMLElement) => {
+    const view = ownerWindow(container);
     container.addEventListener("scroll", handleScroll, { passive: true });
+    const root = options.rootRef.value;
+    const classes =
+      root && typeof view.MutationObserver !== "undefined"
+        ? new view.MutationObserver(applyClasses)
+        : null;
+    if (root) classes?.observe(root, { attributeFilter: ["class"], attributes: true });
+    const stopListening = () => {
+      container.removeEventListener("scroll", handleScroll);
+      classes?.disconnect();
+    };
 
     const observer =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => scheduleFrame(true));
-    const observed = new Set<Element>();
-    const observe = (element: Element | null | undefined) => {
-      if (!element || observed.has(element)) return;
-      observed.add(element);
-      observer?.observe(element);
-    };
+      typeof view.ResizeObserver === "undefined"
+        ? null
+        : new view.ResizeObserver(() => scheduleFrame(true));
+    const observedChildren = new Map<Element, Element>();
     const observeChildren = () => {
       const content = options.contentRef?.value;
       if (content) {
-        observe(content);
+        observer?.observe(content);
         return;
       }
-      for (const child of Array.from(container.children)) observe(child);
+      for (const [child, target] of observedChildren) {
+        if (child.parentNode === container && observedFor(child) === target) continue;
+        observedChildren.delete(child);
+        observer?.unobserve(target);
+      }
+      for (const child of Array.from(container.children)) {
+        if (observedChildren.has(child)) continue;
+        const target = observedFor(child);
+        observedChildren.set(child, target);
+        observer?.observe(target);
+      }
     };
-    observe(container);
+    observer?.observe(container);
     observeChildren();
-    observe(yThumbRef.value?.parentElement);
-    observe(xThumbRef.value?.parentElement);
+    if (yThumbRef.value?.parentElement) observer?.observe(yThumbRef.value.parentElement);
+    if (xThumbRef.value?.parentElement) observer?.observe(xThumbRef.value.parentElement);
 
     const mutations =
-      typeof MutationObserver === "undefined"
+      typeof view.MutationObserver === "undefined"
         ? null
-        : new MutationObserver(() => {
+        : new view.MutationObserver(() => {
             observeChildren();
             scheduleFrame(true);
           });
     mutations?.observe(container, { childList: true });
 
-    if (!observer) scheduleFrame(true);
+    if (!observer) measure(true);
+    else scheduleFrame(true);
     return () => {
-      container.removeEventListener("scroll", handleScroll);
+      stopListening();
       observer?.disconnect();
       mutations?.disconnect();
-      if (state.idleTimer) clearTimeout(state.idleTimer);
-      if (state.frame) cancelAnimationFrame(state.frame);
+      if (state.idleTimer) view.clearTimeout(state.idleTimer);
+      if (state.frame) view.cancelAnimationFrame(state.frame);
+      state.idleTimer = 0;
+      state.frame = 0;
+      state.scrolling = false;
     };
   };
 
@@ -389,8 +476,11 @@ export function useScrollbars(options: ScrollbarsOptions) {
       options.containerRef.value,
       options.contentRef?.value,
       options.rootRef.value,
-      options.orientation,
-      options.hideDelay,
+      toValue(options.orientation),
+      toValue(options.hideDelay),
+      toValue(options.trigger),
+      toValue(options.guttersPosition),
+      toValue(options.fade),
     ],
     () => {
       rebind();
@@ -413,8 +503,6 @@ export function useScrollbars(options: ScrollbarsOptions) {
   onBeforeUnmount(() => {
     state.unbind?.();
     state.unbind = null;
-    if (state.frame) cancelAnimationFrame(state.frame);
-    if (state.idleTimer) clearTimeout(state.idleTimer);
     state.frame = 0;
     state.idleTimer = 0;
   });

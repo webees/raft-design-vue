@@ -16,7 +16,7 @@ const classes = computed(() => cn(combobox().clear(), props.className, attrs.cla
   <button
     v-bind="{ ...attrs, class: undefined }"
     type="button"
-    data-slot="combobox-clear"
+    :data-slot="(attrs['data-slot'] as string) ?? 'combobox-clear'"
     :data-visible="values.length ? '' : undefined"
     :aria-label="label"
     :class="classes"

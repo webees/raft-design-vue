@@ -1,6 +1,7 @@
 import { tv } from "../../lib/tv";
 import type { VariantProps } from "../../lib/tv";
 
+import { headEdgePull } from "../../lib/head-edges";
 import { stackedActions } from "../../lib/use-stacked-actions";
 
 export const dialog = tv({
@@ -16,6 +17,7 @@ export const dialog = tv({
     header: [
       "grid shrink-0 grid-cols-[minmax(0,1fr)_max-content] items-center min-w-0",
       "gap-2 px-(--surface-inset) pt-(--surface-inset)",
+      ...headEdgePull,
     ],
     body: [
       "min-w-0 flex-1 overflow-y-auto",

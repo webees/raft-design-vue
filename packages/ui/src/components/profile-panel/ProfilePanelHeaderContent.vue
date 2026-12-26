@@ -17,7 +17,6 @@ const rootClass = computed(() =>
     :as="as"
     :as-child="asChild"
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="profile-panel-header-content"
     :class="rootClass"
   >
     <slot />

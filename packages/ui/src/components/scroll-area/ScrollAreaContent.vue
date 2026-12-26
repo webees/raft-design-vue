@@ -8,8 +8,8 @@ const props = defineProps<{ class?: string }>();
 
 <template>
   <div
-    v-bind="{ ...attrs, class: undefined }"
-    data-slot="scroll-area-content"
+    v-bind="attrs"
+    :data-slot="(attrs['data-slot'] as string) ?? 'scroll-area-content'"
     :class="cn('r-scroll-area__content', props.class)"
   >
     <slot />

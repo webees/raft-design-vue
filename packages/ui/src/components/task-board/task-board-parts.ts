@@ -5,6 +5,7 @@ const parts = createTaskTreeParts({
   prefix: "RaftTaskBoardColumn",
   namespace: "task-board-column",
   recipe: taskBoardColumn,
+  defaultChevron: true,
 });
 
 export const TaskBoardColumnHeading = parts.Heading;

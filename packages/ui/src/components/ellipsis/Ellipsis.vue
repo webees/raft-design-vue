@@ -1,7 +1,15 @@
 <script setup lang="ts">
+import {
+  normalizeStyle,
+  nextTick,
+  type ComponentPublicInstance,
+  type StyleValue,
+  type VNodeChild,
+} from "vue";
+
 import { measureContent, observeTruncation, readNow, type Truncation } from "../../lib/truncation";
-import { cn } from "../../lib/cn";
 import { omitAttrs } from "../../lib/attrs";
+import { ownerWindow } from "../../lib/owner-window";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip";
 import { ellipsis } from "./ellipsis.variants";
 import { provideEllipsis } from "./ellipsis-context";
@@ -11,7 +19,7 @@ defineOptions({ name: "RaftEllipsis", inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
     lines?: number;
-    tooltip?: boolean | string;
+    tooltip?: boolean | Exclude<VNodeChild, boolean | null | undefined>;
     expanded?: boolean;
     defaultExpanded?: boolean;
     expandOnClick?: boolean;
@@ -33,6 +41,10 @@ const emit = defineEmits<{
 
 const attrs = useAttrs();
 const slots = useSlots();
+const INTERACTIVE =
+  "a[href], button, input, select, textarea, summary, [tabindex], " +
+  "[contenteditable]:not([contenteditable='false']), [role='button'], [role='link']";
+const TOUCH_MEDIA_QUERY = "(hover: none), (pointer: coarse)";
 const rootRef = ref<HTMLElement | null>(null);
 const textRef = ref<HTMLElement | null>(null);
 const contentRef = ref<HTMLElement | null>(null);
@@ -43,6 +55,7 @@ const expanded = computed(() => props.expanded ?? expandedState.value);
 const truncation = ref<Truncation>(undefined);
 const interactive = ref(false);
 const open = ref(false);
+const suppressTooltip = ref(false);
 const multiline = computed(() => props.lines > 1);
 const hasAfter = computed(() => Boolean(slots.after));
 const hasTooltip = computed(() => props.tooltip !== false && props.tooltip != null);
@@ -73,10 +86,10 @@ const textClass = computed(() =>
 const contentClass = ellipsis().content();
 const spacerClass = ellipsis().spacer();
 const afterClass = ellipsis().after();
-const rootStyle = computed(() => ({
-  ...(attrs.style as Record<string, string> | undefined),
-  "--ellipsis-lines": String(props.lines),
-}));
+const rootStyle = computed<StyleValue>(() => {
+  if (props.lines <= 1) return attrs.style as StyleValue;
+  return normalizeStyle([attrs.style, { "--ellipsis-lines": String(props.lines) }]);
+});
 
 function toggle() {
   const next = !expanded.value;
@@ -87,6 +100,20 @@ function toggle() {
 
 function closeTooltip() {
   open.value = false;
+}
+
+function suppressAfterTooltip() {
+  suppressTooltip.value = true;
+  closeTooltip();
+}
+
+function releaseAfterTooltip() {
+  suppressTooltip.value = false;
+}
+
+function isTouchScreen() {
+  const view = ownerWindow(textRef.value);
+  return typeof view.matchMedia === "function" && view.matchMedia(TOUCH_MEDIA_QUERY).matches;
 }
 
 function measureNow() {
@@ -108,7 +135,7 @@ function measureNow() {
 }
 
 function commit(next: Truncation) {
-  interactive.value = contentRef.value?.querySelector("a, button, input, select, textarea") != null;
+  interactive.value = contentRef.value?.querySelector(INTERACTIVE) != null;
   if (expanded.value) return;
   truncation.value = next;
   if (next !== true) open.value = false;
@@ -147,14 +174,21 @@ function handleOpenChange(next: boolean) {
     open.value = false;
     return;
   }
-  if (expanded.value) return;
+  if (expanded.value || suppressTooltip.value || isTouchScreen()) return;
   if (measureNow() === true) open.value = true;
 }
 
 function onClick(event: MouseEvent) {
   if (!clickable.value) return;
-  const selection = window.getSelection();
-  if (selection && !selection.isCollapsed && textRef.value?.contains(selection.anchorNode)) return;
+  const selection = ownerWindow(textRef.value).getSelection();
+  if (
+    selection &&
+    !selection.isCollapsed &&
+    selection.anchorNode != null &&
+    textRef.value?.contains(selection.anchorNode)
+  ) {
+    return;
+  }
   event.preventDefault();
   toggle();
 }
@@ -176,6 +210,93 @@ provideEllipsis({
 });
 
 const forwardedAttrs = computed(() => omitAttrs(attrs, "class", "style"));
+
+const renderText = () => {
+  const after = slots.after?.({
+    truncated: truncated.value,
+    expanded: expanded.value,
+    toggle,
+  });
+  return h(
+    "span",
+    {
+      id: textId,
+      ref: (element: Element | ComponentPublicInstance | null) => {
+        textRef.value = element as HTMLElement | null;
+      },
+      "data-slot": "ellipsis-text",
+      "data-truncated": truncated.value ? "" : undefined,
+      class: textClass.value,
+      role: clickable.value ? "button" : undefined,
+      tabindex: clickable.value ? 0 : undefined,
+      "aria-expanded": clickable.value ? expanded.value : undefined,
+      onClick,
+      onKeydown: onKeyDown,
+    },
+    [
+      multiline.value && hasAfter.value
+        ? h("span", {
+            "aria-hidden": "true",
+            "data-slot": "ellipsis-spacer",
+            "data-hidden": afterHidden.value ? "" : undefined,
+            class: spacerClass,
+          })
+        : null,
+      multiline.value && hasAfter.value
+        ? h(
+            "span",
+            {
+              ref: (element: Element | ComponentPublicInstance | null) => {
+                afterRef.value = element as HTMLElement | null;
+              },
+              "data-slot": "ellipsis-after",
+              "data-hidden": afterHidden.value ? "" : undefined,
+              inert: afterHidden.value || undefined,
+              class: afterClass,
+              onPointerenter: suppressAfterTooltip,
+              onPointerleave: releaseAfterTooltip,
+            },
+            after,
+          )
+        : null,
+      h(
+        "span",
+        {
+          ref: (element: Element | ComponentPublicInstance | null) => {
+            contentRef.value = element as HTMLElement | null;
+          },
+          "data-slot": "ellipsis-content",
+          class: contentClass,
+        },
+        slots.default?.(),
+      ),
+    ],
+  );
+};
+
+const renderTooltip = () =>
+  h(
+    Tooltip,
+    { open: open.value && truncated.value, "onUpdate:open": handleOpenChange },
+    {
+      default: () => [
+        h(TooltipTrigger, { asChild: true, openOnLongPress: false }, { default: renderText }),
+        h(TooltipContent, null, {
+          default: () => (props.tooltip === true ? slots.default?.() : props.tooltip),
+        }),
+      ],
+    },
+  );
+
+watch(
+  open,
+  async (isOpen) => {
+    if (!isOpen) return;
+    await nextTick();
+    textRef.value?.removeAttribute("aria-describedby");
+  },
+  { flush: "post" },
+);
 </script>
 
 <template>
@@ -186,80 +307,8 @@ const forwardedAttrs = computed(() => omitAttrs(attrs, "class", "style"));
     :style="rootStyle"
     v-bind="forwardedAttrs"
   >
-    <Tooltip v-if="hasTooltip" :open="open && truncated" @update:open="handleOpenChange">
-      <TooltipTrigger as-child>
-        <span
-          :id="textId"
-          ref="textRef"
-          data-slot="ellipsis-text"
-          :data-truncated="truncated ? '' : undefined"
-          :class="cn(textClass, clickable && 'cursor-pointer')"
-          :role="clickable ? 'button' : undefined"
-          :tabindex="clickable ? 0 : undefined"
-          :aria-expanded="clickable ? expanded : undefined"
-          @click="onClick"
-          @keydown="onKeyDown"
-        >
-          <span
-            v-if="multiline && hasAfter"
-            aria-hidden="true"
-            data-slot="ellipsis-spacer"
-            :data-hidden="afterHidden ? '' : undefined"
-            :class="spacerClass"
-          />
-          <span
-            v-if="multiline && hasAfter"
-            ref="afterRef"
-            data-slot="ellipsis-after"
-            :data-hidden="afterHidden ? '' : undefined"
-            :inert="afterHidden || undefined"
-            :class="afterClass"
-            @pointerenter="closeTooltip"
-          >
-            <slot name="after" :truncated="truncated" :expanded="expanded" :toggle="toggle" />
-          </span>
-          <span ref="contentRef" data-slot="ellipsis-content" :class="contentClass">
-            <slot />
-          </span>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>
-        <slot v-if="tooltip === true" />
-        <template v-else>{{ tooltip }}</template>
-      </TooltipContent>
-    </Tooltip>
-    <span
-      v-else
-      :id="textId"
-      ref="textRef"
-      data-slot="ellipsis-text"
-      :data-truncated="truncated ? '' : undefined"
-      :class="textClass"
-      @click="onClick"
-      @keydown="onKeyDown"
-    >
-      <span
-        v-if="multiline && hasAfter"
-        aria-hidden="true"
-        data-slot="ellipsis-spacer"
-        :data-hidden="afterHidden ? '' : undefined"
-        :class="spacerClass"
-      />
-      <span
-        v-if="multiline && hasAfter"
-        ref="afterRef"
-        data-slot="ellipsis-after"
-        :data-hidden="afterHidden ? '' : undefined"
-        :inert="afterHidden || undefined"
-        :class="afterClass"
-        @pointerenter="closeTooltip"
-      >
-        <slot name="after" :truncated="truncated" :expanded="expanded" :toggle="toggle" />
-      </span>
-      <span ref="contentRef" data-slot="ellipsis-content" :class="contentClass">
-        <slot />
-      </span>
-    </span>
+    <component :is="renderTooltip" v-if="hasTooltip" />
+    <component :is="renderText" v-else />
     <span
       v-if="!multiline && hasAfter"
       ref="afterRef"
@@ -267,7 +316,8 @@ const forwardedAttrs = computed(() => omitAttrs(attrs, "class", "style"));
       :data-hidden="afterHidden ? '' : undefined"
       :inert="afterHidden || undefined"
       :class="afterClass"
-      @pointerenter="closeTooltip"
+      @pointerenter="suppressAfterTooltip"
+      @pointerleave="releaseAfterTooltip"
     >
       <slot name="after" :truncated="truncated" :expanded="expanded" :toggle="toggle" />
     </span>

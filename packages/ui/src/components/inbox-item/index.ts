@@ -6,6 +6,8 @@ export { default as InboxItemSkeletonList } from "./InboxItemSkeletonList.vue";
 export { InboxItemLine, InboxItemListGroup } from "./parts";
 export { default as InboxItemListHeading } from "./InboxItemListHeading.vue";
 export { default as InboxItemStatus } from "./InboxItemStatus.vue";
+export { default as InboxItemStatusPixel } from "./InboxItemStatusPixel.vue";
+export { default as InboxItemStatusWord } from "./InboxItemStatusWord.vue";
 export {
   InboxItemActions,
   InboxItemBody,
@@ -13,6 +15,7 @@ export {
   InboxItemContext,
   InboxItemHeading,
   InboxItemLeading,
+  InboxItemLocation,
   InboxItemMarks,
   InboxItemMessage,
   InboxItemMetadata,
@@ -25,4 +28,4 @@ export {
   InboxItemHoverTarget,
 } from "./inbox-item-parts";
 export { inboxItemRecipe } from "./inbox-item.recipe";
-export type InboxItemDensity = "default" | "compact";
+export type InboxItemDensity = "compact";

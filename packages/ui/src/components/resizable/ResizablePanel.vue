@@ -44,7 +44,7 @@ const panelClass = computed(() => cn(styles.panel(), props.class));
     :collapsible="collapsible"
     :order="order"
     :size-unit="sizeUnit"
-    data-slot="resizable-panel"
+    :data-slot="(attrs['data-slot'] as string) ?? 'resizable-panel'"
     :class="panelClass"
     @collapse="$emit('collapse')"
     @expand="$emit('expand')"

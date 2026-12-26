@@ -8,13 +8,16 @@ const attrs = useAttrs();
 const rootClass = computed(() =>
   messageSystem().systemGroupChevron({ className: attrs.class as string }),
 );
+const ariaHidden = computed<"true" | "false" | boolean>(
+  () => (attrs["aria-hidden"] as "true" | "false" | boolean | undefined) ?? "true",
+);
 </script>
 
 <template>
   <ChevronRight
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="system-message-group-chevron"
-    aria-hidden="true"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'system-message-group-chevron'"
+    :aria-hidden="ariaHidden"
     :class="rootClass"
   />
 </template>

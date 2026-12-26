@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cn } from "../../lib/cn";
 import { composer } from "./composer.recipe";
 
 defineOptions({ name: "RaftComposer", inheritAttrs: false });
@@ -10,7 +9,7 @@ const classes = computed(() => composer().root({ class: props.class }));
 </script>
 
 <template>
-  <div v-bind="attrs" :class="classes" data-slot="composer">
+  <div data-slot="composer" v-bind="attrs" :class="classes">
     <slot />
   </div>
 </template>

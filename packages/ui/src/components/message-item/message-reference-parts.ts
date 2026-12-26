@@ -66,21 +66,23 @@ function referencePart({
               className,
             });
         const label = slots.default?.();
+        const hasLabel = Boolean(label?.length);
+        const children = readMark
+          ? [
+              h(Check, { "aria-hidden": "true", "stroke-width": 2.5 }),
+              hasLabel ? h("span", { class: "sr-only" }, label) : null,
+            ]
+          : label;
         return h(
           Primitive,
           {
             ...attrs,
             as: props.as,
             asChild: props.asChild,
-            "data-slot": dataSlot,
+            "data-slot": (attrs["data-slot"] as string | undefined) ?? dataSlot,
             class: classes,
           },
-          readMark
-            ? [
-                h(Check, { "aria-hidden": "true", "stroke-width": 2.5 }),
-                label ? h("span", { class: "sr-only" }, label) : null,
-              ]
-            : label,
+          { default: () => children },
         );
       };
     },

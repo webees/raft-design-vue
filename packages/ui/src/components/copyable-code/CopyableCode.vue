@@ -22,10 +22,10 @@ const innerClass = computed(() =>
 
 <template>
   <code
+    data-slot="copyable-code"
+    :data-truncate="truncate ? 'true' : undefined"
     v-bind="{ ...attrs, class: undefined }"
     :class="codeClass"
-    :data-truncate="truncate ? 'true' : undefined"
-    data-slot="copyable-code"
   >
     <span :class="innerClass" data-slot="copyable-code-inner">
       <slot />

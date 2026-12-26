@@ -7,7 +7,5 @@ export type { Truncation } from "../../lib/truncation";
 export type EllipsisState = {
   truncated: boolean;
   expanded: boolean;
-  expand: () => void;
-  collapse: () => void;
   toggle: () => void;
 };

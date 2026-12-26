@@ -19,6 +19,7 @@ export const SearchResultsList = shell("SearchResultsList", "list");
 export const SearchTriggerLabel = trigger("SearchTriggerLabel", "label", "span");
 
 const selected = { flags: { selected: ["data-selected", "true"] } } as const;
+const muted = { flags: { muted: "data-muted" } } as const;
 const button = { staticAttrs: { type: "button" }, ...selected };
 
 export const SearchEntityResult = entity("SearchEntityResult", "entity", "button", button);
@@ -31,12 +32,23 @@ export const SearchEntityResultActivity = entity(
 );
 export const SearchEntityResultContent = entity("SearchEntityResultContent", "entityContent");
 export const SearchEntityResultHeader = entity("SearchEntityResultHeader", "entityHeader");
-export const SearchEntityResultTitle = entity("SearchEntityResultTitle", "entityTitle", "span");
-export const SearchEntityResultDescription = entity(
-  "SearchEntityResultDescription",
+export const SearchEntityResultTitle = entity(
+  "SearchEntityResultTitle",
+  "entityTitle",
+  "span",
+  muted,
+);
+export const SearchEntityResultSubtitle = entity(
+  "SearchEntityResultSubtitle",
   "entityDescription",
   "span",
+  {
+    ...muted,
+    dataSlot: "search-entity-result-description",
+  },
 );
+/** @deprecated Use {@link SearchEntityResultSubtitle}. @alias SearchEntityResultSubtitle */
+export const SearchEntityResultDescription = SearchEntityResultSubtitle;
 
 export const SearchMessageResult = message("SearchMessageResult", "message", "button", button);
 export const SearchThreadMessageResult = message("SearchThreadMessageResult", "message", "button", {

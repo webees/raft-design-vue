@@ -36,7 +36,7 @@ afterEach(() => {
 
 describe("fit toolbar steps", () => {
   it("gives way label, more, collapse, wrap, plus", () => {
-    expect(STEPS).toEqual(["label", "more", "collapse", "wrap", "plus"]);
+    expect(STEPS).toEqual(["tags", "label", "more", "collapse", "wrap", "plus"]);
   });
 
   it("caps a search's measured least width", () => {
@@ -170,6 +170,7 @@ describe("FitToolbar", () => {
     expect(wrapper.attributes("role")).toBe("toolbar");
     expect(wrapper.attributes("data-slot")).toBe("fit-toolbar");
     wrapper.vm.measure();
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     await wrapper.vm.$nextTick();
     wrapper.unmount();
   });

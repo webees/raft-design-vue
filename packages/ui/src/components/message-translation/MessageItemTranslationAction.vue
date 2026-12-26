@@ -7,14 +7,19 @@ const attrs = useAttrs();
 const actionClass = computed(() =>
   messageTranslation().translationAction({ className: attrs.class as string }),
 );
+const buttonType = computed<"button" | "submit" | "reset">(
+  () => (attrs.type as "button" | "submit" | "reset" | undefined) ?? "button",
+);
 </script>
 
 <template>
   <button
     v-bind="{ ...attrs, class: undefined }"
-    type="button"
+    :type="buttonType"
     :class="actionClass"
-    data-slot="message-item-translation-action"
+    :data-slot="
+      (attrs['data-slot'] as string | undefined) ?? 'message-item-translation-action'
+    "
   >
     <slot />
   </button>

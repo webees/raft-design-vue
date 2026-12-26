@@ -15,7 +15,7 @@ const rootClass = computed(() => panelNotice().content({ className: attrs.class 
     :as="as"
     :as-child="asChild"
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="panel-notice-content"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'panel-notice-content'"
     :class="rootClass"
   >
     <slot />

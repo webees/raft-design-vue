@@ -15,6 +15,7 @@ export const AlertDialogDescription = rekaPart(
   RekaAlertDialogDescription,
   "alert-dialog-description",
   (className) => alertDialog().description({ className }),
+  "AlertDialogDescription",
 );
 export const AlertDialogHeader = part("AlertDialogHeader", "header");
 export const AlertDialogTitle = rekaPart(

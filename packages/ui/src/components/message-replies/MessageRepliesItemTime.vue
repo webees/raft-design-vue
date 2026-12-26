@@ -11,7 +11,7 @@ const timeClass = computed(() => messageReplies().time({ className: attrs.class 
   <time
     v-bind="{ ...attrs, class: undefined }"
     :class="timeClass"
-    data-slot="message-replies-item-time"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-replies-item-time'"
   >
     <slot />
   </time>

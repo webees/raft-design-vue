@@ -10,6 +10,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { collectExportedTypes } from "./lib/exported-types.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const OUT = join(ROOT, "src/component-props.generated.ts");
@@ -25,12 +26,8 @@ const upstreamRoot =
 const check = process.argv.includes("--check");
 if (!upstreamRoot) {
   const message = "upstream snapshot missing; run `bun run sync:upstream`";
-  if (check) console.warn(`skipped props check: ${message}`);
-  else {
-    console.error(message);
-    process.exit(1);
-  }
-  process.exit(0);
+  console.error(message);
+  process.exit(1);
 }
 
 function exportedTypes(source) {
@@ -133,17 +130,25 @@ for (const folder of folders) {
 }
 
 const aliases = new Map();
-if (upstreamRoot && existsSync(upstreamRoot)) {
-  for (const name of await readdir(upstreamRoot)) {
-    const indexPath = join(upstreamRoot, name, "index.ts");
-    if (!existsSync(indexPath)) continue;
-    const wanted = exportedTypes(await readFile(indexPath, "utf8"));
-    for (const type of wanted) {
-      if (localTypes.has(type) || aliases.has(type) || !type.endsWith("Props")) continue;
-      const component = type.slice(0, -"Props".length);
-      const entry = localComponents.get(component);
-      if (entry) aliases.set(type, entry);
-    }
+if (!existsSync(upstreamRoot)) {
+  console.error("upstream component snapshot missing; run `bun run sync:upstream`");
+  process.exit(1);
+}
+const upstreamBarrels = [];
+for (const name of await readdir(upstreamRoot)) {
+  const indexPath = join(upstreamRoot, name, "index.ts");
+  if (existsSync(indexPath)) upstreamBarrels.push(indexPath);
+}
+if (upstreamBarrels.length === 0) {
+  console.error("upstream component barrels missing; run `bun run sync:upstream`");
+  process.exit(1);
+}
+for (const type of collectExportedTypes(upstreamBarrels)) {
+  if (localTypes.has(type) || aliases.has(type) || !type.endsWith("Props")) continue;
+  const component = type.slice(0, -"Props".length);
+  const entry = localComponents.get(component);
+  if (entry) {
+    aliases.set(type, entry);
   }
 }
 

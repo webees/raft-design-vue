@@ -32,4 +32,16 @@ describe("ToggleGroup", () => {
     expect(wrapper.vm.value).toBe("list");
     expect(items[1]?.attributes("aria-pressed")).toBe("true");
   });
+
+  it("lets callers override static part slots", () => {
+    const wrapper = mount(ToggleGroup, {
+      attrs: { "data-slot": "custom-group" },
+      slots: {
+        default: () =>
+          h(ToggleGroupItem, { value: "grid", "data-slot": "custom-item" }, () => "Grid"),
+      },
+    });
+    expect(wrapper.attributes("data-slot")).toBe("custom-group");
+    expect(wrapper.find("button").attributes("data-slot")).toBe("custom-item");
+  });
 });

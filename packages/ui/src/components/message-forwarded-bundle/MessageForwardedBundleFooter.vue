@@ -2,14 +2,18 @@
 import MessageEmbedFooter from "../message-embed/MessageEmbedFooter.vue";
 import { useForwardedBundleFold } from "./message-forwarded-bundle-fold";
 
-defineOptions({ name: "RaftMessageForwardedBundleFooter" });
+defineOptions({ name: "RaftMessageForwardedBundleFooter", inheritAttrs: false });
 
+const attrs = useAttrs();
 const fold = useForwardedBundleFold();
 const visible = computed(() => !fold?.auto || fold.foldable);
 </script>
 
 <template>
-  <MessageEmbedFooter v-if="visible" data-slot="message-forwarded-bundle-footer">
+  <MessageEmbedFooter
+    v-if="visible"
+    v-bind="attrs"
+  >
     <slot />
   </MessageEmbedFooter>
 </template>

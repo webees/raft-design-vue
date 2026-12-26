@@ -1,4 +1,4 @@
-import { ref, watch, type Ref } from "vue";
+import { onScopeDispose, ref, watch, type Ref } from "vue";
 
 /**
  * How long the located highlight lasts: `info-soft` at once, held 1.2s, faded
@@ -31,18 +31,22 @@ export function useLocated(request: Ref<LocatedRequest>, duration = LOCATED_MS):
       if (timer !== undefined) clearTimeout(timer);
       active.value = false;
       if (value == null) return;
-      let current = requestAnimationFrame(() => {
-        current = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
           active.value = true;
           timer = setTimeout(() => {
             active.value = false;
           }, duration);
         });
       });
-      frame = current;
     },
     { immediate: true, flush: "post" },
   );
+
+  onScopeDispose(() => {
+    cancelAnimationFrame(frame);
+    if (timer !== undefined) clearTimeout(timer);
+  });
 
   return active;
 }

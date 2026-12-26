@@ -4,7 +4,7 @@ import { tv } from "../../lib/tv";
 export const sidebarItemRecipe = tv({
   slots: {
     sidebarItem: [
-      "group/sidebar-item flex w-full items-center text-left",
+      "group/sidebar-item flex w-full items-center text-left select-none",
       listCell,
       "h-(--row-height) gap-2 rounded-none border-0 py-0",
       "supports-[overflow-clip-margin:2px]:[content-visibility:auto] [overflow-clip-margin:2px]",
@@ -42,6 +42,8 @@ export const sidebarItemRecipe = tv({
     ],
     sidebarItemMeta: [
       "ml-auto shrink-0",
+      "translate-y-[calc((0.692*var(--text-subhead)-0.759*1em)/2)] max-md:translate-y-[calc((0.692*var(--text-body)-0.759*1em)/2)]",
+      "group-data-[wrap=true]/sidebar-item:translate-y-0",
       "font-mono text-mono-meta font-normal tabular-nums text-foreground-hint",
       "group-data-active/sidebar-item:text-sticker-ink",
     ],
@@ -51,7 +53,7 @@ export const sidebarItemRecipe = tv({
       "has-[svg]:px-0",
       "[&_svg]:shrink-0 [&_svg]:translate-y-0",
       "size-5 min-w-5 rounded-sticker border-0 p-0",
-      "bg-you text-sticker-ink inset-ring-[1.5px] inset-ring-sticker-ink ring-[1.5px] ring-sticker-edge",
+      "select-none bg-you text-sticker-ink inset-ring inset-ring-sticker-ink ring ring-sticker-edge",
       "[&_svg]:size-[13px] [&_svg]:stroke-2",
     ],
     sidebarItemMetaIcon: [
@@ -65,13 +67,13 @@ export const sidebarItemRecipe = tv({
       "shrink-0",
       "h-5 min-w-5 items-center justify-center gap-0 rounded-sticker border-0 px-1.5 py-0",
       "data-[slot=sidebar-item-count]:px-1.5",
-      "bg-attention text-sticker-ink inset-ring-[1.5px] inset-ring-sticker-ink ring-[1.5px] ring-sticker-edge",
+      "bg-attention text-sticker-ink inset-ring inset-ring-sticker-ink ring ring-sticker-edge",
       "font-mono text-mono-meta font-bold tabular-nums tracking-normal",
     ],
     sidebarItemCountSeparator: ["mx-0.5 opacity-60"],
     sidebarItemThreadCount: [
-      "inline-flex items-center gap-0.5",
-      "[&>svg]:size-3 [&>svg]:shrink-0 [&>svg]:translate-y-0",
+      "inline-flex items-baseline gap-0.5",
+      "[&>svg]:size-3 [&>svg]:shrink-0 [&>svg]:translate-y-0 [&>svg]:self-center",
     ],
   },
   variants: {

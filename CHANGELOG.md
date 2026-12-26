@@ -3,6 +3,8 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Published package releases are also recorded in
+[`packages/ui/CHANGELOG.md`](./packages/ui/CHANGELOG.md).
 
 ## [Unreleased]
 
@@ -14,10 +16,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Native Vue drag engine with pointer, touch-hold and keyboard sensors,
   cross-list moves, announcements, lift and drop placeholders (no React
   `@dnd-kit` dependency).
-- Parity now reports 102 / 102 upstream components ported.
+- Parity now reports 116 / 116 upstream component directories ported, with
+  1037 public types exported.
 - Bun workspace, Vue 3 + Rsbuild/Rslib toolchain and MIT licensing.
 - Ported design-token and theme generation from the pinned upstream commit.
-- 71 Vue components: Button, TextLink, Spinner, Badge, Card, Avatar, Input,
+- The initial port covered 71 Vue components: Button, TextLink, Spinner, Badge,
+  Card, Avatar, Input,
   Field, Label, Separator, Skeleton, Text, Checkbox, Switch, RadioGroup,
   Textarea, Kbd, Status, Progress, InlineCode, CodeBlock, CopyableCode,
   Banner, EmptyState, IconTile, SaveStatus, ToggleGroup, Meter, FilterChip,
@@ -33,7 +37,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `d.ts` declarations generated with `vue-tsc`, normalized for strict consumers,
   and shipped with the package.
 - Rsbuild documentation site with component gallery, token browser, ten
-  themes, light/dark modes and a 183-document upstream design browser.
+  themes, light/dark modes and the upstream design browser.
 - Tailwind CSS v4 is compiled into the docs bundle through
   `@tailwindcss/postcss`, so the gallery and the published package share the
   same utility output.

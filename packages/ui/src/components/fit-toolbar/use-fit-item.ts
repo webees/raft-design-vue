@@ -10,19 +10,41 @@ import {
   type VNode,
 } from "vue";
 
-import { useFitToolbar, type FitStep, type FitSteps } from "./fit-toolbar-context";
+import {
+  useFitToolbar,
+  type FitItemRegistration,
+  type FitStep,
+  type FitSteps,
+} from "./fit-toolbar-context";
 
-export type FitItemOptions = FitSteps & {
+export type FitItemOptions = {
+  [K in FitStep]?: MaybeRefOrGetter<number | undefined>;
+} & {
   /** What the item is in More's menu while it is there. */
   moreItem?: MaybeRefOrGetter<VNode | undefined>;
 };
 
-export function useFitItem({ moreItem: moreItemSource, ...steps }: FitItemOptions = {}) {
+export function useFitItem(options: FitItemOptions = {}) {
   const context = useFitToolbar();
   const id = `fit-${useId()}`;
   const element = ref<HTMLElement | null>(null);
-  const moreItem = () => toValue(moreItemSource);
-  const registry = { id, steps, moreItem: moreItem(), element: element.value };
+  const steps = computed<FitSteps>(() => ({
+    wrap: toValue(options.wrap),
+    collapse: toValue(options.collapse),
+    more: toValue(options.more),
+    label: toValue(options.label),
+    plus: toValue(options.plus),
+    tags: toValue(options.tags),
+  }));
+  const moreItem = () => toValue(options.moreItem);
+  const registry: FitItemRegistration = {
+    id,
+    get steps() {
+      return steps.value;
+    },
+    moreItem: moreItem(),
+    element: element.value,
+  };
 
   onMounted(() => {
     registry.element = element.value;
@@ -37,9 +59,10 @@ export function useFitItem({ moreItem: moreItemSource, ...steps }: FitItemOption
     registry.moreItem = item;
     context.touch(id);
   });
+  watch(steps, () => context.requestMeasure());
 
   const declared = computed(() =>
-    Object.entries(steps)
+    Object.entries(steps.value)
       .filter(([, order]) => order !== undefined)
       .map(([step, order]) => `${step}:${order}`)
       .join(" "),

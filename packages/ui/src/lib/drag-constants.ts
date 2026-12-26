@@ -12,12 +12,13 @@ export const DRAG_AUTO_SCROLL_ZONE_PX = 48;
 /** A drag settling (motion.md, `motion-drag-settle-*`). */
 export const DRAG_SETTLE = { duration: 160, easing: "cubic-bezier(0.25, 1, 0.5, 1)" } as const;
 
-/** Siblings slide apart to open the place with the same token. */
+/** Siblings slide apart to open the place with the same token. @alias DRAG_SETTLE */
 export const DRAG_SIBLING_TRANSITION = DRAG_SETTLE;
 
 /**
  * Drop: the copy glides into its place. Cancel: it glides back home. While
  * it glides, the item it will become stays hidden, then appears there.
+ * @alias DRAG_SETTLE
  */
 export const DROP_GLIDE = DRAG_SETTLE;
 

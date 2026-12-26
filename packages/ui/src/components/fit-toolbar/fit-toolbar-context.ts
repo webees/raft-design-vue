@@ -1,6 +1,6 @@
 import { inject, provide, type InjectionKey, type VNode } from "vue";
 
-export type FitStep = "label" | "more" | "collapse" | "wrap" | "plus";
+export type FitStep = "tags" | "label" | "more" | "collapse" | "wrap" | "plus";
 export type FitSteps = Partial<Record<FitStep, number>>;
 
 export interface FitItemRegistration {

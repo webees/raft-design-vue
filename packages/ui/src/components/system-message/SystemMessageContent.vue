@@ -13,7 +13,7 @@ const rootClass = computed(() =>
 
 const resolvedTitle = computed(() => {
   const children = slots.default?.();
-  if (props.title) return props.title;
+  if (props.title !== undefined) return props.title;
   if (children?.length !== 1) return undefined;
   const child = children[0];
   if (typeof child === "string") return child;
@@ -28,7 +28,7 @@ const resolvedTitle = computed(() => {
 <template>
   <span
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="system-message-item-content"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'system-message-item-content'"
     :title="resolvedTitle"
     :class="rootClass"
   >

@@ -13,6 +13,10 @@ tokens, CSS foundation and design docs with the MIT notice preserved.
 
 ### Site artifacts
 
+These hashed URLs were seen during the initial investigation; they may
+later be redeployed or removed, so treat them as dated evidence rather than
+stable references.
+
 - `https://raft.build/assets/main-77yWH4V8.css` (~683 KB) contains
   `@layer properties|theme|base|components|utilities`, `--tw-*` variables and
   the `--color-brutal-*` palette — the fingerprint of compiled Tailwind v4.
@@ -26,7 +30,8 @@ tokens, CSS foundation and design docs with the MIT notice preserved.
 
 - `botiverse/raft-design`: MIT, default branch `main`, described as
   "guidelines, design tokens and raft-ui".
-- `packages/ui/package.json`: `@botiverse/raft-ui@0.102.3`, MIT, depending on
+- `packages/ui/package.json` at the pinned upstream commit:
+  `@botiverse/raft-ui@0.120.6`, MIT, depending on
   `@base-ui/react`, `class-variance-authority`, `tailwind-merge`,
   `lucide-react` and `@dnd-kit/*`.
 - `npm raft-ui@0.6.0` points at `botiverse/rui`, which GitHub redirects (301)
@@ -70,10 +75,10 @@ Directly reusable:
   scale.
 - Interaction, accessibility and state specifications from the design docs.
 
-Not reusable:
+Not licensed for unrestricted reuse:
 
 - React component source from `@botiverse/raft-ui` (runtime and JSX are bound
-  to React/Base UI).
+  to React/Base UI and was ported rather than copied).
 - Raft logo, Agent sprites, reaction artwork and other brand assets.
 - Private or unpublished upstream fonts and images.
 
@@ -82,15 +87,17 @@ How this repository handles it:
 - Components are rewritten with Vue 3 + Reka UI instead of forking React code.
 - Tokens and base CSS are synced by `tooling/upstream` with the source commit
   and a SHA-256 manifest, so upstream changes stay traceable.
-- Brand assets never enter the published package; `NOTICE.md` records the
-  upstream MIT license and the asset exception.
+- Compatibility-named `RaftLogo`, `RaftWordmark` and `OtterIndicator` components
+  use original neutral artwork authored for this port under the repository MIT
+  license. Upstream Raft logo, Otter illustration, Agent sprite and reaction
+  artwork files are not shipped; `NOTICE.md` records that boundary.
 
 ## Risks
 
-- Upstream moves fast (currently 0.102.x); component APIs and tokens can
-  change, so keep running `bun run sync:upstream` and the parity manifest.
-- Tailwind v4 is a hard requirement; consumers on v3 need a separate
-  compatibility build.
+- Upstream moves fast (the pinned snapshot is 0.120.6); component APIs and
+  tokens can change, so always check the lock file and parity manifest.
+- Tailwind CSS v4 is required only when compiling a custom entry. Consumers of
+  the shipped `styles.css` do not need Tailwind installed.
 - Copying upstream CSS requires keeping the MIT notice; brand assets are not
   MIT.
 - `raft-ui` is open source at the license level, not an open contribution

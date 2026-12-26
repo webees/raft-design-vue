@@ -1,14 +1,18 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 
+import { collectModuleExports } from "../../../packages/ui/scripts/lib/exported-types.mjs";
+import { INTENTIONAL_UPSTREAM_EXCLUSIONS } from "./exclusions";
 import {
   SPEC_DIR,
   WORK_DIR,
+  MANIFEST_PATH,
   LOCK_PATH,
   ROOT,
   readJson,
   rel,
   walk,
+  type ComponentManifest,
   type UpstreamLock,
 } from "./shared";
 
@@ -17,6 +21,7 @@ const upstreamRoot = join(
   `raft-design-${readJson<UpstreamLock>(LOCK_PATH).commit}/packages/ui/src`,
 );
 const upstreamComponents = join(upstreamRoot, "components");
+const manifest = readJson<ComponentManifest>(MANIFEST_PATH);
 
 if (!existsSync(upstreamRoot)) {
   console.error(
@@ -32,31 +37,6 @@ const isFixture = (file: string) =>
   /\.(?:test-fixture|test-scenes|parity\.[^.]+)\./.test(basename(file)) ||
   file.endsWith("provenance.json");
 
-/**
- * React-only plumbing whose behavior lives inline in the Vue component instead
- * of a one-to-one file. Keep this list explicit: a new upstream file must be
- * either ported or added here with a reason, never silently ignored.
- */
-const STRUCTURAL_EQUIVALENTS: Record<string, string[]> = {
-  // React ref-object bridge; the Vue port uses `use-scrollbars` directly.
-  "scroll-area": ["gutters-binding.ts"],
-  // Every entry below is implemented inline in VirtualList.vue:
-  // columns (`ItemColumns`), the exposed imperative API (`VirtualListContext`),
-  // React closure/memo helpers, and the shared ResizeObserver.
-  "virtual-list": [
-    "ItemColumns.tsx",
-    "VirtualListContext.ts",
-    "hooks/use-memo-with-previous.ts",
-    "hooks/use-layout-effect-with-previous.ts",
-    "hooks/use-event-callback.ts",
-    "hooks/use-latest-ref.ts",
-    "hooks/use-non-passive-wheel.ts",
-    "hooks/use-keyboard-scroll.ts",
-    "hooks/use-non-virtual-content-resize.ts",
-    "resize-observer/ResizeObserverWrapper.tsx",
-    "resize-observer/resize-observer-delegate.ts",
-  ],
-};
 const localCorpus = walk(join(SPEC_DIR), (file) => /\.(vue|ts)$/.test(file) && !isTest(file))
   .map(read)
   .join("\n");
@@ -242,7 +222,15 @@ const components = walk(upstreamComponents, (file) => !isTest(file) && !isDoc(fi
         .split("/")[0]!,
   )
   .filter((name, index, all) => all.indexOf(name) === index)
+  .filter((name) => manifest.components[name]?.status === "ported")
   .sort();
+
+const indexExports = collectModuleExports(
+  components.flatMap((component) => [
+    join(upstreamComponents, component, "index.ts"),
+    join(SPEC_DIR, "components", component, "index.ts"),
+  ]),
+);
 
 const rows: Row[] = [];
 
@@ -255,10 +243,10 @@ for (const component of components) {
   const localSource = localSources(localDir);
   const variantSource = localVariantSources(localDir);
 
-  const upstreamIndex = read(join(upstreamDir, "index.ts"));
-  const localIndex = read(join(localDir, "index.ts"));
-  const localExports = exportNames(`${localIndex}\n${localSource}`);
-  const missingExports = [...exportNames(upstreamIndex)].filter(
+  const upstreamIndex = join(upstreamDir, "index.ts");
+  const localIndex = join(localDir, "index.ts");
+  const localExports = new Set(indexExports.get(localIndex)?.values);
+  const missingExports = (indexExports.get(upstreamIndex)?.values ?? []).filter(
     (name) => !name.endsWith("Props") && !localExports.has(name),
   );
 
@@ -299,7 +287,7 @@ for (const component of components) {
   }
 
   const missingFiles = missingLocalFiles(upstreamDir, localDir).filter(
-    (file) => !STRUCTURAL_EQUIVALENTS[component]?.includes(file),
+    (file) => !INTENTIONAL_UPSTREAM_EXCLUSIONS[component]?.includes(file),
   );
 
   if (

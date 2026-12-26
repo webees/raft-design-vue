@@ -17,7 +17,7 @@ const popupAttrs = computed(() => omitAttrs(attrs, "class"));
 </script>
 
 <template>
-  <div v-bind="popupAttrs" data-slot="popover-content" :data-size="size()" :class="popupClass">
+  <div data-slot="popover-content" :data-size="size()" v-bind="popupAttrs" :class="popupClass">
     <slot />
   </div>
 </template>

@@ -5,13 +5,12 @@ export const searchEntity = tv({
   slots: {
     entity: [
       "flex min-w-0 w-full items-center gap-3 text-left",
-      "rounded-none border-0 py-3 text-foreground",
-      "md:pointer-fine:py-2",
-      "pointer-coarse:min-h-14 pointer-coarse:py-2",
+      "rounded-none border-0 text-foreground",
+      "min-h-list-row py-list-row-inset",
       listCell,
       listCellStates,
       "disabled:cursor-default",
-      "data-[selected=true]:before:bg-brand-soft",
+      "data-[selected=true]:before:bg-brand-soft data-[selected=true]:selection-on-brand",
       listCellFocus,
     ],
     entityLeading: ["relative flex shrink-0"],

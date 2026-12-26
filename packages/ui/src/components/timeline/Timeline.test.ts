@@ -78,4 +78,30 @@ describe("Timeline", () => {
     expect(wrapper.find("[data-slot='timeline-item-icon']").exists()).toBe(true);
     expect(wrapper.find("[data-slot='timeline-item-marker']").exists()).toBe(false);
   });
+
+  it("lets callers override default slot markers and keeps merged styles", () => {
+    const wrapper = mount(Timeline, {
+      props: { iconSize: 18 },
+      attrs: {
+        "data-slot": "custom-timeline",
+        style: { color: "red" },
+      },
+      slots: {
+        default: () =>
+          h(TimelineItem, {
+            taskStatus: "done",
+            "data-slot": "custom-item",
+            "data-task-status": "custom",
+            style: { marginTop: "2px" },
+          }),
+      },
+    });
+    const root = wrapper.get('[data-slot="custom-timeline"]');
+    expect(root.attributes("style")).toContain("color: red");
+    expect(root.attributes("style")).toContain("--r-timeline-custom-icon-size: 18px");
+    const item = wrapper.get('[data-slot="custom-item"]');
+    expect(item.attributes("data-task-status")).toBe("custom");
+    expect(item.attributes("style")).toContain("margin-top: 2px");
+    expect(item.attributes("style")).toContain("--r-timeline-custom-color");
+  });
 });

@@ -3,19 +3,19 @@ import { tv } from "../../lib/tv";
 export const tooltip = tv({
   slots: {
     trigger: ["select-none"],
+    positioner: [
+      "isolate z-popup pointer-events-none outline-none",
+      "data-anchor-hidden:invisible",
+    ],
     content: [
-      "pointer-events-none relative isolate z-popup inline-block max-w-[min(20rem,var(--available-width,20rem))] min-w-0 px-2.5 py-1",
+      "pointer-events-none relative inline-block max-w-[min(20rem,var(--available-width,20rem))] min-w-0 px-2.5 py-1",
       "origin-(--transform-origin) outline-none",
-      "starting:scale-[0.97] starting:opacity-0",
-      "data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0",
-      "data-[ending-style]:scale-[0.99] data-[ending-style]:opacity-0",
       "transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]",
-      "data-[state=delayed-open]:scale-[0.97] data-[state=delayed-open]:opacity-0",
-      "data-[state=instant-open]:scale-[0.97] data-[state=instant-open]:opacity-0",
-      "data-[state=closed]:scale-[0.99] data-[state=closed]:opacity-0",
-      "data-[instant]:transition-none",
+      "data-starting-style:scale-[0.97] data-starting-style:opacity-0",
+      "data-ending-style:scale-[0.99] data-ending-style:opacity-0",
+      "data-instant:transition-none",
       "motion-reduce:transition-none",
-      "rounded-chip bg-layer-hud text-foreground-on-hud",
+      "rounded-chip bg-layer-hud text-foreground-on-hud selection-on-dark select-none",
       "font-sans font-medium",
       "shadow-float",
       "has-data-[slot=kbd]:py-1 has-data-[slot=kbd]:pr-2.5",
@@ -42,6 +42,10 @@ export const tooltip = tv({
     ],
   },
   variants: {
+    longPress: {
+      true: { trigger: ["[&:not(a[href])]:[-webkit-touch-callout:none]"] },
+      false: {},
+    },
     hasLeadingIcon: {
       true: {
         body: ["flex items-center gap-x-1.5"],
@@ -50,6 +54,7 @@ export const tooltip = tv({
     },
   },
   defaultVariants: {
+    longPress: false,
     hasLeadingIcon: false,
   },
 });

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cn } from "../../lib/cn";
 import { composerAttachment } from "./composer-attachment.recipe";
 
 defineOptions({ name: "RaftComposerAttachmentUploadProgressBar", inheritAttrs: false });
@@ -19,10 +18,10 @@ const indicatorClasses = computed(() =>
 
 <template>
   <span
-    v-bind="attrs"
     aria-hidden="true"
-    :class="classes"
     data-slot="composer-attachment-upload-progress-bar"
+    v-bind="attrs"
+    :class="classes"
   >
     <span
       :class="indicatorClasses"

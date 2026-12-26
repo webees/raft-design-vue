@@ -1,15 +1,15 @@
 export {
-  PopoverActions,
   PopoverAnchor,
   PopoverBackdrop,
-  PopoverBody,
   PopoverDescription,
   PopoverHeader,
   PopoverSeparator,
-  PopoverTitle,
   PopoverViewport,
 } from "./parts";
-export { default as Popover } from "./Popover.vue";
+export { default as PopoverActions } from "./PopoverActions.vue";
+export { default as PopoverBody } from "./PopoverBody.vue";
+export { default as PopoverTitle } from "./PopoverTitle.vue";
+export { Popover } from "./Popover";
 export { default as PopoverArrow } from "./PopoverArrow.vue";
 export { default as PopoverClose } from "./PopoverClose.vue";
 export { default as PopoverContent } from "./PopoverContent.vue";

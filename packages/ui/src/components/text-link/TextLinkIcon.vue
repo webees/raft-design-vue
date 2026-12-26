@@ -23,6 +23,6 @@ const attrs = useAttrs();
       class="size-[0.857em]"
       :stroke-width="2"
     />
-    <span v-if="props.label" class="sr-only"> {{ props.label }}</span>
+    <span v-if="props.label" class="sr-only">{{ ` ${props.label}` }}</span>
   </span>
 </template>

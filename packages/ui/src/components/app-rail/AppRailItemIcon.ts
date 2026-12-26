@@ -1,9 +1,4 @@
-import { createPrimitivePart } from "../../lib/create-primitive-part";
+import { recipePartFactory } from "../../lib/slot-part";
 import { appRail } from "./app-rail.variants";
 
-export const AppRailItemIcon = createPrimitivePart(
-  "RaftAppRailItemIcon",
-  "app-rail-item-icon",
-  (className) => appRail().itemIcon({ class: className }),
-  "span",
-);
+export const AppRailItemIcon = recipePartFactory(appRail)("AppRailItemIcon", "itemIcon", "span");

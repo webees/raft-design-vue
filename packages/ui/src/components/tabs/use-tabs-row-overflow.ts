@@ -1,8 +1,7 @@
 import {
   nextTick,
   onBeforeUnmount,
-  onMounted,
-  ref,
+  shallowRef,
   toValue,
   watch,
   type MaybeRefOrGetter,
@@ -10,100 +9,44 @@ import {
 } from "vue";
 
 import { toElement } from "../../lib/dom";
+import { ownerWindow } from "../../lib/owner-window";
+import { useOverflowEdges } from "../../lib/overflow-edges";
 
-const EDGE = 1;
-
-const resolveElement = toElement;
+function revealActiveTab(row: HTMLElement) {
+  const active = row.querySelector<HTMLElement>("[data-slot=tabs-tab][data-active]");
+  if (!active || row.scrollWidth <= row.clientWidth) return;
+  const inset = parseFloat(ownerWindow(row).getComputedStyle(row).paddingLeft) || 0;
+  const left = active.offsetLeft - inset;
+  const right = active.offsetLeft + active.offsetWidth + inset - row.clientWidth;
+  if (left < row.scrollLeft) row.scrollLeft = left;
+  else if (right > row.scrollLeft) row.scrollLeft = right;
+}
 
 export function useTabsRowOverflow(
-  listRef: Ref<unknown>,
+  _listRef: Ref<unknown>,
   activeValue: Ref<unknown>,
   enabled: MaybeRefOrGetter<boolean> = true,
+  wheel: MaybeRefOrGetter<boolean> = true,
 ) {
-  const overflowStart = ref(false);
-  const overflowEnd = ref(false);
-  let observer: ResizeObserver | undefined;
-  let mutations: MutationObserver | undefined;
-
-  const isEnabled = () => toValue(enabled);
-
-  function measure() {
-    const list = resolveElement(listRef.value);
-    if (!list) return;
-    const max = list.scrollWidth - list.clientWidth;
-    overflowStart.value = list.scrollLeft > EDGE;
-    overflowEnd.value = max > EDGE && list.scrollLeft < max - EDGE;
-  }
-
-  function revealActive() {
-    const list = resolveElement(listRef.value);
-    if (!list) return;
-    if (list.scrollWidth <= list.clientWidth) return;
-    const active = list.querySelector<HTMLElement>("[data-slot='tabs-tab'][data-active]");
-    if (!active) return;
-    const inset = parseFloat(getComputedStyle(list).paddingLeft) || 0;
-    const left = active.offsetLeft - inset;
-    const right = active.offsetLeft + active.offsetWidth + inset - list.clientWidth;
-    if (left < list.scrollLeft) list.scrollLeft = left;
-    else if (right > list.scrollLeft) list.scrollLeft = right;
-  }
-
-  function onWheel(event: WheelEvent) {
-    const list = resolveElement(listRef.value);
-    if (!list) return;
-    if (list.scrollWidth <= list.clientWidth + EDGE) return;
-    if (event.deltaX !== 0) return;
-    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-    list.scrollLeft += event.deltaY;
-    event.preventDefault();
-    measure();
-  }
-
-  onMounted(() => {
-    if (!isEnabled()) return;
-    revealActive();
-    measure();
-    const list = resolveElement(listRef.value);
-    if (!list) return;
-    if (typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(measure);
-      observer.observe(list);
-    }
-    if (typeof MutationObserver !== "undefined") {
-      mutations = new MutationObserver(() => {
-        revealActive();
-        measure();
-      });
-      mutations.observe(list, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["data-active"],
-      });
-    }
+  const row = shallowRef<HTMLElement | null>(null);
+  const attachElement = useOverflowEdges<HTMLElement>({
+    enabled,
+    wheel,
+    onChange: revealActiveTab,
   });
-
-  onBeforeUnmount(() => {
-    observer?.disconnect();
-    mutations?.disconnect();
-  });
-
+  const attach = (value: unknown) => {
+    const element = toElement(value);
+    row.value = element;
+    attachElement(element);
+  };
   watch(
-    () => activeValue.value,
+    activeValue,
     () => {
-      if (!isEnabled()) return;
-      nextTick(() => {
-        revealActive();
-        measure();
-      });
+      if (!toValue(enabled)) return;
+      nextTick(() => row.value && revealActiveTab(row.value));
     },
     { flush: "post" },
   );
-
-  return {
-    overflowStart,
-    overflowEnd,
-    measure,
-    onWheel,
-  };
+  onBeforeUnmount(() => attach(null));
+  return attach;
 }

@@ -20,9 +20,12 @@ export function useSelectItemParts() {
 }
 
 export type SelectItemLabel = string | number;
-export type SelectItems =
-  | Record<string, SelectItemLabel>
-  | readonly { label?: SelectItemLabel; items?: readonly { label?: SelectItemLabel }[] }[];
+export interface SelectItemEntry {
+  label?: SelectItemLabel;
+  value?: string | number | bigint | Record<string, unknown>;
+  items?: readonly SelectItemEntry[];
+}
+export type SelectItems = Record<string, SelectItemLabel> | readonly SelectItemEntry[];
 
 export function provideSelectChrome(chrome: Ref<SelectChrome>) {
   provide(SELECT_CHROME_KEY, chrome);
@@ -48,14 +51,18 @@ export function useSelectItems() {
   return inject(SELECT_ITEMS_KEY, { value: undefined } as Ref<SelectItems | undefined>);
 }
 
+/** The items flattened into value/label records for closed-trigger typeahead. */
+export function selectItemEntries(items: SelectItems | undefined): SelectItemEntry[] {
+  if (items == null) return [];
+  if (!Array.isArray(items)) {
+    return Object.entries(items).map(([value, label]) => ({ value, label }));
+  }
+  return items.flatMap((entry) => (Array.isArray(entry.items) ? [...entry.items] : [entry]));
+}
+
 /** Every label in `items`, groups flattened: what a `fit` trigger may show. */
 export function selectItemLabels(items: SelectItems | undefined): SelectItemLabel[] {
-  if (items == null) return [];
-  if (!Array.isArray(items)) return Object.values(items);
-  return (
-    items as readonly { label?: SelectItemLabel; items?: readonly { label?: SelectItemLabel }[] }[]
-  )
-    .flatMap((entry) => (Array.isArray(entry.items) ? entry.items : [entry]))
+  return selectItemEntries(items)
     .map((item) => item.label)
     .filter((label): label is SelectItemLabel => label != null);
 }

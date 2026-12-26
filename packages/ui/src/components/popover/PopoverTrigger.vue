@@ -23,9 +23,9 @@ const triggerAttrs = computed(() => omitAttrs(attrs, "class"));
 
 <template>
   <PopoverTrigger
-    v-bind="triggerAttrs"
     :as-child="asChild"
     data-slot="popover-trigger"
+    v-bind="triggerAttrs"
     :class="triggerClass"
   >
     <slot />

@@ -1,6 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { findPopupAnchor, resolvePopupAnchor, sheetPopupBoundary } from "./popup-boundary";
+import {
+  findPopupAnchor,
+  isVisualViewportPanned,
+  resolvePopupAnchor,
+  sheetPopupBoundary,
+} from "./popup-boundary";
 
 const rect = (top: number, bottom: number) => ({
   top,
@@ -24,6 +29,20 @@ describe("resolvePopupAnchor", () => {
     expect(resolvePopupAnchor({ current: element })).toBe(element);
     expect(resolvePopupAnchor(() => element)).toBe(element);
     expect(resolvePopupAnchor(null)).toBeNull();
+  });
+});
+
+describe("isVisualViewportPanned", () => {
+  it("needs a WebKit visual viewport that is offset", () => {
+    expect(isVisualViewportPanned(undefined)).toBe(false);
+    expect(isVisualViewportPanned(window)).toBe(false);
+    vi.stubGlobal("CSS", { supports: () => true });
+    const visualViewport = { offsetLeft: 0, offsetTop: 120 };
+    const view = { visualViewport } as unknown as Window;
+    expect(isVisualViewportPanned(view)).toBe(true);
+    visualViewport.offsetTop = 0;
+    expect(isVisualViewportPanned(view)).toBe(false);
+    vi.unstubAllGlobals();
   });
 });
 

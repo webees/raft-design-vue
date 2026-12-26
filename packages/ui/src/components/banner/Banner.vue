@@ -31,12 +31,12 @@ function emitClose() {
   <Primitive
     :as="as ?? 'div'"
     :as-child="asChild"
-    v-bind="{ ...attrs, class: undefined }"
     :class="rootClass"
     :data-size="size"
     :data-status="status"
     :role="role"
     data-slot="banner"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot :close="emitClose" />
   </Primitive>

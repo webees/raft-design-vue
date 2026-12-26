@@ -5,6 +5,7 @@ import {
   CardFooter,
   CardHeader,
   CardLeading,
+  CardSubtitle,
   CardTitle,
   CardTrailing,
 } from "./parts";
@@ -14,6 +15,7 @@ export const Card = Object.assign(CardRoot, {
   Title: CardTitle,
   Leading: CardLeading,
   Description: CardDescription,
+  Subtitle: CardSubtitle,
   Trailing: CardTrailing,
   Content: CardContent,
   Footer: CardFooter,
@@ -25,6 +27,7 @@ export {
   CardTitle,
   CardLeading,
   CardDescription,
+  CardSubtitle,
   CardTrailing,
   CardContent,
   CardFooter,

@@ -1,4 +1,5 @@
 import { onBeforeUnmount, watch, type Ref } from "vue";
+import { ownerWindow } from "../../lib/owner-window";
 
 const PRESETS = new Set(["xs", "sm", "md", "lg", "xl", "2xl"]);
 
@@ -11,25 +12,28 @@ function lengthToPx(value: string, container: Element): number | undefined {
   if (!match) return undefined;
   const amount = Number(match[1]);
   if (match[2] === "px") return amount;
-  const fontOf = match[2] === "rem" ? document.documentElement : container;
-  return amount * Number.parseFloat(getComputedStyle(fontOf).fontSize);
+  const view = ownerWindow(container);
+  const fontOf = match[2] === "rem" ? view.document.documentElement : container;
+  return amount * Number.parseFloat(view.getComputedStyle(fontOf).fontSize);
 }
 
 function queryContainerOf(track: HTMLElement): HTMLElement | null {
+  const view = ownerWindow(track);
   for (let el = track.parentElement; el; el = el.parentElement) {
-    if (getComputedStyle(el).containerType !== "normal") return el;
+    if (view.getComputedStyle(el).containerType !== "normal") return el;
   }
   return track.parentElement;
 }
 
 function contentInlineSize(el: HTMLElement): number {
-  const style = getComputedStyle(el);
+  const style = ownerWindow(el).getComputedStyle(el);
   return (
     el.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight)
   );
 }
 
 function labelsFit(track: HTMLElement): boolean {
+  const view = ownerWindow(track);
   const iconsOnly = track.hasAttribute("data-icons-only");
   if (iconsOnly) track.removeAttribute("data-icons-only");
   const segments = Array.from(
@@ -37,7 +41,7 @@ function labelsFit(track: HTMLElement): boolean {
   );
   let fits = true;
   if (segments.length > 0) {
-    const style = getComputedStyle(track);
+    const style = view.getComputedStyle(track);
     const needed =
       segments[segments.length - 1]!.getBoundingClientRect().right -
       segments[0]!.getBoundingClientRect().left +
@@ -81,7 +85,9 @@ export function useTrackFit(
     [track, iconsOnlyBelow],
     ([element, mode]) => {
       stop();
-      if (!element || typeof ResizeObserver === "undefined" || mode === undefined) {
+      const view = element ? ownerWindow(element) : null;
+      const ResizeObserverCtor = view?.ResizeObserver;
+      if (!element || !view || typeof ResizeObserverCtor !== "function" || mode === undefined) {
         if (element) element.removeAttribute("data-icons-only");
         overflowing.value = false;
         return;
@@ -104,7 +110,7 @@ export function useTrackFit(
         overflowing.value = element.scrollWidth - element.clientWidth > 1;
       };
       const schedule = () => {
-        if (frame === 0) frame = requestAnimationFrame(measure);
+        if (frame === 0) frame = view.requestAnimationFrame(measure);
       };
       const fitIcons = () => {
         if (!measured) return;
@@ -122,7 +128,7 @@ export function useTrackFit(
         fitIcons();
         schedule();
       };
-      const resize = new ResizeObserver(update);
+      const resize = new ResizeObserverCtor(update);
       const observeAll = () => {
         resize.disconnect();
         resize.observe(element);
@@ -133,7 +139,7 @@ export function useTrackFit(
         }
       };
       observeAll();
-      const mutation = new MutationObserver(() => {
+      const mutation = new view.MutationObserver(() => {
         observeAll();
         update();
       });
@@ -144,12 +150,12 @@ export function useTrackFit(
         attributeFilter: ["data-state"],
       });
       if (reference) mutation.observe(reference, { childList: true });
-      const fonts = typeof document === "undefined" ? undefined : document.fonts;
+      const fonts = view.document.fonts;
       fonts?.addEventListener("loadingdone", update);
       fitIcons();
       measure();
       cleanup = () => {
-        if (frame !== 0) cancelAnimationFrame(frame);
+        if (frame !== 0) view.cancelAnimationFrame(frame);
         resize.disconnect();
         mutation.disconnect();
         fonts?.removeEventListener("loadingdone", update);

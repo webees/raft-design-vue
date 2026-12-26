@@ -12,17 +12,23 @@ Not affiliated with Botiverse.
 | [Getting started](./getting-started.md)         | Install, render, theme, SSR and Tailwind setup                   |
 | [Architecture](./architecture.md)               | Monorepo layout, build pipeline, auto-import, tooling            |
 | [Upstream sync](./upstream-sync.md)             | Pinned upstream, sync workflow, parity rules, known differences  |
-| [Parity baseline](./parity.md)                  | Coverage numbers, audit method, component groups                 |
+| [Parity baseline](./parity.md)                  | Audit method, re-measurement commands, component groups          |
 | [Raft CSS analysis](./upstream-css-analysis.md) | What raft.build uses, whether raft-ui is reusable, licensing     |
 | [Contributing](../../CONTRIBUTING.md)           | Local setup, porting rules, quality gates, DCO                   |
+| [Code of Conduct](../../CODE_OF_CONDUCT.md)     | Community standards and private reporting                        |
 | [Security](../../SECURITY.md)                   | Supported versions and reporting                                 |
 | [ADR 0001](./adr/0001-upstream-sync.md)         | Why upstream is pinned and only canonical inputs are synced      |
 | [ADR 0002](./adr/0002-typescript-declarations.md) | Why declaration output is normalized for strict consumers      |
+| [ADR 0003](./adr/0003-bun-rslib-rsbuild.md)     | Why Bun, Rslib, and Rsbuild have separate responsibilities        |
+| [ADR 0004](./adr/0004-reka-tailwind-variants.md) | Why Reka UI and Tailwind recipes back the Vue components        |
+| [ADR 0005](./adr/0005-browser-static-quality.md) | Why Biome, Vitest, and Chromium evidence are required           |
+| [ADR 0006](./adr/0006-changesets-npm-provenance.md) | Why Changesets keeps a narrowly scoped npm publish exception   |
 
 ## Project facts
 
-- Vue 3.5, Reka UI, Tailwind CSS v4, Rslib, Bun 1.4
+- Vue 3.5, Reka UI, Tailwind CSS v4, Rslib, Bun 1.4.4
 - Biome for linting and formatting; no ESLint or Prettier
 - Vue APIs are auto-imported in `.vue` files (`src/auto-imports.d.ts`)
-- `bun run verify` is the single gate: parity, docs links, Biome, types,
-  API surface, props snapshot, tests, library build and consumer types
+- `bun run verify` is the single gate: parity, upstream audit, docs links,
+  static audit, Biome, types, API surface, props snapshot, unit and browser
+  tests, library build and consumer types

@@ -1,7 +1,7 @@
 {
   "repository": "botiverse/raft-design",
-  "commit": "c7045d63f72c5c7cac06685415323948e5a32f15",
-  "generatedAt": "2026-11-19T03:58:23.970Z",
+  "commit": "61476ba9ecef079d3ba1a47956a5465dac3f6f0a",
+  "generatedAt": "2026-12-24T16:08:41.061Z",
   "components": {
     "activity-inbox": {
       "status": "ported",
@@ -512,6 +512,76 @@
       "status": "ported",
       "upstreamPath": "packages/ui/src/components/workspace-button",
       "localPath": "packages/ui/src/components/workspace-button"
+    },
+    "filter-menu": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/filter-menu",
+      "localPath": "packages/ui/src/components/filter-menu"
+    },
+    "page-loading-line": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/page-loading-line",
+      "localPath": "packages/ui/src/components/page-loading-line"
+    },
+    "pane": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/pane",
+      "localPath": "packages/ui/src/components/pane"
+    },
+    "pane-drop-overlay": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/pane-drop-overlay",
+      "localPath": "packages/ui/src/components/pane-drop-overlay"
+    },
+    "pane-grid": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/pane-grid",
+      "localPath": "packages/ui/src/components/pane-grid"
+    },
+    "panel-stack": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/panel-stack",
+      "localPath": "packages/ui/src/components/panel-stack"
+    },
+    "quote": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/quote",
+      "localPath": "packages/ui/src/components/quote"
+    },
+    "scrubber": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/scrubber",
+      "localPath": "packages/ui/src/components/scrubber"
+    },
+    "site-domain": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/site-domain",
+      "localPath": "packages/ui/src/components/site-domain"
+    },
+    "tab": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/tab",
+      "localPath": "packages/ui/src/components/tab"
+    },
+    "tab-bar": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/tab-bar",
+      "localPath": "packages/ui/src/components/tab-bar"
+    },
+    "tag-filter": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/tag-filter",
+      "localPath": "packages/ui/src/components/tag-filter"
+    },
+    "timecode": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/timecode",
+      "localPath": "packages/ui/src/components/timecode"
+    },
+    "video-controls": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/video-controls",
+      "localPath": "packages/ui/src/components/video-controls"
     }
   }
 }

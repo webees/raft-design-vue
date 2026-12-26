@@ -30,9 +30,15 @@ Examples of unacceptable behaviour:
 This project adopts the
 [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
 Instances of abusive, harassing or otherwise unacceptable behaviour may be
-reported to the maintainers through the security contact described in
-`SECURITY.md`. All complaints will be reviewed and investigated promptly and
-fairly. Maintainers will respect the privacy and security of the reporter.
+reported privately to the maintainers through GitHub's **Security → Report a
+vulnerability** channel, beginning the report with “Code of Conduct”. All
+complaints will be reviewed and investigated promptly and fairly. Maintainers
+will respect the privacy and security of the reporter.
+
+If the private form is unavailable, open a public issue containing no incident
+details and ask a maintainer to arrange a private channel.
+
+**简体中文**：[行为准则](./docs/zh/code-of-conduct.md)
 
 ## Attribution
 

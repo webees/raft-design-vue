@@ -23,6 +23,9 @@ export interface ToastItemContext {
 export const TOAST_PROVIDER_CONFIG_KEY: InjectionKey<ToastProviderConfig> =
   Symbol("RaftToastProviderConfig");
 
+export const TOAST_PLACEMENT_KEY: InjectionKey<ComputedRef<ToastPlacement>> =
+  Symbol("RaftToastPlacement");
+
 export const TOAST_ITEM_CONTEXT_KEY: InjectionKey<ToastItemContext> =
   Symbol("RaftToastItemContext");
 

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import type { Component } from "vue";
+import { Primitive } from "reka-ui";
+
+import { omitAttrs } from "../../lib/attrs";
 import InboxItemSkeleton from "./InboxItemSkeleton.vue";
 import { inboxItemSkeleton } from "./inbox-item-skeleton.variants";
 import type { InboxItemDensity } from "./index";
@@ -8,6 +12,8 @@ defineOptions({ name: "RaftInboxItemSkeletonList", inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
     density?: InboxItemDensity;
+    as?: string | Component;
+    asChild?: boolean;
     leading?: boolean;
     context?: boolean;
     line?: boolean;
@@ -21,7 +27,16 @@ const props = withDefaults(
      */
     delay?: number;
   }>(),
-  { density: undefined, leading: false, context: false, line: false, count: 6, delay: 1000 },
+  {
+    density: undefined,
+    as: "div",
+    asChild: false,
+    leading: false,
+    context: false,
+    line: false,
+    count: 6,
+    delay: 1000,
+  },
 );
 
 const attrs = useAttrs();
@@ -29,29 +44,34 @@ const slots = computed(() => inboxItemSkeleton());
 const listClass = computed(() =>
   slots.value.list({ className: attrs.class as string | undefined }),
 );
+const listAttrs = computed(() => ({
+  ...(props.asChild ? { as: props.as, asChild: true } : {}),
+  "data-slot": "inbox-item-skeleton-list",
+  "data-waiting": shown.value ? void 0 : "",
+  ...omitAttrs(attrs, "class"),
+}));
 
-const passed = ref(props.delay <= 0);
+const passed = ref(false);
 let timer: ReturnType<typeof setTimeout> | undefined;
-watch(
-  () => props.delay,
-  (delay) => {
-    clearTimeout(timer);
-    passed.value = delay <= 0;
-    if (!passed.value) timer = setTimeout(() => (passed.value = true), delay);
-  },
-  { immediate: true },
-);
+
+function schedule() {
+  clearTimeout(timer);
+  timer = props.delay > 0 ? setTimeout(() => (passed.value = true), props.delay) : undefined;
+}
+
+onMounted(schedule);
+watch(() => props.delay, schedule);
+const shown = computed(() => passed.value || props.delay <= 0);
 onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
-  <div
-    v-bind="{ ...attrs, class: undefined }"
-    data-slot="inbox-item-skeleton-list"
-    :data-waiting="passed ? undefined : ''"
+  <component
+    :is="props.asChild ? Primitive : props.as"
+    v-bind="listAttrs"
     :class="listClass"
   >
-    <template v-if="passed">
+    <template v-if="shown">
       <slot v-if="$slots.default" />
       <template v-else>
         <InboxItemSkeleton
@@ -64,5 +84,5 @@ onBeforeUnmount(() => clearTimeout(timer));
         />
       </template>
     </template>
-  </div>
+  </component>
 </template>

@@ -35,7 +35,7 @@ function chunk(nodes: VNode[]): VNode[][] {
   return rows;
 }
 
-const rows = computed(() => chunk((slots.default?.() ?? []) as VNode[]));
+const rows = () => chunk((slots.default?.() ?? []) as VNode[]);
 const rootClass = computed(() =>
   messageForwardedBundleGallery().root({ class: attrs.class as string | undefined }),
 );
@@ -44,7 +44,7 @@ const rootClass = computed(() =>
 <template>
   <MessageImageGallery v-bind="{ ...attrs, class: undefined }" :class="rootClass">
     <div
-      v-for="(row, rowIndex) in rows"
+      v-for="(row, rowIndex) in rows()"
       :key="rowIndex"
       data-slot="message-forwarded-bundle-gallery-row"
       :class="messageForwardedBundleGallery({ count: Math.min(row.length, 3) as 1 | 2 | 3 }).row()"

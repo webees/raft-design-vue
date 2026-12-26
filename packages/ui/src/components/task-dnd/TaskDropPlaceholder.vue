@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { CSSProperties } from "vue";
 
-import { cn } from "../../lib/cn";
 import { drag } from "../drag/drag.recipe";
 import { useTaskDnd, useTaskDropState } from "./task-dnd-context";
 import { taskDnd } from "./task-dnd.recipe";
@@ -18,7 +17,10 @@ const props = defineProps<{
 const attrs = useAttrs();
 const context = useTaskDnd();
 
-const dropState = useTaskDropState(() => props.id, { placement: () => props.placement });
+const dropState = useTaskDropState(() => props.id, {
+  placement: () => props.placement,
+  excludeOwn: true,
+});
 
 const classes = computed(() =>
   drag().placeholder({
@@ -31,15 +33,21 @@ const placeholderStyle = computed(() => [
     ? {}
     : { "--task-dnd-placeholder-height": `${context.activeHeight()}px` },
 ]);
+const slotName = computed(
+  () => (attrs["data-slot"] as string | undefined) ?? "task-drop-placeholder",
+);
+const rootAttrs = computed(() => ({
+  "aria-hidden": "true" as const,
+  "data-drop-state": dropState.value,
+  "data-slot": slotName.value,
+  ...attrs,
+}));
 </script>
 
 <template>
   <div
-    v-bind="attrs"
-    aria-hidden="true"
+    v-bind="rootAttrs"
     :class="classes"
-    :data-drop-state="dropState"
-    data-slot="task-drop-placeholder"
     :style="placeholderStyle"
   />
 </template>

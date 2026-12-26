@@ -3,14 +3,14 @@ import { tv } from "../../lib/tv";
 export const messageSystem = tv({
   slots: {
     systemRoot: [
-      "flex min-w-0 items-center justify-center",
+      "flex min-w-0 items-start justify-center",
       "gap-2 px-4 pt-timeline-lead pb-timeline-row in-data-[slot=system-message-group-panel]:py-1.5",
       "font-mono text-mono-meta text-foreground-hint",
-      "before:min-w-3 before:flex-1 before:border-t before:border-line-hairline",
-      "after:min-w-3 after:flex-1 after:border-t after:border-line-hairline",
+      "before:mt-[0.5lh] before:min-w-3 before:flex-1 before:border-t before:border-line-hairline",
+      "after:mt-[0.5lh] after:min-w-3 after:flex-1 after:border-t after:border-line-hairline",
     ],
     systemTime: ["shrink-0 whitespace-nowrap", "font-mono text-mono-meta text-foreground-hint"],
-    systemContent: ["min-w-0 truncate", "text-foreground-hint"],
+    systemContent: ["min-w-0 text-center text-pretty wrap-break-word", "text-foreground-hint"],
     systemGroup: ["group/system-group"],
     systemGroupHeader: [
       "flex justify-center",

@@ -17,6 +17,14 @@ const attrs = useAttrs();
 const item = inject(TOAST_ITEM_CONTEXT_KEY, null);
 const intent = computed(() => item?.intent.value ?? "info");
 const leading = computed(() => item?.toast.value.data?.leading as VNodeChild | undefined);
+const hasLeading = computed(() => {
+  const value = leading.value;
+  return value !== undefined && value !== null && value !== false;
+});
+type AriaHidden = "true" | "false" | boolean | undefined;
+const ariaHidden = computed<AriaHidden>(
+  () => (attrs["aria-hidden"] as AriaHidden) ?? (hasLeading.value ? "true" : undefined),
+);
 const defaultIcon = computed<LucideIcon>(() => {
   if (props.icon) return props.icon;
   if (intent.value === "success") return CircleCheck;
@@ -26,9 +34,14 @@ const defaultIcon = computed<LucideIcon>(() => {
 </script>
 
 <template>
-  <span v-bind="attrs" data-slot="toast-icon" :class="toastStyles().icon({ class: props.class })">
+  <span
+    v-bind="attrs"
+    :aria-hidden="ariaHidden"
+    :data-slot="(attrs['data-slot'] as string) ?? 'toast-icon'"
+    :class="toastStyles().icon({ class: props.class })"
+  >
     <slot>
-      <ToastNode v-if="leading !== undefined" :node="leading" />
+      <ToastNode v-if="hasLeading" :node="leading" />
       <component :is="defaultIcon" v-else aria-hidden="true" />
     </slot>
   </span>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { DialogOverlay } from "reka-ui";
-import { useParentOverlayKind } from "../../lib/overlay-depth";
+import { useOverlayNested } from "../../lib/overlay-depth";
 import { dialog } from "./dialog.variants";
 
 defineOptions({ name: "RaftDialogOverlay", inheritAttrs: false });
@@ -16,7 +16,7 @@ const props = withDefaults(
 );
 
 const attrs = useAttrs();
-const nested = computed(() => props.nested || useParentOverlayKind() !== null);
+const nested = useOverlayNested(() => props.nested);
 const overlayClass = computed(() => {
   const { overlay } = dialog({ layer: props.layer, nested: nested.value });
   return overlay({ className: attrs.class as string });

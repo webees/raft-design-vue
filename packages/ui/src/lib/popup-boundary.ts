@@ -10,6 +10,7 @@ import {
   type InjectionKey,
   type MaybeRefOrGetter,
 } from "vue";
+import { ownerWindow } from "./owner-window";
 
 /** A collision boundary as a rect in window coordinates, as floating-ui takes it. */
 export type PopupBoundaryRect = {
@@ -24,6 +25,60 @@ type MaybeElement = Element | null | undefined;
 /** WebKit, by floating-ui's own test (`isWebKit` in @floating-ui/utils). */
 function isWebKit() {
   return typeof CSS !== "undefined" && CSS.supports?.("-webkit-backdrop-filter", "none") === true;
+}
+
+/**
+ * Whether WebKit's visual viewport is panned under the page now: the iOS
+ * keyboard is up, or the page is pinch-zoomed. Always `false` elsewhere.
+ *
+ * While it is, `data-anchor-hidden` can't be trusted: floating-ui adds the pan
+ * to a fixed popup's anchor rect but not to the rects of the elements that
+ * clip it, so an anchor at the bottom of a clipped app shell can read as
+ * scrolled out of it.
+ */
+export function isVisualViewportPanned(view: Window | undefined): boolean {
+  const viewport = view?.visualViewport;
+  if (!viewport || (viewport.offsetLeft === 0 && viewport.offsetTop === 0)) return false;
+  return isWebKit();
+}
+
+/**
+ * Follows {@link isVisualViewportPanned}, holding `true` for two frames after
+ * the pan ends so a stale mid-pan measurement doesn't hide a popup whose
+ * anchor is back in view. Returns its cleanup.
+ */
+export function watchVisualViewportPan(
+  view: Window | undefined,
+  onChange: (panned: boolean) => void,
+): () => void {
+  const viewport = view?.visualViewport;
+  if (!view || !viewport || !isWebKit()) return () => {};
+  let held = false;
+  let frame = 0;
+  const update = () => {
+    const panned = isVisualViewportPanned(view);
+    if (!panned && !held) return;
+    held = true;
+    view.cancelAnimationFrame(frame);
+    if (!panned) {
+      frame = view.requestAnimationFrame(() => {
+        frame = view.requestAnimationFrame(() => {
+          held = false;
+          onChange(false);
+        });
+      });
+    }
+    onChange(true);
+  };
+  update();
+  viewport.addEventListener("resize", update);
+  viewport.addEventListener("scroll", update);
+  return () => {
+    held = false;
+    view.cancelAnimationFrame(frame);
+    viewport.removeEventListener("resize", update);
+    viewport.removeEventListener("scroll", update);
+  };
 }
 
 const NOT_NONE = (value: string | undefined) => !!value && value !== "none";
@@ -55,9 +110,9 @@ function offsetParentIsWindow(popup: MaybeElement): boolean {
  * draws it (WebKit's visual viewport offset; twice for a fixed popup whose
  * offset parent is the window).
  */
-export function visualViewportShift(popup?: MaybeElement): { x: number; y: number } {
+export function visualViewportShift(popup?: MaybeElement, view?: Window): { x: number; y: number } {
   if (typeof window === "undefined") return { x: 0, y: 0 };
-  const viewport = window.visualViewport;
+  const viewport = (popup ? ownerWindow(popup) : (view ?? window)).visualViewport;
   if (!viewport || !isWebKit()) return { x: 0, y: 0 };
   if (viewport.offsetLeft === 0 && viewport.offsetTop === 0) return { x: 0, y: 0 };
   const times = offsetParentIsWindow(popup) ? 2 : 1;
@@ -65,6 +120,7 @@ export function visualViewportShift(popup?: MaybeElement): { x: number; y: numbe
 }
 
 export type PopupVirtualAnchor = {
+  readonly contextElement?: Element;
   getBoundingClientRect: () => {
     readonly top: number;
     readonly bottom: number;

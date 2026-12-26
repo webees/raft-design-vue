@@ -1,13 +1,15 @@
 import {
   computed,
   getCurrentInstance,
-  onBeforeUnmount,
+  nextTick,
   ref,
   toValue,
   useId,
   watch,
   type MaybeRefOrGetter,
 } from "vue";
+
+import { isHTMLElement, isNode } from "../../lib/owner-window";
 
 export interface ComposerSuggestionTriggerMatch {
   /** The trigger marker that opened the list, e.g. "@" or "#". */
@@ -89,8 +91,19 @@ export function useComposerSuggestions<TItem extends object>({
   const inputRef = ref<HTMLTextAreaElement | null>(null);
   const listRef = ref<HTMLDivElement | null>(null);
   const composing = ref(false);
-  let frame: number | null = null;
   let caret = toValue(value).length;
+
+  const elementFrom = (value: unknown) => {
+    if (isHTMLElement(value)) return value;
+    const element = (value as { el?: unknown } | null)?.el;
+    return isHTMLElement(element) ? element : null;
+  };
+  const setInputElement = (value: unknown) => {
+    inputRef.value = elementFrom(value) as HTMLTextAreaElement | null;
+  };
+  const setListElement = (value: unknown) => {
+    listRef.value = elementFrom(value) as HTMLDivElement | null;
+  };
 
   const interaction = ref({
     highlightedIndex: (() => {
@@ -133,11 +146,9 @@ export function useComposerSuggestions<TItem extends object>({
     onValueChange(nextValue);
     interaction.value = { highlightedIndex: -1, match: null, value: nextValue };
     caret = nextCaret;
-    if (frame !== null) cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
+    void nextTick(() => {
       inputRef.value?.focus({ preventScroll: true });
       inputRef.value?.setSelectionRange(nextCaret, nextCaret);
-      frame = null;
     });
   };
 
@@ -184,8 +195,8 @@ export function useComposerSuggestions<TItem extends object>({
   };
 
   const handleBlur = (event: FocusEvent) => {
-    const next = event.relatedTarget as Node | null;
-    if (next && listRef.value?.contains(next)) return;
+    const next = event.relatedTarget;
+    if (isNode(next) && elementFrom(listRef.value)?.contains(next)) return;
     interaction.value = { highlightedIndex: -1, match: null, value: toValue(value) };
   };
 
@@ -230,7 +241,7 @@ export function useComposerSuggestions<TItem extends object>({
     [open, highlightedIndex],
     () => {
       if (!open.value || highlightedIndex.value < 0) return;
-      const list = listRef.value;
+      const list = elementFrom(listRef.value);
       const option = list?.querySelector<HTMLElement>(
         `[data-composer-suggestion-index="${highlightedIndex.value}"]`,
       );
@@ -244,21 +255,21 @@ export function useComposerSuggestions<TItem extends object>({
     { flush: "post" },
   );
 
-  if (getCurrentInstance()) {
-    onBeforeUnmount(() => {
-      if (frame !== null) cancelAnimationFrame(frame);
-    });
-  }
-
   function mergeProps(base: Record<string, unknown>, internal: Record<string, unknown>) {
     const out: Record<string, unknown> = { ...base, ...internal };
     for (const key of Object.keys(internal)) {
       const theirs = base[key];
-      if (typeof theirs === "function" && typeof internal[key] === "function") {
-        const ours = internal[key] as (...args: unknown[]) => void;
+      const handlers = (value: unknown): ((...args: unknown[]) => void)[] =>
+        typeof value === "function"
+          ? [value as (...args: unknown[]) => void]
+          : Array.isArray(value)
+            ? value.flatMap(handlers)
+            : [];
+      const caller = handlers(theirs);
+      const own = handlers(internal[key]);
+      if (caller.length > 0 && own.length > 0) {
         out[key] = (...args: unknown[]) => {
-          (theirs as (...args: unknown[]) => void)(...args);
-          ours(...args);
+          for (const handler of [...caller, ...own]) handler(...args);
         };
       }
     }
@@ -273,7 +284,7 @@ export function useComposerSuggestions<TItem extends object>({
           : undefined,
       "aria-autocomplete": "list",
       "aria-controls": open.value ? listId : undefined,
-      ref: inputRef,
+      ref: setInputElement,
       value: toValue(value),
       onBlur: handleBlur,
       onInput: handleInput,
@@ -286,7 +297,7 @@ export function useComposerSuggestions<TItem extends object>({
     });
 
   const getListProps = (props: ComposerSuggestionsListProps = {}) =>
-    mergeProps(props, { id: listId, ref: listRef, role: "listbox" });
+    mergeProps(props, { id: listId, ref: setListElement, role: "listbox" });
 
   const getOptionProps = (
     item: TItem,

@@ -14,7 +14,9 @@ const originalClass = computed(() =>
   <MarkdownBlockquote
     v-bind="{ ...attrs, class: undefined }"
     :class="originalClass"
-    data-slot="message-item-translation-original"
+    :data-slot="
+      (attrs['data-slot'] as string | undefined) ?? 'message-item-translation-original'
+    "
   >
     <slot />
   </MarkdownBlockquote>

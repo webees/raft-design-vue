@@ -3,6 +3,7 @@ import { Primitive } from "reka-ui";
 
 import { cn } from "../../lib/cn";
 import { toElement } from "../../lib/dom";
+import { ownerWindow } from "../../lib/owner-window";
 import { appShell } from "./app-shell.variants";
 import { useOptionalAppShellSidebar } from "./app-shell-context";
 
@@ -26,12 +27,14 @@ const id = computed(() => props.id ?? (isCollapsible.value ? generatedId : undef
 let observer: ResizeObserver | null = null;
 
 const observe = () => {
+  unobserve();
   const element = elementRef.value;
   if (!isCollapsible.value || !sidebar || !element) return;
   const measure = () => sidebar.setSidebarWidth(element.getBoundingClientRect().width);
   measure();
-  if (typeof ResizeObserver !== "undefined") {
-    observer = new ResizeObserver(measure);
+  const view = ownerWindow(element);
+  if (view && typeof view.ResizeObserver !== "undefined") {
+    observer = new view.ResizeObserver(measure);
     observer.observe(element);
   }
 };
@@ -41,13 +44,9 @@ const unobserve = () => {
   observer = null;
 };
 
-onMounted(observe);
-onBeforeUnmount(unobserve);
-
 watch(
-  () => [props.id, isCollapsible.value],
-  ([, collapsible]) => {
-    unobserve();
+  () => [elementRef.value, props.id, isCollapsible.value] as const,
+  ([, , collapsible]) => {
     if (sidebar && collapsible) sidebar.setSidebarId(id.value);
     else sidebar?.setSidebarId(undefined);
     observe();
@@ -55,7 +54,10 @@ watch(
   { immediate: true, flush: "post" },
 );
 
-onBeforeUnmount(() => sidebar?.setSidebarId(undefined));
+onBeforeUnmount(() => {
+  unobserve();
+  sidebar?.setSidebarId(undefined);
+});
 
 const rootClass = computed(() =>
   appShell().sidebarSlot({
@@ -77,15 +79,16 @@ const setElementRef = (element: unknown) => {
 
 <template>
   <Primitive
+    :key="asChild ? 'child' : 'root'"
     :as="as"
     :as-child="asChild"
     :ref="setElementRef"
-    v-bind="{ ...attrs, class: undefined }"
     :id="id"
     :inert="collapsed ? true : undefined"
     :aria-hidden="collapsed ? true : undefined"
     data-slot="app-shell-sidebar-slot"
     :class="rootClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </Primitive>

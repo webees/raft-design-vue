@@ -28,7 +28,7 @@ const rootProps = computed(() => {
 <template>
   <CollapsibleRoot
     v-bind="{ ...attrs, class: undefined, ...rootProps }"
-    data-slot="system-message-group"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'system-message-group'"
     :class="rootClass"
     @update:open="emit('update:open', $event)"
   >

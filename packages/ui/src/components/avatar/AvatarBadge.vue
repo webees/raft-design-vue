@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CSSProperties } from "vue";
+import type { CSSProperties, StyleValue } from "vue";
 import { Primitive } from "reka-ui";
 import { avatarVariants } from "./avatar.variants";
 import { PRESENCE_COLOR, type Presence } from "../../lib/presence";
@@ -19,8 +19,20 @@ const props = withDefaults(
 );
 
 const attrs = useAttrs();
-const badgeClass = computed(() => avatarVariants().badge({ className: attrs.class as string }));
-const dotClass = computed(() => cn(avatarVariants().dot(), PRESENCE_COLOR[props.presence]));
+const slots = useSlots();
+const styles = avatarVariants();
+const customRender = computed(() => Boolean(slots.default) || props.as !== "span" || props.asChild);
+const badgeClass = computed(() =>
+  styles.badge({
+    className: customRender.value
+      ? (attrs.class as string | undefined)
+      : cn(
+          styles.dot({
+            className: [PRESENCE_COLOR[props.presence], attrs.class as string | undefined],
+          }),
+        ),
+  }),
+);
 const toCssLength = (value: string | number) => (typeof value === "number" ? `${value}px` : value);
 const badgeStyle = computed<CSSProperties | undefined>(() =>
   props.offset
@@ -33,18 +45,21 @@ const badgeStyle = computed<CSSProperties | undefined>(() =>
       }
     : undefined,
 );
+const rootStyle = computed<StyleValue>(() => {
+  if (!badgeStyle.value) return attrs.style as StyleValue;
+  return attrs.style ? [badgeStyle.value, attrs.style as StyleValue] : badgeStyle.value;
+});
 </script>
 
 <template>
   <Primitive
     :as="as"
     :as-child="asChild"
-    v-bind="{ ...attrs, class: undefined, style: badgeStyle ?? attrs.style }"
-    data-slot="avatar-badge"
+    v-bind="{ ...attrs, class: undefined, style: undefined }"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'avatar-badge'"
     :class="badgeClass"
+    :style="rootStyle"
   >
-    <slot>
-      <span data-slot="avatar-badge-dot" :class="dotClass" />
-    </slot>
+    <slot v-if="slots.default" />
   </Primitive>
 </template>

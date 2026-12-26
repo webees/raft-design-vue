@@ -12,6 +12,8 @@ const props = withDefaults(
       | "default"
       | "muted"
       | "primary"
+      | "you"
+      | "busy"
       | "information"
       | "accent"
       | "success"
@@ -26,6 +28,8 @@ const tones = {
   default: "neutral",
   muted: "neutral",
   primary: "primary",
+  you: "primary",
+  busy: "primary",
   information: "information",
   accent: "accent",
   success: "success",
@@ -44,7 +48,7 @@ const rootClass = computed(() => {
     v-bind="{ ...attrs, class: undefined }"
     :variant="variant"
     :appearance="appearance"
-    data-slot="message-action-card-status"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-action-card-status'"
     :class="rootClass"
   >
     <slot />

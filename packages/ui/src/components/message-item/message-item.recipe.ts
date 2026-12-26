@@ -11,7 +11,7 @@ const sender = [
 export const messageItem = tv({
   slots: {
     root: [
-      "group/message relative flex h-fit gap-3",
+      "group/message relative flex h-fit gap-avatar-column-gap",
       "hover:[--mi-toolbar-opacity:1] hover:[--mi-toolbar-pe:auto] focus-within:[--mi-toolbar-opacity:1] focus-within:[--mi-toolbar-pe:auto]",
       "has-data-popup-open:[--mi-toolbar-opacity:1] has-data-popup-open:[--mi-toolbar-pe:auto]",
       "hover:[--mi-header-mask:linear-gradient(to_left,transparent_calc(var(--mi-toolbar-width)+8px),black_calc(var(--mi-toolbar-width)+20px))]",
@@ -27,10 +27,11 @@ export const messageItem = tv({
       "has-[[data-slot=message-multi-select-checkbox][data-checked]]:hover:[--mi-row-fill:var(--info-soft)]",
       "outline-none focus-visible:keyboard:inset-ring-2 focus-visible:keyboard:inset-ring-foreground",
     ],
-    gutter: ["relative shrink-0 self-stretch", "w-[35px]"],
+    gutter: ["relative shrink-0 self-stretch", "w-avatar-column"],
     avatarSlot: [
       "relative shrink-0 self-start",
-      "flex w-[35px] justify-center",
+      "flex w-avatar-column justify-center",
+      "[&_[data-slot=avatar][data-size=md]]:size-(--mi-avatar,var(--avatar-column-size))",
       "[&_[data-slot=avatar][data-size=md]]:size-(--mi-avatar,35px)",
     ],
     continuationTime: [
@@ -102,10 +103,12 @@ export const messageItem = tv({
     attachments: ["stack-y-2", "mt-2"],
     footer: ["mt-1.5 flex flex-wrap items-center gap-1.5"],
     toolbar: [
-      "absolute z-control flex items-center",
+      "absolute inset-e-0 z-control flex items-center",
       "opacity-(--mi-toolbar-opacity,0)",
       "[pointer-events:var(--mi-toolbar-pe,none)]",
-      "top-[-18px] md:pointer-fine:top-[calc(-1*(var(--control-height)+8px)/2)] right-3 gap-1 overflow-visible rounded-container p-1",
+      "[--mi-toolbar-height:36px] md:pointer-fine:[--mi-toolbar-height:calc(var(--control-height)+8px)]",
+      "top-[calc(-1*var(--mi-toolbar-height)*var(--mi-toolbar-lift,0.5))] data-straddle:[--mi-toolbar-lift:0.5]",
+      "right-3 gap-1 overflow-visible rounded-container p-1",
       "bg-layer-popover ring-1 ring-line-seam ring-inset shadow-float",
     ],
     toolbarButton: [
@@ -120,7 +123,7 @@ export const messageItem = tv({
   },
   variants: {
     compact: {
-      true: { root: ["border-t-0"] },
+      true: { root: ["border-t-0", "[--mi-toolbar-lift:1]"] },
     },
   },
 });

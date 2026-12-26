@@ -1,18 +1,26 @@
 import {
   computed,
+  getCurrentInstance,
+  onBeforeUnmount,
   ref,
   toValue,
+  watch,
   type ComponentPublicInstance,
   type ComputedRef,
   type MaybeRefOrGetter,
+  type Ref,
 } from "vue";
 
 import {
+  findPopupAnchor,
+  resolvePopupAnchor,
   sheetPopupBoundary,
   usePopupSheet,
   visualViewportShift,
   type PopupAnchor,
 } from "./popup-boundary";
+import { ownerDocument, ownerWindow } from "./owner-window";
+import { usePortalContainer } from "./portal-container";
 
 /**
  * The parts of the screen a host shell keeps for itself: the window's own
@@ -72,6 +80,9 @@ export const BASE_COLLISION_PADDING = 5;
 const POPUP_FRAME_GAP = 8;
 
 const PX_LENGTH = /^-?(\d+\.?\d*|\.\d+)px$/;
+const WCO_DIRECT_ENV = /^env\(\s*titlebar-area-(x|y|width|height)\s*(?:,\s*[^()]+\s*)?\)$/;
+const WCO_END_INSET =
+  /^max\(\s*0(?:px)?\s*,\s*calc\(\s*100vw\s*-\s*env\(\s*titlebar-area-x\s*(?:,\s*[^()]+\s*)?\)\s*-\s*env\(\s*titlebar-area-width\s*(?:,\s*(?:calc\([^()]+\)|[^()]+)\s*)?\)\s*\)\s*\)$/;
 
 /**
  * Turns the variables' values into physical px insets. An unset value is 0, a
@@ -109,36 +120,74 @@ function resolveContainer(container: FrameInsetsContainer): Element | ShadowRoot
 
 function contextElement(container: FrameInsetsContainer): Element {
   const node = resolveContainer(container);
-  if (node instanceof Element) return node;
-  if (node && "host" in node && node.host instanceof Element) return node.host;
+  if (node && node.nodeType === 1) return node as Element;
+  if (node && "host" in node && node.host.nodeType === 1) return node.host;
   return document.body ?? document.documentElement;
 }
 
 /** The computed direction, inherited from the nearest ancestor that sets one. */
 function directionOf(element: Element): "rtl" | "ltr" {
   for (let node: Element | null = element; node; node = node.parentElement) {
-    const direction = getComputedStyle(node).direction;
+    const direction = ownerWindow(node).getComputedStyle(node).direction;
     if (direction) return direction === "rtl" ? "rtl" : "ltr";
   }
   return "ltr";
 }
 
-function measureWithProbe(root: Element): MeasureFrameInset & { done(): void } {
-  let probe: HTMLDivElement | null = null;
-  const measure = (value: string, axis: "block" | "inline") => {
+interface WindowControlsOverlayLike extends EventTarget {
+  readonly visible?: boolean;
+  getTitlebarAreaRect?(): { x: number; y: number; width: number; height: number };
+}
+
+function windowControlsOverlayOf(view: Window | undefined): WindowControlsOverlayLike | undefined {
+  if (!view) return undefined;
+  return (view.navigator as Navigator & { windowControlsOverlay?: WindowControlsOverlayLike })
+    .windowControlsOverlay;
+}
+
+function windowControlsOverlayKey(view: Window): string {
+  const overlay = windowControlsOverlayOf(view);
+  if (!overlay?.visible) return "";
+  const rect = overlay.getTitlebarAreaRect?.();
+  return rect ? `${rect.x},${rect.y},${rect.width},${rect.height}` : "1";
+}
+
+function resolveWindowControlsInsetPx(value: string, view: Window): number | null {
+  const overlay = windowControlsOverlayOf(view);
+  if (!overlay?.visible || typeof overlay.getTitlebarAreaRect !== "function") return null;
+  const direct = WCO_DIRECT_ENV.exec(value);
+  const rect = overlay.getTitlebarAreaRect();
+  if (direct) return rect[direct[1] as "x" | "y" | "width" | "height"];
+  if (WCO_END_INSET.test(value)) return Math.max(0, view.innerWidth - rect.x - rect.width);
+  return null;
+}
+
+const probeByDoc = new WeakMap<Document, HTMLDivElement>();
+const cacheByDoc = new WeakMap<Document, { key: string; insets: FrameInsets }>();
+
+function measureForDocument(doc: Document, view: Window): MeasureFrameInset {
+  return (value: string, axis: "block" | "inline") => {
+    const overlay = resolveWindowControlsInsetPx(value, view);
+    if (overlay !== null) return overlay;
+    const host = doc.body ?? doc.documentElement;
+    let probe = probeByDoc.get(doc);
     if (!probe) {
-      probe = document.createElement("div");
+      probe = doc.createElement("div");
+      probe.setAttribute("aria-hidden", "true");
+      probe.setAttribute("data-raft-frame-inset-probe", "");
       probe.style.cssText =
-        "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none";
-      root.append(probe);
+        "position:fixed;top:0;left:0;width:0;height:0;contain:layout style paint;visibility:hidden;pointer-events:none";
+      probeByDoc.set(doc, probe);
     }
+    if (probe.parentNode !== host) host.append(probe);
     probe.style.width = "0";
     probe.style.height = "0";
     probe.style.setProperty(axis === "block" ? "height" : "width", value);
     const box = probe.getBoundingClientRect();
+    probe.style.width = "0";
+    probe.style.height = "0";
     return axis === "block" ? box.height : box.width;
   };
-  return Object.assign(measure, { done: () => probe?.remove() });
 }
 
 /**
@@ -148,23 +197,24 @@ function measureWithProbe(root: Element): MeasureFrameInset & { done(): void } {
  */
 export function readFrameInsets(container?: FrameInsetsContainer): FrameInsets {
   if (typeof document === "undefined") return NO_FRAME_INSETS;
-  const root = document.documentElement;
-  const style = getComputedStyle(root);
+  const context = contextElement(container);
+  const doc = ownerDocument(context);
+  const view = ownerWindow(context);
+  const root = doc.documentElement;
+  const style = view.getComputedStyle(root);
   const values = {
     top: style.getPropertyValue("--raft-frame-inset-top"),
     start: style.getPropertyValue("--raft-frame-inset-start"),
     end: style.getPropertyValue("--raft-frame-inset-end"),
   };
-  if (!values.top.trim() && !values.start.trim() && !values.end.trim()) {
-    return NO_FRAME_INSETS;
-  }
-  const rtl = directionOf(contextElement(container)) === "rtl";
-  const measure = measureWithProbe(root);
-  try {
-    return frameInsetsFrom(values, rtl, measure);
-  } finally {
-    measure.done();
-  }
+  if (!values.top.trim() && !values.start.trim() && !values.end.trim()) return NO_FRAME_INSETS;
+  const rtl = directionOf(context) === "rtl";
+  const key = `${values.top}\0${values.start}\0${values.end}\0${rtl ? 1 : 0}\0${style.fontSize}\0${root.clientWidth}\0${root.clientHeight}\0${view.innerWidth}\0${windowControlsOverlayKey(view)}`;
+  const cached = cacheByDoc.get(doc);
+  if (cached?.key === key) return cached.insets;
+  const insets = frameInsetsFrom(values, rtl, measureForDocument(doc, view));
+  cacheByDoc.set(doc, { key, insets });
+  return insets;
 }
 
 /**
@@ -178,13 +228,21 @@ export function frameCollisionPadding(
   gap: number = POPUP_FRAME_GAP,
 ): CollisionPadding {
   if (!hasInset(insets)) return padding;
-  const base =
-    typeof padding === "number"
-      ? { top: padding, right: padding, bottom: padding, left: padding }
-      : padding;
+  const base = paddingSides(padding);
   const side = (key: keyof FrameInsets) =>
-    insets[key] > 0 ? Math.max(base[key] ?? 0, insets[key] + gap) : (base[key] ?? 0);
+    insets[key] > 0 ? Math.max(base[key], insets[key] + gap) : base[key];
   return { top: side("top"), right: side("right"), bottom: side("bottom"), left: side("left") };
+}
+
+function paddingSides(padding: CollisionPadding): Required<Exclude<CollisionPadding, number>> {
+  return typeof padding === "number"
+    ? { top: padding, right: padding, bottom: padding, left: padding }
+    : {
+        top: padding.top ?? 0,
+        right: padding.right ?? 0,
+        bottom: padding.bottom ?? 0,
+        left: padding.left ?? 0,
+      };
 }
 
 function hasInset(insets: FrameInsets) {
@@ -200,30 +258,68 @@ function hasInset(insets: FrameInsets) {
 function portalsToBody(container: FrameInsetsContainer): boolean {
   if (container && typeof container !== "string" && "current" in container) return false;
   const node = resolveContainer(container);
-  const element = node && "host" in node ? node.host : node;
-  return element == null || element === document.body || element === document.documentElement;
+  const element = node && node.nodeType !== 1 && "host" in node ? node.host : node;
+  if (element == null) return true;
+  const doc = ownerDocument(element);
+  return element === doc.body || element === doc.documentElement;
 }
 
 /**
- * The window inset by the frame insets, as a collision boundary rect. Its
- * fields are read each time the positioner places the popup (floating-ui
- * copies them), so it follows the window when it resizes while the popup is
- * open, and WebKit's visual viewport when it pans.
+ * Whether a popup's anchor reaches into the window's top band, measured each
+ * time the positioner places the popup.
  */
-function frameCollisionBoundary(insets: FrameInsets): CollisionBoundary {
-  const root = () => document.documentElement;
+export type ReachesFrameBand = (bandHeight: number) => boolean;
+
+export function anchorReachesFrameBand(
+  positioner: () => Element | null,
+  anchor: () => PopupAnchor = () => undefined,
+): ReachesFrameBand {
+  return (bandHeight) => {
+    if (bandHeight <= 0) return false;
+    const target = resolvePopupAnchor(anchor()) ?? findPopupAnchor(positioner());
+    return target ? target.getBoundingClientRect().top < bandHeight : false;
+  };
+}
+
+/**
+ * The window inset by the frame insets. The top inset is a band across the
+ * window; the start and end insets are corners that count only while the
+ * popup's anchor reaches into that band.
+ */
+export function frameCollisionBoundary(
+  insets: FrameInsets,
+  readInsets?: () => FrameInsets,
+  doc?: Document,
+  reachesBand?: ReachesFrameBand,
+  padding: CollisionPadding = 0,
+  gap = 0,
+): CollisionBoundary {
+  const root = () => (doc ?? document).documentElement;
+  const view = () => (doc ? ownerWindow(doc) : undefined);
+  const own = paddingSides(padding);
+  const current = () => (readInsets ? readInsets() : insets);
+  const corners = () => {
+    const next = current();
+    if (next.left === 0 && next.right === 0) return { left: 0, right: 0 };
+    if (reachesBand && !reachesBand(next.top)) return { left: 0, right: 0 };
+    const corner = (side: "left" | "right") =>
+      next[side] > 0 ? Math.max(own[side], next[side] + gap) - own[side] : 0;
+    return { left: corner("left"), right: corner("right") };
+  };
   return {
     get x() {
-      return insets.left + visualViewportShift().x;
+      return corners().left + visualViewportShift(undefined, view()).x;
     },
     get y() {
-      return insets.top + visualViewportShift().y;
+      return current().top + visualViewportShift(undefined, view()).y;
     },
     get width() {
-      return Math.max(0, root().clientWidth - insets.left - insets.right);
+      const { left, right } = corners();
+      return Math.max(0, root().clientWidth - left - right);
     },
     get height() {
-      return Math.max(0, root().clientHeight - insets.top - insets.bottom);
+      const next = current();
+      return Math.max(0, root().clientHeight - next.top - next.bottom);
     },
   };
 }
@@ -234,9 +330,11 @@ export interface FrameCollision {
 }
 
 /**
- * The insets go into the padding, unless the popup is portaled to the body:
- * there they go into the boundary, so the padding stays the popup's own. An
- * explicit padding or boundary the caller passes wins.
+ * A body-portaled popup takes the frame as its boundary. Top and bottom inset
+ * space is subtracted from its padding, while left and right padding stay its
+ * own because corner insets belong to the boundary. A popup in another
+ * container keeps the top band in its padding so clipping ancestors still
+ * apply.
  */
 export function frameCollision(
   padding: CollisionPadding,
@@ -244,27 +342,72 @@ export function frameCollision(
   insets: FrameInsets,
   gap: number = POPUP_FRAME_GAP,
   container?: FrameInsetsContainer,
+  readInsets?: () => FrameInsets,
+  reachesBand?: ReachesFrameBand,
 ): FrameCollision {
-  const padded = frameCollisionPadding(padding, insets, gap);
-  if (
-    !hasInset(insets) ||
-    boundary !== undefined ||
-    typeof document === "undefined" ||
-    !portalsToBody(container)
-  ) {
-    return { collisionPadding: padded, collisionBoundary: boundary };
+  if (!hasInset(insets)) return { collisionPadding: padding, collisionBoundary: boundary };
+  if (boundary !== undefined || typeof document === "undefined" || !portalsToBody(container)) {
+    const band = insets.top === 0 ? NO_FRAME_INSETS : { ...NO_FRAME_INSETS, top: insets.top };
+    return {
+      collisionPadding: frameCollisionPadding(padding, band, gap),
+      collisionBoundary: boundary,
+    };
   }
-  const full = padded as Required<Exclude<CollisionPadding, number>>;
-  const side = (key: keyof FrameInsets) => Math.max(0, full[key] - insets[key]);
+  const own = paddingSides(padding);
+  const padded = paddingSides(frameCollisionPadding(padding, insets, gap));
+  const side = (key: "top" | "bottom") => Math.max(0, padded[key] - insets[key]);
   return {
     collisionPadding: {
       top: side("top"),
-      right: side("right"),
+      right: own.right,
       bottom: side("bottom"),
-      left: side("left"),
+      left: own.left,
     },
-    collisionBoundary: frameCollisionBoundary(insets),
+    collisionBoundary: frameCollisionBoundary(
+      insets,
+      readInsets,
+      ownerDocument(contextElement(container)),
+      reachesBand,
+      own,
+      gap,
+    ),
   };
+}
+
+function sameInsets(a: FrameInsets, b: FrameInsets): boolean {
+  return a.top === b.top && a.right === b.right && a.bottom === b.bottom && a.left === b.left;
+}
+
+/**
+ * Reads the insets and refreshes them when the container's window resizes or
+ * Window Controls Overlay geometry changes.
+ */
+export function useFrameInsets(
+  container?: MaybeRefOrGetter<FrameInsetsContainer>,
+): Ref<FrameInsets> {
+  const insets = ref(readFrameInsets(toValue(container)));
+  if (typeof window === "undefined") return insets;
+  let cleanup = () => {};
+  const bind = () => {
+    cleanup();
+    const context = contextElement(toValue(container));
+    const view = ownerWindow(context);
+    const sync = () => {
+      const next = readFrameInsets(toValue(container));
+      if (!sameInsets(insets.value, next)) insets.value = next;
+    };
+    const overlay = windowControlsOverlayOf(view);
+    view.addEventListener("resize", sync);
+    overlay?.addEventListener?.("geometrychange", sync);
+    cleanup = () => {
+      view.removeEventListener("resize", sync);
+      overlay?.removeEventListener?.("geometrychange", sync);
+    };
+  };
+  bind();
+  watch(() => toValue(container), bind);
+  if (getCurrentInstance()) onBeforeUnmount(() => cleanup());
+  return insets;
 }
 
 /**
@@ -318,7 +461,9 @@ function usePopupCollision(
   gap: number = POPUP_FRAME_GAP,
   anchor?: MaybeRefOrGetter<PopupAnchor | undefined>,
 ): PopupCollision {
-  const insets = readFrameInsets(toValue(container));
+  const provided = usePortalContainer();
+  const frameContainer = () => toValue(container) ?? provided.value ?? undefined;
+  const insets = useFrameInsets(frameContainer);
   const sheet = usePopupSheet();
   const positioner = ref<Element | null>(null);
   const setPositioner = (value: Element | ComponentPublicInstance | null) => {
@@ -339,8 +484,20 @@ function usePopupCollision(
     const boundary = (toValue(collisionBoundary) ?? sheetBoundary.value ?? undefined) as
       | CollisionBoundary
       | undefined;
+    const reachesBand = anchorReachesFrameBand(
+      () => positioner.value,
+      () => toValue(anchor),
+    );
     return explicit === undefined
-      ? frameCollision(toValue(defaultPadding), boundary, insets, gap, toValue(container))
+      ? frameCollision(
+          toValue(defaultPadding),
+          boundary,
+          insets.value,
+          gap,
+          frameContainer(),
+          () => readFrameInsets(frameContainer()),
+          reachesBand,
+        )
       : { collisionPadding: explicit, collisionBoundary: boundary };
   });
 

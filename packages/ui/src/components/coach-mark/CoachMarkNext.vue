@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button } from "../button";
 import { omitAttrs } from "../../lib/attrs";
+import { isHTMLElement } from "../../lib/owner-window";
 import { useCoachMarkContext } from "./coach-mark-context";
 
 defineOptions({ name: "RaftCoachMarkNext", inheritAttrs: false });
@@ -11,10 +12,10 @@ const { registerNext } = useCoachMarkContext("Next");
 const buttonAttrs = computed(() => omitAttrs(attrs, "class"));
 
 function setButton(element: unknown) {
-  if (element instanceof HTMLElement) registerNext(element);
+  if (isHTMLElement(element)) registerNext(element);
   else if (element && typeof element === "object" && "$el" in element) {
     const el = (element as { $el?: unknown }).$el;
-    if (el instanceof HTMLElement) registerNext(el);
+    if (isHTMLElement(el)) registerNext(el);
   }
 }
 </script>
@@ -23,7 +24,7 @@ function setButton(element: unknown) {
   <Button
     :ref="setButton"
     v-bind="buttonAttrs"
-    data-slot="coach-mark-next"
+    :data-slot="(attrs['data-slot'] as string) ?? 'coach-mark-next'"
     variant="primary"
     :class="props.class"
   >

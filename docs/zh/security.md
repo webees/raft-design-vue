@@ -18,7 +18,10 @@
 我们会在 72 小时内确认。修复与披露日期将与您协调；在公开细节前请给予
 合理的修复窗口。
 
+敏感的行为准则举报也可使用同一私有渠道，并在报告开头注明
+“Code of Conduct”。不要在公开 issue 中包含事件细节。
+
 ## 范围
 
 本仓库是设计系统的 Vue 移植。上游 Raft 代码的漏洞也应同时上报上游项目。
-依赖漏洞由 Dependabot 与 `bun audit` 处理。
+依赖漏洞由 Dependabot 与 CI 中的 `bun audit --audit-level=high` 处理。

@@ -1,4 +1,11 @@
-import { isVNode, type VNodeChild } from "vue";
+import {
+  computed,
+  inject,
+  isVNode,
+  type ComputedRef,
+  type InjectionKey,
+  type VNodeChild,
+} from "vue";
 import {
   createToastManager as createRekaToastManager,
   useToastManager as useRekaToastManager,
@@ -37,6 +44,7 @@ export type ToastCommandOptions<Data extends object = ToastData> = Omit<
   icon?: boolean;
   leading?: VNodeChild;
   progress?: boolean;
+  timeout?: number;
 };
 
 export type ToastAddOptions<Data extends object = ToastData> = ToastCommandOptions<Data> & {
@@ -47,9 +55,7 @@ export type ToastAddOptions<Data extends object = ToastData> = ToastCommandOptio
 export const DEFAULT_TOAST_TIMEOUT_MS = 5000;
 export const DEFAULT_TOAST_ACTION_TIMEOUT_MS = 8000;
 
-const defaultManagerTiming = {
-  actionTimeout: DEFAULT_TOAST_ACTION_TIMEOUT_MS,
-};
+const managerTiming = new WeakMap<GlobalToastManager, { actionTimeout: number }>();
 
 export function resolveToastActionTimeout(timeout: number, actionTimeout?: number): number {
   if (actionTimeout !== undefined) return actionTimeout;
@@ -89,6 +95,7 @@ function toActionProps(
 }
 
 function addDefaultToast(
+  manager: GlobalToastManager,
   intent: ToastIntent,
   title: string,
   options: ToastCommandOptions = {},
@@ -102,14 +109,19 @@ function addDefaultToast(
     progress = false,
     data,
     duration,
+    timeout,
     ...toastOptions
   } = options;
 
   const needsActionTime = intent === "error" || Boolean(action);
   const resolvedDuration =
-    duration ?? (needsActionTime ? defaultManagerTiming.actionTimeout : undefined);
+    timeout ??
+    duration ??
+    (needsActionTime
+      ? (managerTiming.get(manager)?.actionTimeout ?? DEFAULT_TOAST_ACTION_TIMEOUT_MS)
+      : undefined);
 
-  return defaultToastManager.add({
+  return manager.add({
     ...toastOptions,
     title,
     duration: resolvedDuration,
@@ -135,32 +147,55 @@ export function createToastManager(): GlobalToastManager {
 
 export const defaultToastManager: GlobalToastManager = createToastManager();
 
-export const toast = {
-  add(options: ToastAddOptions) {
-    const { title, type = "info", ...toastOptions } = options;
-    return addDefaultToast(type, title, toastOptions);
-  },
-  info(title: string, options?: ToastCommandOptions) {
-    return addDefaultToast("info", title, options);
-  },
-  success(title: string, options?: ToastCommandOptions) {
-    return addDefaultToast("success", title, options);
-  },
-  warning(title: string, options?: ToastCommandOptions) {
-    return addDefaultToast("warning", title, options);
-  },
-  error(title: string, options?: ToastCommandOptions) {
-    return addDefaultToast("error", title, options);
-  },
-  dismiss(id?: string) {
-    defaultToastManager.close(id);
-  },
-};
+export function toastCommands(manager: GlobalToastManager) {
+  return {
+    add(options: ToastAddOptions) {
+      const { title, type = "info", ...toastOptions } = options;
+      return addDefaultToast(manager, type, title, toastOptions);
+    },
+    info(title: string, options?: ToastCommandOptions) {
+      return addDefaultToast(manager, "info", title, options);
+    },
+    success(title: string, options?: ToastCommandOptions) {
+      return addDefaultToast(manager, "success", title, options);
+    },
+    warning(title: string, options?: ToastCommandOptions) {
+      return addDefaultToast(manager, "warning", title, options);
+    },
+    error(title: string, options?: ToastCommandOptions) {
+      return addDefaultToast(manager, "error", title, options);
+    },
+    dismiss(id?: string) {
+      return manager.close(id);
+    },
+  };
+}
+
+export const toast = toastCommands(defaultToastManager);
+export type ToastCommands = typeof toast;
+
+export const TOAST_COMMANDS_KEY: InjectionKey<ComputedRef<ToastCommands>> =
+  Symbol("raft-toast-commands");
+
+export function useToast(): ToastCommands {
+  return inject(
+    TOAST_COMMANDS_KEY,
+    computed(() => toast),
+  ).value;
+}
+
+export function setToastManagerActionTimeout(manager: GlobalToastManager, value: number) {
+  managerTiming.set(manager, { actionTimeout: value });
+}
+
+export function clearToastManagerTiming(manager: GlobalToastManager) {
+  managerTiming.delete(manager);
+}
 
 export function useToastManager<Data extends object = ToastData>() {
   return useRekaToastManager<Data>();
 }
 
 export function setDefaultToastActionTimeout(value: number) {
-  defaultManagerTiming.actionTimeout = value;
+  managerTiming.set(defaultToastManager, { actionTimeout: value });
 }

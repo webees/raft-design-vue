@@ -10,14 +10,17 @@ const rootClass = computed(() => {
   const { root: embedRoot } = messageEmbed({ size: "content" });
   return embedRoot({ className: root({ className: attrs.class as string }) });
 });
+const buttonType = computed<"button" | "submit" | "reset">(
+  () => (attrs.type as "button" | "submit" | "reset" | undefined) ?? "button",
+);
 </script>
 
 <template>
   <button
     v-bind="{ ...attrs, class: undefined }"
-    type="button"
+    :type="buttonType"
     :class="rootClass"
-    data-slot="message-embed"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-embed'"
   >
     <slot />
   </button>

@@ -19,9 +19,9 @@ const rootClass = computed(() =>
 
 <template>
   <span
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="sidebar-item-thread-count"
     :class="rootClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <svg
       xmlns="http://www.w3.org/2000/svg"

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type { StyleValue } from "vue";
+
+import { ownerWindow } from "../../lib/owner-window";
 import { comment } from "./comment.recipe";
 import { resolveCommentMarginLayout } from "./comment-margin-layout";
 import { provideCommentMargin, type CommentMarginPlacement } from "./comment-margin-context";
@@ -30,7 +33,11 @@ const layout = computed(() => {
 });
 
 const marginClass = computed(() => comment().margin({ class: props.class }));
-const marginStyle = computed(() => [props.style, { height: `${layout.value.height}px` }]);
+const marginStyle = computed<StyleValue>(() => [
+  { minHeight: `${layout.value.height}px` },
+  props.style,
+]);
+const root = ref<Element | null>(null);
 
 function place(id: string, placement: CommentMarginPlacement | null) {
   const previous = entries.get(id);
@@ -50,38 +57,57 @@ function heightOf(element: Element) {
   return element.getBoundingClientRect().height;
 }
 
-let observer: ResizeObserver | null = null;
+const observers = new Map<Window, ResizeObserver>();
 
 function observe(id: string, element: Element) {
   place(id, { height: heightOf(element) });
-  if (typeof ResizeObserver === "undefined") return () => {};
-  observer ??= new ResizeObserver((records) => {
-    for (const record of records) {
-      const target = observed.get(record.target);
-      if (target) place(target, { height: heightOf(record.target) });
-    }
-  });
+  const view = ownerWindow(element);
+  if (typeof view.ResizeObserver === "undefined") return () => {};
+  let observer = observers.get(view);
+  if (!observer) {
+    observer = new view.ResizeObserver((records) => {
+      for (const record of records) {
+        const target = observed.get(record.target);
+        if (target) place(target, { height: heightOf(record.target) });
+      }
+    });
+    observers.set(view, observer);
+  }
   observed.set(element, id);
-  observer.observe(element);
+  const observerForElement = observer;
+  observerForElement.observe(element);
   return () => {
-    observer?.unobserve(element);
+    observerForElement.unobserve(element);
     observed.delete(element);
   };
+}
+
+let frame: { view: Window; id: number } | null = null;
+
+function cancelFrame() {
+  if (!frame) return;
+  frame.view.cancelAnimationFrame(frame.id);
+  frame = null;
 }
 
 watch(
   () => entries.size,
   (size) => {
+    cancelFrame();
     if (size === 0) return;
-    requestAnimationFrame(() => {
+    const view = ownerWindow(root.value);
+    const id = view.requestAnimationFrame(() => {
+      frame = null;
       animate.value = true;
     });
+    frame = { view, id };
   },
 );
 
 onBeforeUnmount(() => {
-  observer?.disconnect();
-  observer = null;
+  cancelFrame();
+  for (const observer of observers.values()) observer.disconnect();
+  observers.clear();
   observed.clear();
 });
 
@@ -94,7 +120,14 @@ provideCommentMargin({
 </script>
 
 <template>
-  <component :is="props.as" v-bind="attrs" :class="marginClass" :style="marginStyle">
+  <component
+    :is="props.as"
+    ref="root"
+    v-bind="attrs"
+    :class="marginClass"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'comment-margin'"
+    :style="marginStyle"
+  >
     <slot />
   </component>
 </template>

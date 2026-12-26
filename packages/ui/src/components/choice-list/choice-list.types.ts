@@ -1,4 +1,11 @@
 import type { VNodeChild } from "vue";
+import type { HelperText } from "../../lib/helper-text";
+
+export type ChoiceListMetaGroups = {
+  groups: readonly (VNodeChild | readonly VNodeChild[])[];
+};
+
+export type ChoiceListMetaLine = VNodeChild | ChoiceListMetaGroups;
 
 /** One selectable row. `label` also names the radio or checkbox. */
 export type ChoiceListItem = {
@@ -6,15 +13,11 @@ export type ChoiceListItem = {
   label: VNodeChild;
   /** What the search matches, case-insensitively. Defaults to a string label. */
   searchText?: string;
-  description?: VNodeChild | readonly VNodeChild[];
-  meta?: VNodeChild | readonly VNodeChild[];
+  description?: HelperText | readonly (HelperText | null | false | undefined)[];
+  meta?: ChoiceListMetaLine | readonly ChoiceListMetaLine[];
   media?: VNodeChild;
   /** A button or switch laid at the row's trailing edge. */
   action?: VNodeChild;
-  /** A status line under the name, on its own line. */
-  status?: VNodeChild;
-  /** Text after the meta, on the row's last line. */
-  note?: VNodeChild;
   /** A section name; must match a `groups` entry to get a heading. */
   group?: string;
   disabled?: boolean;
@@ -58,7 +61,6 @@ export type ChoiceListProps = {
   ariaLabel?: string;
   ariaLabelledBy?: string;
   disabled?: boolean;
-  scroll?: boolean;
   fill?: boolean;
   className?: string;
 } & (ChoiceListSingleProps | ChoiceListMultipleProps);

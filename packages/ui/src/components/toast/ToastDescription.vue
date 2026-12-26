@@ -12,7 +12,7 @@ const attrs = useAttrs();
 <template>
   <ToastDescription
     v-bind="attrs"
-    data-slot="toast-description"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'toast-description'"
     :class="toastStyles().description({ class: props.class })"
   >
     <slot />

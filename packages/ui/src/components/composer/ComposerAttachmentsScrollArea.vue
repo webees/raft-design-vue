@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from "vue";
-import { cn } from "../../lib/cn";
 import Button from "../button/Button.vue";
 import ScrollArea from "../scroll-area/ScrollArea.vue";
 import type { ScrollAreaEdges } from "../scroll-area/types";
@@ -33,15 +32,17 @@ function scrollByPage(direction: -1 | 1) {
   const page = node.clientWidth;
   if (page <= 0) return;
   const target = Math.round(node.scrollLeft / page) * page + direction * page;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced =
+    node.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
+    false;
   node.scrollTo({ left: target, behavior: reduced ? "auto" : "smooth" });
 }
 </script>
 
 <template>
   <div
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="composer-attachments-scroll-area"
+    v-bind="{ ...attrs, class: undefined }"
     :class="rootClass"
   >
     <Button

@@ -11,19 +11,20 @@ const attrs = useAttrs();
 
 const isInteractive = computed(() => props.interactive ?? attrs.onClick != null);
 const rootClass = computed(() => taskCard().root({ className: attrs.class as string }));
+const rootAttrs = computed(() => ({
+  "data-slot": "task-card",
+  "aria-busy": props.busy || undefined,
+  "aria-disabled": props.disabled || undefined,
+  "data-busy": props.busy ? "true" : undefined,
+  "data-disabled": props.disabled ? "true" : undefined,
+  "data-interactive": isInteractive.value ? "true" : undefined,
+  ...attrs,
+  class: rootClass.value,
+}));
 </script>
 
 <template>
-  <article
-    v-bind="{ ...attrs, class: undefined }"
-    data-slot="task-card"
-    :aria-busy="busy || undefined"
-    :aria-disabled="disabled || undefined"
-    :data-busy="busy ? 'true' : undefined"
-    :data-disabled="disabled ? 'true' : undefined"
-    :data-interactive="isInteractive ? 'true' : undefined"
-    :class="rootClass"
-  >
+  <article v-bind="rootAttrs">
     <slot />
   </article>
 </template>

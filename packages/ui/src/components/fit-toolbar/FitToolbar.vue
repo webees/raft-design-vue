@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { VNode } from "vue";
 import { cn } from "../../lib/cn";
+import { isElement, isNode, ownerDocument, ownerWindow } from "../../lib/owner-window";
 import { provideFitToolbar, type FitItemRegistration } from "./fit-toolbar-context";
 import {
   BREAK,
@@ -40,14 +41,18 @@ const items = new Map<string, FitItemRegistration>();
 const moreItems = ref<VNode[]>([]);
 
 let frame = 0;
+let frameView: ReturnType<typeof ownerWindow> | undefined;
 let observer: ResizeObserver | undefined;
 let mutations: MutationObserver | undefined;
+let observedDocument: Document | undefined;
 let measuredKey = "";
 
 function requestMeasure() {
   if (frame) return;
-  frame = requestAnimationFrame(() => {
+  frameView = ownerWindow(root.value);
+  frame = frameView.requestAnimationFrame(() => {
     frame = 0;
+    frameView = undefined;
     update();
   });
 }
@@ -102,6 +107,26 @@ let entered = false;
 let lastFocused: HTMLElement | null = null;
 let tabStop: HTMLElement | null = null;
 
+const GROUP_ITEMS = "data-slot=fit-toolbar-group-items";
+const GROUP_COLLAPSED = "data-slot=fit-toolbar-group-collapsed";
+
+function counterpartOf(control: HTMLElement, root: HTMLElement): HTMLElement | null {
+  const side = control.closest<HTMLElement>(`[${GROUP_ITEMS}], [${GROUP_COLLAPSED}]`);
+  const group = side?.parentElement;
+  if (!side || !group || !root.contains(group)) return null;
+  const other = side.matches(`[${GROUP_ITEMS}]`) ? GROUP_COLLAPSED : GROUP_ITEMS;
+  const target = Array.from(group.children).find((child) => child.matches(`[${other}]`));
+  if (!target) return null;
+  const shown = readingOrder(root).filter((candidate) => target.contains(candidate));
+  return (
+    shown.find((candidate) =>
+      candidate.matches("[aria-checked=true], [aria-selected=true], [aria-pressed=true]"),
+    ) ??
+    shown[0] ??
+    null
+  );
+}
+
 /**
  * One Tab stop for the whole toolbar, as a toolbar is: the control last used,
  * or the first on screen. A SegmentedControl is one stop, on its chosen
@@ -150,7 +175,7 @@ function onKeyDown(event: KeyboardEvent) {
     return;
   }
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-  const rtl = getComputedStyle(current).direction === "rtl";
+  const rtl = ownerWindow(current).getComputedStyle(current).direction === "rtl";
   const forward = (event.key === "ArrowRight") !== rtl;
   if (keepsArrow(target, forward)) return;
   const order = readingOrder(current);
@@ -173,7 +198,7 @@ function onFocus(event: FocusEvent) {
   lastFocused = event.target as HTMLElement;
   syncTabStops(event.target as HTMLElement);
   const from = event.relatedTarget;
-  const fromOutside = !(from instanceof Node && current.contains(from));
+  const fromOutside = !(isNode(from) && current.contains(from));
   if (fromOutside && tabbing && !entered) {
     entered = true;
     const [first] = readingOrder(current);
@@ -200,14 +225,16 @@ onMounted(() => {
   requestMeasure();
   const element = root.value;
   if (!element) return;
+  const view = ownerWindow(element);
+  observedDocument = ownerDocument(element);
   const region = element.parentElement;
-  if (typeof ResizeObserver !== "undefined") {
-    observer = new ResizeObserver(update);
+  if (typeof view.ResizeObserver !== "undefined") {
+    observer = new view.ResizeObserver(update);
     if (region) observer.observe(region);
   }
-  if (typeof MutationObserver !== "undefined") {
-    mutations = new MutationObserver((records) => {
-      const own = (node: Node) => node instanceof Element && node.hasAttribute(BREAK);
+  if (typeof view.MutationObserver !== "undefined") {
+    mutations = new view.MutationObserver((records) => {
+      const own = (node: Node) => isElement(node) && node.hasAttribute(BREAK);
       const changed = records.some(
         (record) =>
           record.type === "characterData" ||
@@ -217,20 +244,20 @@ onMounted(() => {
     });
     mutations.observe(element, { childList: true, subtree: true, characterData: true });
   }
-  document.fonts?.addEventListener?.("loadingdone", requestMeasure);
-  document.addEventListener("keydown", onDocumentKeyDown, true);
-  document.addEventListener("keyup", offTab, true);
-  document.addEventListener("pointerdown", offTab, true);
+  observedDocument.fonts?.addEventListener?.("loadingdone", requestMeasure);
+  observedDocument.addEventListener("keydown", onDocumentKeyDown, true);
+  observedDocument.addEventListener("keyup", offTab, true);
+  observedDocument.addEventListener("pointerdown", offTab, true);
 });
 
 onBeforeUnmount(() => {
   observer?.disconnect();
   mutations?.disconnect();
-  if (frame) cancelAnimationFrame(frame);
-  document.fonts?.removeEventListener?.("loadingdone", requestMeasure);
-  document.removeEventListener("keydown", onDocumentKeyDown, true);
-  document.removeEventListener("keyup", offTab, true);
-  document.removeEventListener("pointerdown", offTab, true);
+  if (frame) frameView?.cancelAnimationFrame(frame);
+  observedDocument?.fonts?.removeEventListener?.("loadingdone", requestMeasure);
+  observedDocument?.removeEventListener("keydown", onDocumentKeyDown, true);
+  observedDocument?.removeEventListener("keyup", offTab, true);
+  observedDocument?.removeEventListener("pointerdown", offTab, true);
 });
 
 // Focus towards a control no longer shown (its label gave way, it moved into
@@ -242,12 +269,18 @@ watch(
     const current = root.value;
     const last = lastFocused;
     if (!current || !last || last.getClientRects().length > 0) return;
-    const active = document.activeElement;
-    if (active !== last && active !== document.body && active !== null) return;
+    const doc = ownerDocument(current);
+    const active = doc.activeElement;
+    if (active !== last && active !== doc.body && active !== null) return;
+    lastFocused = null;
+    const counterpart = counterpartOf(last, current);
+    if (counterpart) {
+      counterpart.focus();
+      return;
+    }
     const more = Array.from(current.querySelectorAll<HTMLElement>("[data-fit-more-trigger]")).find(
       (trigger) => trigger.getClientRects().length > 0,
     );
-    lastFocused = null;
     more?.focus();
   },
   { flush: "post" },

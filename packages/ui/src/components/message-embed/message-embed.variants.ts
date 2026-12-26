@@ -9,9 +9,14 @@ export const messageEmbed = tv({
       "data-[interactive=true]:hover:overlay-subtle data-[interactive=true]:active:overlay-medium",
       "not-data-[frame=bar]:*:data-[slot=message-embed-content]:first:rounded-t-[calc(var(--radius-container)-1px)] not-data-[frame=bar]:*:data-[slot=message-embed-content]:first:overflow-clip",
       "not-data-[frame=bar]:*:data-[slot=message-embed-content]:last:rounded-b-[calc(var(--radius-container)-1px)] not-data-[frame=bar]:*:data-[slot=message-embed-content]:last:overflow-clip",
+      "data-[interactive=true]:hover:**:data-[slot=message-embed-cover]:before:overlay-subtle data-[interactive=true]:active:**:data-[slot=message-embed-cover]:before:overlay-medium",
     ],
     header: ["min-w-0", "px-3 py-2"],
     content: ["min-w-0"],
+    cover: [
+      "relative pointer-events-none",
+      "before:pointer-events-none before:absolute before:inset-0",
+    ],
     footer: ["min-w-0", "px-3 py-2"],
   },
   variants: {
@@ -25,7 +30,7 @@ export const messageEmbed = tv({
 export const messageCard = tv({
   slots: {
     source: [
-      "flex min-w-0 items-center gap-1.5",
+      "flex min-w-0 items-center gap-1.5 whitespace-nowrap",
       "border-b border-line-hairline px-3 py-2",
       "font-sans text-caption text-foreground-muted",
     ],

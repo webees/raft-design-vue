@@ -15,8 +15,8 @@ const rootClass = computed(() => panelSplitAction({ className: attrs.class as st
     :as="as"
     :as-child="asChild"
     v-bind="{ ...attrs, class: undefined }"
-    role="group"
-    data-slot="panel-split-action"
+    :role="(attrs.role as string | undefined) ?? 'group'"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'panel-split-action'"
     :class="rootClass"
   >
     <slot />

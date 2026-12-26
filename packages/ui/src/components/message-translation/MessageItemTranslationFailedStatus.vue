@@ -13,7 +13,9 @@ const failedClass = computed(() =>
   <div
     v-bind="{ ...attrs, class: undefined }"
     :class="failedClass"
-    data-slot="message-item-translation-status"
+    :data-slot="
+      (attrs['data-slot'] as string | undefined) ?? 'message-item-translation-status'
+    "
   >
     <slot />
   </div>

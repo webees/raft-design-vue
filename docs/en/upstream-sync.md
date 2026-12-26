@@ -5,17 +5,20 @@
 ## Pinned upstream
 
 `tooling/upstream/upstream.lock.json` records the exact commit this port is
-measured against. Today: `botiverse/raft-design@c7045d63`. Every synced file
+measured against. Today: `botiverse/raft-design@61476ba9`. Every synced file
 also stores its SHA-256, so partial edits are detectable.
 
 ## What is synced
 
-Synced inputs are copied verbatim and must never be hand-edited:
+Synced inputs must never be hand-edited:
 
-- `design/**` Markdown (upstream documentation, English only)
-- `tokens.json`, `themes.json` and the generated CSS
-- font files and the Tailwind foundation
-- upstream `world.css`, `graphics.css` and other global styles
+- `design/**` Markdown and font files (upstream documentation, English only)
+- `tokens.json`, `themes.json`, the upstream fonts CSS and their generated
+  foundation/theme CSS inputs
+- `tooling/upstream/UPSTREAM-LICENSE` and `UPSTREAM-NOTICE.md`
+- upstream `packages/ui/src/styles.css`, normalized into
+  `packages/ui/src/upstream-styles.css` with a pinned-commit header; inspect
+  `tooling/upstream/src/sync.ts` for the exact normalization
 
 Hand-written code is never overwritten: `packages/ui/src/components/**`,
 `apps/docs/**`, `tooling/**` and all tests are owned by this repository.
@@ -26,7 +29,7 @@ Hand-written code is never overwritten: `packages/ui/src/components/**`,
 bun run fetch:upstream   # materialize the pinned snapshot only (CI uses this)
 bun run sync:upstream    # fetch the pinned commit (or latest) and update inputs
 bun run check:upstream   # report drift against upstream main
-bun run check:parity     # component coverage: 102 / 102, no untracked local dirs
+bun run check:parity     # component coverage: 116 / 116 (0 planned), no untracked local dirs
 bun run check:audit      # recipe, class-token and prop parity against the snapshot
 ```
 
@@ -47,9 +50,14 @@ intentional differences from drift.
 ## Known differences (intentional)
 
 - Reka UI replaces Base UI as the headless layer.
+- Base UI's second `ChangeEventDetails` callback argument (for example
+  `onValueChange(value, details)` and `onOpenChange(open, details)`) is not
+  forwarded by Reka-backed callbacks; the Vue props receive the value only.
 - Lucide Vue Next replaces Lucide React for icons.
 - Fonts are bundled locally instead of loaded from a CDN.
-- Raft logo, Agent sprites and reaction artwork are not shipped.
+- Upstream Raft logo, Agent sprites, reaction artwork and Otter illustration
+  files are not shipped; compatibility-named logo/Otter components use original
+  neutral artwork authored for this port.
 - `Dialog` draws a phone sheet inside a Reka `DialogContent`, which has no
   `Portal` boundary equivalent to Base UI's `Popup.sheet`. Sheet positioning
   uses `data-sheet` styles, so fixed-position children align with the card
@@ -81,6 +89,16 @@ intentional differences from drift.
 - Dialogs and alert dialogs reset the sheet scope for their own children, so a
   dialog opened inside a sheet renders as a plain dialog, matching upstream's
   `DialogSheetReset`.
+- Menu popups use the local `MenuScroll` frame (`ScrollArea` + fade +
+  pinned-footer host) instead of Base UI's built-in menu scroll, and
+  `DropdownMenuPinnedFooter` / `ContextMenuPinnedFooter` render through
+  `MenuPinnedFooter`.
+- Popup anchor hiding sets `data-anchor-hidden` from `usePopupPositioner`
+  rather than Base UI's internal anchor tracking.
+- All 116 upstream component directories are ported. The recently completed
+  batch includes `Quote`, `SiteDomain`, `Timecode`, `PageLoadingLine`, `Pane`,
+  `PaneDropOverlay`, `Scrubber`, `VideoControls`, `Tab`, `TabBar`, `TagFilter`,
+  `PanelStack`, `PaneGrid` and `FilterMenu`.
 
 ## Why not track `main` directly
 

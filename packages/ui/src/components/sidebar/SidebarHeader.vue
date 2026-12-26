@@ -11,7 +11,7 @@ const rootClass = computed(() =>
 </script>
 
 <template>
-  <div v-bind="{ ...attrs, class: undefined }" data-slot="sidebar-header" :class="rootClass">
+  <div data-slot="sidebar-header" :class="rootClass" v-bind="{ ...attrs, class: undefined }">
     <div aria-hidden data-slot="sidebar-header-mask" :class="styles.sidebarHeaderMask()">
       <div
         data-slot="sidebar-header-mask-layer"

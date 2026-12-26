@@ -1,5 +1,14 @@
 import { Primitive } from "reka-ui";
-import { computed, defineComponent, h, inject, mergeProps } from "vue";
+import {
+  computed,
+  defineComponent,
+  h,
+  inject,
+  mergeProps,
+  onBeforeUnmount,
+  onMounted,
+  watch,
+} from "vue";
 
 import { omitAttrs } from "../../lib/attrs";
 import { recipePartFactory } from "../../lib/slot-part";
@@ -28,21 +37,54 @@ const part = (name: string, slot: MeterSlot, tag: string, dataSlot: string) =>
       );
       const style = computed(() =>
         slot === "indicator"
-          ? [{ width: `${(context?.value.share ?? 0) * 100}%` }, attrs.style]
+          ? [
+              {
+                insetInlineStart: 0,
+                height: "inherit",
+                width: `${context?.value.percentage ?? 0}%`,
+              },
+              attrs.style,
+            ]
           : undefined,
       );
+      const generatedId = useId();
+      const resolvedId = computed(() => (attrs.id as string | undefined) ?? generatedId);
+      if (context && slot === "label") {
+        let release: (() => void) | undefined;
+        const syncLabelId = (id: string) => {
+          release?.();
+          release = context.value.registerLabelId(id);
+        };
+        onMounted(() => {
+          syncLabelId(resolvedId.value);
+        });
+        watch(
+          resolvedId,
+          (id) => {
+            syncLabelId(id);
+          },
+          { flush: "post" },
+        );
+        onBeforeUnmount(() => release?.());
+      }
+      const defaultAttrs = computed(() => ({
+        id: slot === "label" ? resolvedId.value : undefined,
+        role: slot === "label" ? "presentation" : undefined,
+        "aria-hidden": slot === "value" ? "true" : undefined,
+      }));
       return () =>
         h(
           Primitive,
-          mergeProps(omitAttrs(attrs, "class", "style"), {
+          mergeProps(defaultAttrs.value, omitAttrs(attrs, "class", "style"), {
             as: (props.as ?? tag) as string,
             "as-child": props.asChild,
-            "data-slot": dataSlot,
-            id: slot === "label" ? (attrs.id ?? context?.value.labelId) : undefined,
+            "data-slot": (attrs["data-slot"] as string | undefined) ?? dataSlot,
             style: style.value,
             class: classes.value,
           }),
-          slot === "value" ? (slots.default?.() ?? context?.value.valueText) : slots.default?.(),
+          {
+            default: () => (slot === "value" ? context?.value.valueText : slots.default?.()),
+          },
         );
     },
   });

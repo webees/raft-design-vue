@@ -43,6 +43,31 @@ describe("Lightbox", () => {
     expect(content?.querySelector('[data-slot="lightbox-header"]')).not.toBeNull();
     expect(content?.querySelector('[data-slot="lightbox-title"]')?.textContent).toBe("Preview");
     expect(content?.querySelector('[data-slot="lightbox-body"]')).not.toBeNull();
+    expect(
+      document.getElementById(content?.getAttribute("aria-labelledby") ?? "")?.textContent,
+    ).toBe("Lightbox preview");
+    expect(
+      document.getElementById(content?.getAttribute("aria-describedby") ?? "")?.textContent,
+    ).toContain("arrow keys");
+  });
+
+  it("uses an explicit aria-label for the dialog title", async () => {
+    mount({
+      components,
+      template: `
+        <Lightbox default-open>
+          <LightboxContent aria-label="Attachment preview">
+            <LightboxBody>Body copy</LightboxBody>
+          </LightboxContent>
+        </Lightbox>
+      `,
+    });
+    await nextTick();
+
+    const content = document.body.querySelector('[data-slot="lightbox-content"]');
+    expect(
+      document.getElementById(content?.getAttribute("aria-labelledby") ?? "")?.textContent,
+    ).toBe("Attachment preview");
   });
 
   it("closes from the close button", async () => {

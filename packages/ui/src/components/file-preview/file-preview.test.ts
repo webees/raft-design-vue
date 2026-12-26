@@ -40,4 +40,13 @@ describe("file-preview", () => {
     expect(inline.classes()).toContain("h-3.5");
     expect(corner.text()).toBe("PDF");
   });
+
+  it("lets callers override decorative slots and aria-hidden", () => {
+    const wrapper = mount(FilePreviewDocument, {
+      attrs: { "aria-hidden": false, "data-slot": "document-preview" },
+    });
+
+    expect(wrapper.attributes("data-slot")).toBe("document-preview");
+    expect(wrapper.attributes("aria-hidden")).toBe("false");
+  });
 });

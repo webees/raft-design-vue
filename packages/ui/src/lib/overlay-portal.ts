@@ -1,4 +1,5 @@
 import { type Component, type PropType, defineComponent, h, mergeProps } from "vue";
+import { usePortalContainer } from "./portal-container";
 
 interface OverlayPortalOptions {
   name: string;
@@ -20,12 +21,13 @@ export function createOverlayPortal({ name, portal, dataSlot, to }: OverlayPorta
       disabled: { type: Boolean, default: undefined },
       forceMount: { type: Boolean, default: undefined },
     },
-    setup:
-      (props, { attrs, slots }) =>
-      () =>
-        h(
+    setup: (props, { attrs, slots }) => {
+      const provided = usePortalContainer();
+      return () => {
+        const resolved = props.to !== undefined ? props.to : provided.value;
+        return h(
           portal,
-          { to: props.to, disabled: props.disabled, forceMount: props.forceMount },
+          { to: resolved ?? undefined, disabled: props.disabled, forceMount: props.forceMount },
           {
             default: () =>
               h(
@@ -38,6 +40,8 @@ export function createOverlayPortal({ name, portal, dataSlot, to }: OverlayPorta
                 slots.default?.(),
               ),
           },
-        ),
+        );
+      };
+    },
   });
 }

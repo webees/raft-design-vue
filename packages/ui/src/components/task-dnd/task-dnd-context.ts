@@ -1,14 +1,18 @@
 import { inject, provide, type InjectionKey } from "vue";
 
 import type { DragEngine, DragId, DragLifecycleProps } from "../../lib/drag-engine";
-import type { DragAnnouncementSource, DragMessages } from "../drag/drag-announcements";
+import type {
+  DragAnnouncementSource,
+  DragAnnouncements,
+  DragMessages,
+} from "../drag/drag-announcements";
 
 export type TaskDropState = "idle" | "allowed" | "blocked";
 export type TaskDropPlacement = "before" | "after";
 export type TaskDropData = Record<string, unknown>;
 export type TaskDropZoneState = { dropState: TaskDropState };
 export type TaskDndAccessibility = {
-  announcements?: Partial<DragMessages>;
+  announcements?: Partial<DragAnnouncements>;
   screenReaderInstructions?: { draggable: string };
 };
 
@@ -24,6 +28,7 @@ export interface TaskDndContextValue {
   activeHeight: () => number | null;
   activeId: () => DragId | null;
   engine: DragEngine;
+  instructionsId: string;
   isDropAllowed: (activeId: DragId, overId: DragId, overData: TaskDropData | undefined) => boolean;
   overlay: () => boolean;
   setOverlay: (value: boolean) => void;
@@ -35,7 +40,7 @@ export interface TaskDndContextValue {
 }
 
 export type TaskDndProviderProps = DragLifecycleProps & {
-  accessibility?: unknown;
+  accessibility?: TaskDndAccessibility;
   describe?: DragAnnouncementSource;
   disabled?: boolean;
   isDropAllowed?: (activeId: DragId, overId: DragId, overData: TaskDropData | undefined) => boolean;
@@ -64,9 +69,11 @@ export function useTaskDropState(
   {
     placement,
     data,
+    excludeOwn = false,
   }: {
     placement?: () => TaskDropPlacement | undefined;
     data?: () => TaskDropData | undefined;
+    excludeOwn?: boolean;
   } = {},
 ) {
   const context = useTaskDnd();
@@ -74,6 +81,7 @@ export function useTaskDropState(
     const active = context?.activeId();
     const over = context?.over();
     if (!context || active == null || over?.overId !== id()) return "idle";
+    if (excludeOwn && context.activeDropId() === id()) return "idle";
     const edge = placement?.();
     if (edge && over.overPlacement !== edge) return "idle";
     return context.isDropAllowed(active, id(), data ? data() : over.overData)

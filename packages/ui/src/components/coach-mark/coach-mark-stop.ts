@@ -1,4 +1,5 @@
 import type { Ref } from "vue";
+import { isHTMLElement, ownerWindow } from "../../lib/owner-window";
 
 const TABBABLE = [
   "a[href]",
@@ -13,8 +14,8 @@ const TABBABLE = [
   "[tabindex]",
 ].join(",");
 
-function tabbables(): HTMLElement[] {
-  return Array.from(document.querySelectorAll<HTMLElement>(TABBABLE)).filter((el) => {
+function tabbables(doc: Document): HTMLElement[] {
+  return Array.from(doc.querySelectorAll<HTMLElement>(TABBABLE)).filter((el) => {
     const kept = el.getAttribute("data-tabindex");
     return (
       (el.tabIndex >= 0 || (kept !== null && !kept.startsWith("-"))) &&
@@ -28,11 +29,11 @@ function tabbables(): HTMLElement[] {
 }
 
 function follows(a: Node, b: Node) {
-  return Boolean(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
+  return Boolean(b.compareDocumentPosition(a) & 4);
 }
 
 function tourTabOrder(target: Element, popup: HTMLElement) {
-  const all = tabbables();
+  const all = tabbables(target.ownerDocument);
   const inPopup = all.filter((el) => el !== popup && popup.contains(el));
   const page = all.filter((el) => !popup.contains(el));
   const atTarget = page.filter((el) => el === target || target.contains(el));
@@ -42,13 +43,14 @@ function tourTabOrder(target: Element, popup: HTMLElement) {
   return { first: inPopup[0] ?? null, last: inPopup[inPopup.length - 1] ?? null, before, after };
 }
 
-function isTypingOutside(popup: Element | null) {
-  const active = document.activeElement;
-  if (!(active instanceof HTMLElement) || popup?.contains(active)) return false;
+function isTypingOutside(popup: Element | null, doc: Document) {
+  const active = doc.activeElement;
+  if (!isHTMLElement(active) || popup?.contains(active)) return false;
+  const view = ownerWindow(active);
   return (
     active.isContentEditable ||
-    active instanceof HTMLTextAreaElement ||
-    (active instanceof HTMLInputElement &&
+    active instanceof view.HTMLTextAreaElement ||
+    (active instanceof view.HTMLInputElement &&
       !["button", "checkbox", "radio", "submit", "reset"].includes(active.type)) ||
     active.getAttribute("role") === "textbox"
   );
@@ -68,21 +70,23 @@ export function startCoachMarkStop(
 ): () => void {
   const before = target.getAttribute("data-located");
   target.setAttribute("data-located", "held");
+  const doc = target.ownerDocument;
+  const view = ownerWindow(target);
 
   let frame = 0;
   let tries = 0;
   const focusNext = () => {
     const next = nextRef.value;
     if (!next) {
-      if (tries++ < 5) frame = requestAnimationFrame(focusNext);
+      if (tries++ < 5) frame = view.requestAnimationFrame(focusNext);
       return;
     }
     const popup = popupRef.value;
-    const active = document.activeElement;
-    const wasInBubble = !active || active === document.body || Boolean(popup?.contains(active));
-    if (opened ? !isTypingOutside(popup) : wasInBubble) next.focus({ preventScroll: true });
+    const active = doc.activeElement;
+    const wasInBubble = !active || active === doc.body || Boolean(popup?.contains(active));
+    if (opened ? !isTypingOutside(popup, doc) : wasInBubble) next.focus({ preventScroll: true });
   };
-  frame = requestAnimationFrame(focusNext);
+  frame = view.requestAnimationFrame(focusNext);
 
   const onKeyDown = (event: KeyboardEvent) => {
     const popup = popupRef.value;
@@ -95,8 +99,8 @@ export function startCoachMarkStop(
       !popup
     )
       return;
-    const active = document.activeElement;
-    if (!(active instanceof HTMLElement)) return;
+    const active = doc.activeElement;
+    if (!isHTMLElement(active)) return;
     const { first, last, before: pageBefore, after } = tourTabOrder(target, popup);
     let to: HTMLElement | null = null;
     if (popup.contains(active)) {
@@ -108,11 +112,11 @@ export function startCoachMarkStop(
     event.preventDefault();
     to.focus();
   };
-  document.addEventListener("keydown", onKeyDown);
+  doc.addEventListener("keydown", onKeyDown);
 
   return () => {
-    cancelAnimationFrame(frame);
-    document.removeEventListener("keydown", onKeyDown);
+    view.cancelAnimationFrame(frame);
+    doc.removeEventListener("keydown", onKeyDown);
     restoreLocated(target, before);
   };
 }

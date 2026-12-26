@@ -1,4 +1,4 @@
-import type { VNodeChild } from "vue";
+import type { CSSProperties, VNodeChild } from "vue";
 
 export type ComboboxSelectValue = string | number;
 export type ComboboxSelectSelection<Multiple extends boolean | undefined = false> =
@@ -26,11 +26,15 @@ export interface ComboboxSelectMessages {
   remove: (label: string) => string;
 }
 
-export type ComboboxSelectProps<Option = ComboboxSelectOption> = {
+export type ComboboxSelectProps<
+  Option = ComboboxSelectOption,
+  Multiple extends boolean | undefined = false,
+> = {
   options: readonly (Option | ComboboxSelectGroup<Option>)[];
   multiple?: boolean;
-  modelValue?: ComboboxSelectSelection<boolean>;
-  defaultValue?: ComboboxSelectSelection<boolean>;
+  modelValue?: ComboboxSelectSelection<Multiple>;
+  value?: ComboboxSelectSelection<Multiple>;
+  defaultValue?: ComboboxSelectSelection<Multiple>;
   labelField?: keyof Option;
   valueField?: keyof Option;
   disabledField?: keyof Option;
@@ -39,6 +43,13 @@ export type ComboboxSelectProps<Option = ComboboxSelectOption> = {
   filter?: false | ((query: string, option: Option) => boolean);
   remote?: boolean;
   onSearch?: (query: string) => void;
+  onOpenChange?: (open: boolean) => void;
+  onOpenChangeComplete?: (open: boolean) => void;
+  onInputValueChange?: (value: string) => void;
+  onValueChange?: (
+    value: ComboboxSelectSelection<Multiple>,
+    option: Multiple extends true ? (Option | undefined)[] : Option | undefined | null,
+  ) => void;
   loading?: boolean;
   create?: boolean;
   creatable?: boolean;
@@ -60,10 +71,15 @@ export type ComboboxSelectProps<Option = ComboboxSelectOption> = {
   messages?: Partial<ComboboxSelectMessages>;
   listMaxHeight?: number | string;
   className?: string;
+  style?: CSSProperties;
   id?: string;
   name?: string;
+  form?: string;
+  required?: boolean;
+  autoComplete?: string;
   disabled?: boolean;
   readonly?: boolean;
+  readOnly?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
   inputValue?: string;
@@ -73,4 +89,16 @@ export type ComboboxSelectProps<Option = ComboboxSelectOption> = {
   "aria-labelledby"?: string;
   "aria-describedby"?: string;
   "aria-invalid"?: boolean;
+  inputProps?: {
+    title?: string;
+    autoComplete?: string;
+    name?: string;
+    form?: string;
+    required?: boolean;
+    class?: string;
+    style?: CSSProperties;
+  };
+  portalProps?: { container?: Element | string | null };
+  positionerProps?: { side?: "top" | "bottom" | "left" | "right"; sideOffset?: number };
+  popupProps?: { class?: string; style?: CSSProperties };
 };

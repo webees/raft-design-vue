@@ -2,24 +2,37 @@
 import { Checkbox } from "../checkbox";
 import { messageMultiSelect } from "./message-multi-select.recipe";
 
-const props = defineProps<{
+defineOptions({ name: "RaftMessageMultiSelectCheckbox", inheritAttrs: false });
+
+const {
+  class: className,
+  modelValue,
+  disabled = false,
+  ariaLabel,
+} = defineProps<{
   class?: string;
   modelValue?: boolean | "indeterminate";
   disabled?: boolean;
   ariaLabel?: string;
 }>();
 const emit = defineEmits<{ "update:modelValue": [value: boolean | "indeterminate"] }>();
+const attrs = useAttrs();
 
-const classes = computed(() => messageMultiSelect().checkbox({ className: props.class }));
+const classes = computed(() => messageMultiSelect().checkbox({ className }));
+const dataSlot = computed(
+  () => (attrs["data-slot"] as string | undefined) ?? "message-multi-select-checkbox",
+);
+const shape = computed(() => (attrs.shape as "circle" | "square" | undefined) ?? "square");
 </script>
 
 <template>
   <Checkbox
-    data-slot="message-multi-select-checkbox"
+    v-bind="attrs"
+    :data-slot="dataSlot"
     :class="classes"
     :model-value="modelValue ?? false"
     :disabled="disabled"
-    shape="square"
+    :shape="shape"
     :aria-label="ariaLabel"
     @update:model-value="emit('update:modelValue', $event)"
   />

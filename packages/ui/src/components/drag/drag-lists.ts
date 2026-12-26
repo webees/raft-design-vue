@@ -1,4 +1,4 @@
-import type { DragMessages } from "./drag-announcements";
+import { dragMessages, type DragMessages } from "./drag-announcements";
 
 export type DragListsItems<L extends string> = Record<L, string[]>;
 export type DragPlace = { place: string; position?: number; count?: number };
@@ -98,6 +98,7 @@ export function placeInList<L extends string>(
 }
 
 export function useDragLists<L extends string>(options: UseDragListsOptions<L>) {
+  const say = dragMessages(options.messages);
   const activeId = ref<string | null>(null);
   const snapshot = shallowRef<DragListsItems<L> | null>(null);
   const origin = shallowRef<{ list: L; index: number } | null>(null);
@@ -123,8 +124,12 @@ export function useDragLists<L extends string>(options: UseDragListsOptions<L>) 
     if (!list) return;
     activeId.value = id;
     origin.value = { list, index: options.items[list].indexOf(id) };
-    snapshot.value = cloneItems(options.items);
-    options.announce(`Picked up ${options.itemName(id)}.`);
+    const current = cloneItems(options.items);
+    snapshot.value = current;
+    const place = where(current, id);
+    options.announce(
+      say.pickedUp({ name: options.itemName(id), ...(place ?? { place: options.listName(list) }) }),
+    );
   }
 
   function over(_id: string, list: L, index: number) {
@@ -133,11 +138,23 @@ export function useDragLists<L extends string>(options: UseDragListsOptions<L>) 
     if (!from) return;
     const reason = options.refuse?.(from, list, activeId.value) ?? null;
     refusal.value = reason ? { list, reason } : null;
-    if (reason) return;
+    if (reason) {
+      options.announce(
+        say.refused({
+          name: options.itemName(activeId.value),
+          place: options.listName(list),
+          reason,
+        }),
+      );
+      return;
+    }
     const next = placeInList(options.items, activeId.value, list, index, options.lists);
     const place = where(next, activeId.value);
-    if (place)
-      options.announce(`Over ${place.place}, position ${place.position} of ${place.count}.`);
+    options.announce(
+      place
+        ? say.over({ name: options.itemName(activeId.value), ...place })
+        : say.notOver({ name: options.itemName(activeId.value) }),
+    );
     options.onItemsChange(next);
   }
 
@@ -147,12 +164,19 @@ export function useDragLists<L extends string>(options: UseDragListsOptions<L>) 
     const place = where(options.items, id);
     if (refusal.value) {
       const reason = refusal.value.reason;
+      const home = snapshot.value ? where(snapshot.value, id) : null;
       if (snapshot.value) options.onItemsChange(snapshot.value);
-      options.announce(`${reason} Cancelled.`);
-    } else if (place) {
       options.announce(
-        `Dropped ${options.itemName(id)} in ${place.place}, position ${place.position}.`,
+        say.refusedDrop({
+          name: options.itemName(id),
+          reason,
+          ...(home ?? {}),
+        }),
       );
+    } else if (place) {
+      options.announce(say.dropped({ name: options.itemName(id), ...place }));
+    } else {
+      options.announce(say.cancelled({ name: options.itemName(id) }));
     }
     activeId.value = null;
     snapshot.value = null;
@@ -164,7 +188,8 @@ export function useDragLists<L extends string>(options: UseDragListsOptions<L>) 
     const id = activeId.value;
     if (!id) return;
     if (snapshot.value) options.onItemsChange(snapshot.value);
-    options.announce(`Cancelled. ${options.itemName(id)} is back.`);
+    const home = snapshot.value ? where(snapshot.value, id) : null;
+    options.announce(say.cancelled({ name: options.itemName(id), ...(home ?? {}) }));
     activeId.value = null;
     snapshot.value = null;
     origin.value = null;

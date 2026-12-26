@@ -15,7 +15,6 @@ const rootClass = computed(() => profilePanel().header({ className: attrs.class 
     :as="as"
     :as-child="asChild"
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="profile-panel-header"
     :class="rootClass"
   >
     <slot />

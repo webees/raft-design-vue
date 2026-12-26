@@ -24,8 +24,18 @@ describe("SaveStatus", () => {
     expect(error.classes()).toContain("text-danger-strong");
   });
 
+  it("lets callers override the alert slot and role", () => {
+    const error = mount(SaveStatusError, {
+      props: { role: "status" },
+      attrs: { "data-slot": "custom-error" },
+      slots: { default: "Name is taken" },
+    });
+    expect(error.attributes("role")).toBe("status");
+    expect(error.attributes("data-slot")).toBe("custom-error");
+  });
+
   it("keeps the deprecated Saved component silent", () => {
-    const wrapper = mount(SaveStatusSaved);
+    const wrapper = mount(SaveStatusSaved, { attrs: { id: "discarded" } });
     expect(wrapper.text()).toBe("");
   });
 });

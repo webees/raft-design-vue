@@ -1,11 +1,16 @@
+import { LIST_POPUP_MAX_HEIGHT } from "../../lib/list-popup";
 import { tv } from "../../lib/tv";
 
 export const dropdownMenu = tv({
   slots: {
     trigger: ["select-none"],
-    positioner: ["isolate z-popup outline-none"],
+    positioner: [
+      "isolate z-popup outline-none",
+      "data-anchor-hidden:invisible data-anchor-hidden:pointer-events-none",
+    ],
     content: [
-      "max-h-(--available-height) min-w-60 overflow-hidden",
+      LIST_POPUP_MAX_HEIGHT,
+      "min-w-60 max-w-(--available-width) overflow-hidden",
       "outline-none",
       "flex flex-col gap-0 rounded-container bg-layer-popover p-1 text-foreground",
       "shadow-float ring-1 ring-line-seam",
@@ -73,5 +78,7 @@ export const dropdownMenu = tv({
     ],
     subChevron: ["ml-auto size-3 shrink-0 text-foreground-muted"],
     footer: ["px-3 py-2 text-xs text-foreground-muted tabular-nums"],
+    pinnedFooter: ["flex shrink-0 flex-col", "px-1 pb-1"],
+    pinnedFooterSeparator: ["mt-0"],
   },
 });

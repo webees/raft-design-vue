@@ -1,7 +1,7 @@
 export { TaskListRoot } from "./parts";
 export { TaskSection } from "./TaskSection";
 export { default as TaskSectionPanel } from "./TaskSectionPanel.vue";
-export { default as TaskSectionTrigger } from "./TaskSectionTrigger.vue";
+export { TaskSectionTrigger } from "./TaskSectionTrigger";
 export {
   TaskSectionBadge,
   TaskSectionChevron,

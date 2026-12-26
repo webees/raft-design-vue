@@ -12,7 +12,7 @@ const rootClass = computed(() =>
 <template>
   <span
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="system-message-group-summary"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'system-message-group-summary'"
     :class="rootClass"
   >
     <slot />

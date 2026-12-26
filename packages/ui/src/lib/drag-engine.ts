@@ -7,6 +7,7 @@ import {
   TOUCH_DRAG_TOLERANCE_PX,
 } from "./drag-constants";
 import { holdEscape, releaseEscape } from "./drag-escape";
+import { isElement, ownerDocument, ownerWindow } from "./owner-window";
 
 export type DragId = string | number;
 export type DragPoint = { x: number; y: number };
@@ -37,6 +38,7 @@ export interface DragOverState {
 }
 
 export interface DragSession {
+  activatorEvent?: Event | null;
   data: DragData;
   delta: DragPoint;
   id: DragId;
@@ -50,12 +52,8 @@ export type DragEndReason = "drop" | "cancel";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
-function reducedMotion() {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia(REDUCED_MOTION).matches
-  );
+function reducedMotion(view: Window | null) {
+  return typeof view?.matchMedia === "function" && view.matchMedia(REDUCED_MOTION).matches;
 }
 
 /** The lifecycle callbacks every drag host accepts. */
@@ -69,18 +67,27 @@ export interface DragLifecycleProps {
 
 export interface DragEngineOptions extends DragLifecycleProps {
   /** Sensor thresholds; `useDragSensors` builds these from the same tokens. */
-  activation?: {
-    mouseDistance?: number;
-    touchDistance?: number;
-    touchHoldMs?: number;
-    touchTolerance?: number;
-  };
+  activation?: DragActivationOptions | (() => DragActivationOptions | undefined);
+  /** Scroll the nearest scroller and page while dragging. @default true */
+  autoScroll?: boolean | (() => boolean);
   canDrop?: (active: DragData, over: DragData) => boolean;
   disabled?: () => boolean;
 }
 
+interface DragActivationOptions {
+  mouseDistance?: number;
+  touchDistance?: number;
+  touchHoldMs?: number;
+  touchTolerance?: number;
+}
+
 function pointOf(event: PointerEvent): DragPoint {
   return { x: event.clientX, y: event.clientY };
+}
+
+function touchPoint(event: TouchEvent): DragPoint | null {
+  const touch = event.changedTouches.item(0) ?? event.touches.item(0);
+  return touch ? { x: touch.clientX, y: touch.clientY } : null;
 }
 
 function rectCenter(rect: DOMRect): DragPoint {
@@ -91,39 +98,81 @@ function distance(a: DragPoint, b: DragPoint) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-function scrollableAncestor(element: Element | null): Element | null {
+function scrollableAncestor(element: Element | null, view: Window): Element | null {
   let node = element?.parentElement ?? null;
   while (node) {
-    const style = getComputedStyle(node);
+    const style = view.getComputedStyle(node);
     if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight) return node;
     node = node.parentElement;
   }
   return null;
 }
 
+function windowOfElement(element: unknown): Window | null {
+  if (isElement(element)) return ownerWindow(element);
+  return typeof window === "undefined" ? null : window;
+}
+
+function documentOfElement(element: unknown): Document | null {
+  if (isElement(element)) return ownerDocument(element);
+  return typeof document === "undefined" ? null : document;
+}
+
 export function createDragEngine(options: DragEngineOptions = {}) {
-  const activation = {
-    mouseDistance: options.activation?.mouseDistance ?? MOUSE_DRAG_DISTANCE_PX,
-    touchDistance: options.activation?.touchDistance ?? TOUCH_DRAG_DISTANCE_PX,
-    touchHoldMs: options.activation?.touchHoldMs ?? TOUCH_DRAG_HOLD_MS,
-    touchTolerance: options.activation?.touchTolerance ?? TOUCH_DRAG_TOLERANCE_PX,
-  };
+  function activation() {
+    const configured =
+      typeof options.activation === "function" ? options.activation() : options.activation;
+    return {
+      mouseDistance: configured?.mouseDistance ?? MOUSE_DRAG_DISTANCE_PX,
+      touchDistance: configured?.touchDistance ?? TOUCH_DRAG_DISTANCE_PX,
+      touchHoldMs: configured?.touchHoldMs ?? TOUCH_DRAG_HOLD_MS,
+      touchTolerance: configured?.touchTolerance ?? TOUCH_DRAG_TOLERANCE_PX,
+    };
+  }
   const active = shallowRef<DragSession | null>(null);
   /** Survives the drop so the lift can glide home before it unmounts. */
   const settling = shallowRef<{ reason: DragEndReason; session: DragSession } | null>(null);
-  let settleTimer: ReturnType<typeof setTimeout> | null = null;
+  let settleTimer: number | null = null;
+  let settleWindow: Window | null = null;
+  let autoFrame: number | null = null;
+  let autoWindow: Window | null = null;
   let measureObserver: ResizeObserver | null = null;
+  let measureFrame: number | null = null;
+  let measureWindow: Window | null = null;
   const message = ref("");
+
+  function stopMeasureObserver() {
+    measureObserver?.disconnect();
+    measureObserver = null;
+    if (measureFrame !== null && measureWindow) {
+      measureWindow.cancelAnimationFrame(measureFrame);
+    }
+    measureFrame = null;
+    measureWindow = null;
+  }
 
   const draggables = new Map<Element, DraggableRegistration>();
   const droppables = new Map<Element, DroppableRegistration>();
 
-  let start: { point: DragPoint; registration: DraggableRegistration; pointerId: number } | null =
-    null;
-  let holdTimer: ReturnType<typeof setTimeout> | null = null;
+  let start: {
+    activatorEvent: Event;
+    point: DragPoint;
+    registration: DraggableRegistration;
+    pointerId: number;
+  } | null = null;
+  let holdTimer: number | null = null;
+  let holdWindow: Window | null = null;
+  let listenWindow: Window | null = null;
+  let listening: "pointer" | "touch" | null = null;
+  let keyboardWindow: Window | null = null;
+  let keyboardDocument: Document | null = null;
+  let interactionDocument: Document | null = null;
+  let escapeWindow: Window | null = null;
   let started = false;
   let armed = false;
   let lastOverKey = "";
+  let previousUserSelect: string | null = null;
+  let previousCursor: string | null = null;
 
   function registerDraggable(registration: DraggableRegistration) {
     draggables.set(registration.element, registration);
@@ -151,7 +200,10 @@ export function createDragEngine(options: DragEngineOptions = {}) {
       entry.accept?.(session.data) !== false &&
       (options.canDrop?.(session.data, entry.data) ?? true);
     let target: DroppableRegistration | undefined;
-    const hit = document.elementFromPoint(session.pointer.x, session.pointer.y);
+    const hit = documentOfElement(session.data.element)?.elementFromPoint(
+      session.pointer.x,
+      session.pointer.y,
+    );
     const closest = hit?.closest<HTMLElement>("[data-drag-droppable]");
     if (closest) target = droppables.get(closest);
 
@@ -180,69 +232,58 @@ export function createDragEngine(options: DragEngineOptions = {}) {
   }
 
   function updateAutoScroll(session: DragSession) {
-    if (typeof window === "undefined") return;
+    const view = windowOfElement(session.data.element);
+    if (!view) return;
     const { x, y } = session.pointer;
-    const scroller = scrollableAncestor((session.data.element as Element | undefined) ?? null);
+    const element = isElement(session.data.element) ? session.data.element : null;
+    const scroller = scrollableAncestor(element, view);
     const deltaY =
-      y < DRAG_AUTO_SCROLL_ZONE_PX
-        ? -12
-        : y > window.innerHeight - DRAG_AUTO_SCROLL_ZONE_PX
-          ? 12
-          : 0;
+      y < DRAG_AUTO_SCROLL_ZONE_PX ? -12 : y > view.innerHeight - DRAG_AUTO_SCROLL_ZONE_PX ? 12 : 0;
     const deltaX =
-      x < DRAG_AUTO_SCROLL_ZONE_PX
-        ? -12
-        : x > window.innerWidth - DRAG_AUTO_SCROLL_ZONE_PX
-          ? 12
-          : 0;
+      x < DRAG_AUTO_SCROLL_ZONE_PX ? -12 : x > view.innerWidth - DRAG_AUTO_SCROLL_ZONE_PX ? 12 : 0;
     if (!deltaY && !deltaX) return;
     if (scroller) scroller.scrollBy({ top: deltaY, left: deltaX });
-    else window.scrollBy({ top: deltaY, left: deltaX });
+    else view.scrollBy({ top: deltaY, left: deltaX });
   }
 
-  function move(event: PointerEvent) {
-    if (!start || event.pointerId !== start.pointerId) return;
-    const point = pointOf(event);
-
-    if (!started) {
-      if (event.pointerType === "touch") {
-        if (!armed) {
-          if (distance(point, start.point) > activation.touchTolerance) cleanup(pointerListeners);
-          return;
-        }
-        if (distance(point, start.point) < activation.touchDistance) return;
-        begin();
-      } else {
-        if (distance(point, start.point) < activation.mouseDistance) return;
-        begin();
-      }
-    }
-
+  function advance(point: DragPoint, event?: Event) {
     const session = active.value;
-    if (!session) return;
-    event.preventDefault();
+    if (!session || !start) return;
+    if (event?.cancelable) event.preventDefault();
     session.pointer = point;
     session.delta = { x: point.x - start.point.x, y: point.y - start.point.y };
     session.over = resolveOver(session);
     // `active` is a shallowRef: replace the object so consumers re-render.
     active.value = { ...session };
-    updateAutoScroll(session);
     options.onDragMove?.(session);
     const overKey = session.over ? `${session.over.id}:${session.over.placement}` : "";
     if (overKey !== lastOverKey) {
       lastOverKey = overKey;
       options.onDragOver?.(session);
     }
-    document.documentElement.style.cursor = "grabbing";
+    const doc = documentOfElement(session.data.element);
+    if (doc) doc.documentElement.style.cursor = "grabbing";
+  }
+
+  function move(event: PointerEvent) {
+    if (!start || event.pointerId !== start.pointerId) return;
+    const point = pointOf(event);
+    if (!started) {
+      if (distance(point, start.point) < activation().mouseDistance) return;
+      begin();
+    }
+    advance(point, event);
   }
 
   function sessionFor(
     registration: DraggableRegistration,
     keyboard: boolean,
     pointer?: { x: number; y: number },
+    activatorEvent: Event | null = null,
   ): DragSession {
     const rect = registration.element.getBoundingClientRect();
     return {
+      activatorEvent,
       data: { ...registration.data, element: registration.element },
       delta: { x: 0, y: 0 },
       id: registration.id,
@@ -253,61 +294,137 @@ export function createDragEngine(options: DragEngineOptions = {}) {
     };
   }
 
+  function restoreInteractionStyles() {
+    if (interactionDocument) {
+      if (previousUserSelect !== null) {
+        interactionDocument.body.style.userSelect = previousUserSelect;
+      }
+      if (previousCursor !== null) {
+        interactionDocument.documentElement.style.cursor = previousCursor;
+      }
+    }
+    if (previousUserSelect !== null) {
+      previousUserSelect = null;
+    }
+    if (previousCursor !== null) {
+      previousCursor = null;
+    }
+    interactionDocument = null;
+  }
+
+  function clearSettle() {
+    if (settleTimer !== null && settleWindow) settleWindow.clearTimeout(settleTimer);
+    settleTimer = null;
+    settleWindow = null;
+  }
+
+  function clearHold() {
+    if (holdTimer !== null && holdWindow) holdWindow.clearTimeout(holdTimer);
+    holdTimer = null;
+    holdWindow = null;
+  }
+
+  function autoScrollEnabled() {
+    return typeof options.autoScroll === "function"
+      ? options.autoScroll()
+      : options.autoScroll !== false;
+  }
+
+  function stopAutoScroll() {
+    if (autoFrame !== null && autoWindow) autoWindow.cancelAnimationFrame(autoFrame);
+    autoFrame = null;
+    autoWindow = null;
+  }
+
+  function startAutoScroll() {
+    stopAutoScroll();
+    const session = active.value;
+    if (!session || session.keyboard || !autoScrollEnabled()) return;
+    const view = windowOfElement(session.data.element);
+    if (!view || typeof view.requestAnimationFrame !== "function") return;
+    autoWindow = view;
+    const tick = () => {
+      if (autoWindow !== view) return;
+      const current = active.value;
+      if (!current || current.keyboard || !autoScrollEnabled()) {
+        stopAutoScroll();
+        return;
+      }
+      updateAutoScroll(current);
+      autoFrame = view.requestAnimationFrame(tick);
+    };
+    autoFrame = view.requestAnimationFrame(tick);
+  }
+
   function begin() {
     if (!start) return;
-    if (settleTimer) clearTimeout(settleTimer);
-    settleTimer = null;
+    clearSettle();
     settling.value = null;
     started = true;
     const { registration } = start;
-    const session = sessionFor(registration, false, start.point);
+    const view = ownerWindow(registration.element);
+    const doc = view.document;
+    const session = sessionFor(registration, false, start.point, start.activatorEvent);
     active.value = session;
-    if (typeof ResizeObserver !== "undefined") {
-      measureObserver?.disconnect();
-      measureObserver = new ResizeObserver(() => {
-        const current = active.value;
-        if (!current || !registration.element.isConnected) return;
-        active.value = { ...current, rect: registration.element.getBoundingClientRect() };
+    if (typeof view.ResizeObserver !== "undefined") {
+      stopMeasureObserver();
+      measureObserver = new view.ResizeObserver(() => {
+        if (measureFrame !== null) return;
+        measureWindow = view;
+        measureFrame = view.requestAnimationFrame(() => {
+          measureFrame = null;
+          measureWindow = null;
+          const current = active.value;
+          if (!current || !registration.element.isConnected) return;
+          active.value = { ...current, rect: registration.element.getBoundingClientRect() };
+        });
       });
       measureObserver.observe(registration.element);
     }
-    document.body.style.userSelect = "none";
-    document.documentElement.style.cursor = "grabbing";
-    grabEscape();
+    interactionDocument = doc;
+    previousUserSelect = doc.body.style.userSelect;
+    previousCursor = doc.documentElement.style.cursor;
+    doc.body.style.userSelect = "none";
+    doc.documentElement.style.cursor = "grabbing";
+    grabEscape(view);
+    startAutoScroll();
     options.onDragStart?.(session);
   }
 
-  function end(event: PointerEvent | null, reason: DragEndReason) {
+  function end(point: DragPoint | null, reason: DragEndReason) {
     const session = active.value;
     dropEscape();
-    if (session && reason === "drop" && event) {
-      session.pointer = pointOf(event);
+    releaseKeyboardWindow();
+    if (session && reason === "drop" && point) {
+      session.pointer = point;
       session.over = resolveOver(session);
       active.value = { ...session };
     }
-    cleanup(pointerListeners);
-    measureObserver?.disconnect();
-    measureObserver = null;
+    cleanup();
+    stopMeasureObserver();
     active.value = null;
     lastOverKey = "";
-    document.body.style.userSelect = "";
-    document.documentElement.style.cursor = "";
+    restoreInteractionStyles();
     if (!session) return;
     finish(session, reason);
   }
 
   function finish(session: DragSession, reason: DragEndReason) {
-    if (!reducedMotion()) settle(session, reason);
+    if (!reducedMotion(windowOfElement(session.data.element))) settle(session, reason);
     if (reason === "drop" && session.over) options.onDragEnd?.(session, "drop");
     else options.onDragCancel?.(session);
   }
 
   function settle(session: DragSession, reason: DragEndReason) {
-    if (settleTimer) clearTimeout(settleTimer);
+    clearSettle();
+    const view = windowOfElement(session.data.element);
+    if (!view) return;
     settling.value = { reason, session };
-    settleTimer = setTimeout(() => {
+    settleWindow = view;
+    settleTimer = view.setTimeout(() => {
       settling.value = null;
       settleTimer = null;
+      settleWindow = null;
     }, DRAG_SETTLE.duration + 32);
   }
 
@@ -315,16 +432,36 @@ export function createDragEngine(options: DragEngineOptions = {}) {
     end(null, "cancel");
   }
 
+  function remeasure() {
+    const session = active.value;
+    if (!session) return;
+    session.over = resolveOver(session);
+    active.value = { ...session };
+    const overKey = session.over ? `${session.over.id}:${session.over.placement}` : "";
+    if (overKey === lastOverKey) return;
+    lastOverKey = overKey;
+    options.onDragOver?.(session);
+  }
+
   /** The drag's own token: every escape guard keys its hold by it. */
   const escapeToken = {};
-  const grabEscape = () =>
-    holdEscape(typeof window === "undefined" ? null : window, escapeToken, cancel);
-  const dropEscape = () =>
-    releaseEscape(typeof window === "undefined" ? null : window, escapeToken);
+  const grabEscape = (view: Window) => {
+    escapeWindow = view;
+    holdEscape(view, escapeToken, cancel);
+  };
+  const dropEscape = () => {
+    releaseEscape(escapeWindow, escapeToken);
+    escapeWindow = null;
+  };
 
   const pointerListeners = {
     move: (event: Event) => move(event as PointerEvent),
-    up: (event: Event) => end(event as PointerEvent, "drop"),
+    up: (event: Event) => {
+      const pointerEvent = event as PointerEvent;
+      if (start && pointerEvent.pointerId !== start.pointerId) return;
+      if (event.type === "pointercancel") end(null, "cancel");
+      else end(pointOf(pointerEvent), "drop");
+    },
     key: (event: Event) => {
       if ((event as KeyboardEvent).key === "Escape") {
         event.preventDefault();
@@ -335,49 +472,158 @@ export function createDragEngine(options: DragEngineOptions = {}) {
     resize: () => cancel(),
   };
 
-  function cleanup(listeners: typeof pointerListeners) {
-    if (holdTimer) clearTimeout(holdTimer);
-    holdTimer = null;
+  const touchListeners = {
+    start: (event: Event) => {
+      if (!start || (event as TouchEvent).touches.length <= 1) return;
+      if (started) end(null, "cancel");
+      else cleanup();
+    },
+    move: (event: Event) => {
+      if (!start) return;
+      const touchEvent = event as TouchEvent;
+      if (touchEvent.touches.length > 1) {
+        if (started) end(null, "cancel");
+        else cleanup();
+        return;
+      }
+      const point = touchPoint(touchEvent);
+      if (!point) return;
+      if (!started) {
+        const thresholds = activation();
+        if (!armed) {
+          if (distance(point, start.point) > thresholds.touchTolerance) cleanup();
+          return;
+        }
+        if (touchEvent.cancelable) touchEvent.preventDefault();
+        if (distance(point, start.point) < thresholds.touchDistance) return;
+        begin();
+      } else if (touchEvent.cancelable) {
+        touchEvent.preventDefault();
+      }
+      advance(point, touchEvent);
+    },
+    end: (event: Event) => {
+      if (!start) return;
+      if (!started) {
+        cleanup();
+        return;
+      }
+      end(touchPoint(event as TouchEvent) ?? start.point, "drop");
+    },
+    cancel: () => {
+      if (!start) return;
+      if (started) end(null, "cancel");
+      else cleanup();
+    },
+    key: pointerListeners.key,
+    blur: pointerListeners.blur,
+    resize: pointerListeners.resize,
+  };
+
+  const keyboardListeners = {
+    resize: () => {
+      if (active.value?.keyboard) cancel();
+    },
+    visibility: () => {
+      if (active.value?.keyboard && keyboardDocument?.visibilityState === "hidden") cancel();
+    },
+  };
+
+  function releaseKeyboardWindow() {
+    if (!keyboardWindow) return;
+    keyboardWindow.removeEventListener("resize", keyboardListeners.resize);
+    keyboardDocument?.removeEventListener("visibilitychange", keyboardListeners.visibility);
+    keyboardWindow = null;
+    keyboardDocument = null;
+  }
+
+  function bindKeyboardWindow(view: Window) {
+    releaseKeyboardWindow();
+    keyboardWindow = view;
+    keyboardDocument = view.document;
+    view.addEventListener("resize", keyboardListeners.resize);
+    view.document.addEventListener("visibilitychange", keyboardListeners.visibility);
+  }
+
+  function cleanup() {
+    clearHold();
+    stopAutoScroll();
     start = null;
     started = false;
     armed = false;
-    if (typeof window === "undefined") return;
-    window.removeEventListener("pointermove", listeners.move);
-    window.removeEventListener("pointerup", listeners.up);
-    window.removeEventListener("pointercancel", listeners.up);
-    window.removeEventListener("keydown", listeners.key, true);
-    window.removeEventListener("blur", listeners.blur);
-    window.removeEventListener("resize", listeners.resize);
+    const view = listenWindow;
+    listenWindow = null;
+    if (!view) return;
+    if (listening === "touch") {
+      view.removeEventListener("touchstart", touchListeners.start);
+      view.removeEventListener("touchmove", touchListeners.move);
+      view.removeEventListener("touchend", touchListeners.end);
+      view.removeEventListener("touchcancel", touchListeners.cancel);
+    } else {
+      view.removeEventListener("pointermove", pointerListeners.move);
+      view.removeEventListener("pointerup", pointerListeners.up);
+      view.removeEventListener("pointercancel", pointerListeners.up);
+    }
+    listening = null;
+    view.removeEventListener("keydown", pointerListeners.key, true);
+    view.removeEventListener("blur", pointerListeners.blur);
+    view.removeEventListener("resize", pointerListeners.resize);
   }
 
   function startPointer(event: PointerEvent, registration: DraggableRegistration) {
-    if (options.disabled?.() || registration.disabled) return;
+    if (active.value || start || options.disabled?.() || registration.disabled) return;
+    if (event.isPrimary === false) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    if ((event.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable]"))
+    if (
+      isElement(event.target) &&
+      event.target.closest("input, textarea, select, [contenteditable]")
+    )
       return;
-    start = { point: pointOf(event), registration, pointerId: event.pointerId };
+    const view = ownerWindow(registration.element);
+    start = {
+      activatorEvent: event,
+      point: pointOf(event),
+      registration,
+      pointerId: event.pointerId,
+    };
     started = false;
     armed = false;
-    window.addEventListener("pointermove", pointerListeners.move, { passive: false });
-    window.addEventListener("pointerup", pointerListeners.up);
-    window.addEventListener("pointercancel", pointerListeners.up);
-    window.addEventListener("keydown", pointerListeners.key, true);
-    window.addEventListener("blur", pointerListeners.blur);
-    window.addEventListener("resize", pointerListeners.resize);
+    listenWindow = view;
+    holdWindow = view;
+    listening = event.pointerType === "touch" ? "touch" : "pointer";
+    if (listening === "touch") {
+      view.addEventListener("touchstart", touchListeners.start);
+      view.addEventListener("touchmove", touchListeners.move, { passive: false });
+      view.addEventListener("touchend", touchListeners.end);
+      view.addEventListener("touchcancel", touchListeners.cancel);
+    } else {
+      view.addEventListener("pointermove", pointerListeners.move, { passive: false });
+      view.addEventListener("pointerup", pointerListeners.up);
+      view.addEventListener("pointercancel", pointerListeners.up);
+    }
+    view.addEventListener("keydown", pointerListeners.key, true);
+    view.addEventListener("blur", pointerListeners.blur);
+    view.addEventListener("resize", pointerListeners.resize);
     if (event.pointerType === "touch") {
-      holdTimer = setTimeout(() => {
+      holdTimer = view.setTimeout(() => {
         holdTimer = null;
+        holdWindow = null;
         armed = true;
-      }, activation.touchHoldMs);
+      }, activation().touchHoldMs);
     }
   }
 
   const keyboard = {
-    start(registration: DraggableRegistration) {
-      if (options.disabled?.() || registration.disabled) return;
-      const session = sessionFor(registration, true);
+    start(registration: DraggableRegistration, activatorEvent: Event | null = null) {
+      if (active.value || start || options.disabled?.() || registration.disabled) return;
+      clearSettle();
+      settling.value = null;
+      const session = sessionFor(registration, true, undefined, activatorEvent);
       active.value = session;
-      grabEscape();
+      const view = ownerWindow(registration.element);
+      bindKeyboardWindow(view);
+      grabEscape(view);
+      stopAutoScroll();
       options.onDragStart?.(session);
     },
     move(direction: "up" | "down" | "left" | "right") {
@@ -423,41 +669,23 @@ export function createDragEngine(options: DragEngineOptions = {}) {
     drop() {
       const session = active.value;
       if (!session?.keyboard) return;
-      dropEscape();
-      active.value = null;
-      finish(session, session.over ? "drop" : "cancel");
+      end(null, session.over ? "drop" : "cancel");
     },
     cancel,
   };
 
-  // Keyboard drags do not install pointer listeners, so they need their own
-  // Escape/resize escape hatch. A window resize also cancels pointer drags
-  // (see `pointerListeners.resize`), matching dnd-kit's sensors.
-  const windowListeners = {
-    resize: () => {
-      if (active.value?.keyboard) cancel();
-    },
-  };
-  if (typeof window !== "undefined") {
-    window.addEventListener("resize", windowListeners.resize);
+  if (getCurrentInstance()) {
+    onBeforeUnmount(() => {
+      cleanup();
+      releaseKeyboardWindow();
+      stopMeasureObserver();
+      active.value = null;
+      restoreInteractionStyles();
+      clearSettle();
+      clearHold();
+      dropEscape();
+    });
   }
-  const onVisibility = () => {
-    if (typeof document !== "undefined" && document.visibilityState === "hidden") cancel();
-  };
-  if (typeof document !== "undefined") {
-    document.addEventListener("visibilitychange", onVisibility);
-  }
-
-  onBeforeUnmount(() => {
-    cleanup(pointerListeners);
-    dropEscape();
-    if (typeof document !== "undefined") {
-      document.removeEventListener("visibilitychange", onVisibility);
-    }
-    if (typeof window !== "undefined") {
-      window.removeEventListener("resize", windowListeners.resize);
-    }
-  });
 
   return {
     active,
@@ -469,6 +697,7 @@ export function createDragEngine(options: DragEngineOptions = {}) {
     message,
     registerDraggable,
     registerDroppable,
+    remeasure,
     settling,
     startPointer,
   };

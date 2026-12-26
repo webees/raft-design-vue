@@ -1,0 +1,43 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { createFocusHandlers, createPropFocusHandlers } from "./focus-target";
+
+describe("focus target handlers", () => {
+  it("lets callers handle the event before applying the default target", () => {
+    const target = document.createElement("button");
+    document.body.append(target);
+    const callback = vi.fn();
+    const { onOpenAutoFocus } = createPropFocusHandlers({
+      initialFocus: target,
+      onOpenAutoFocus: callback,
+    });
+    const event = new Event("open-auto-focus", { cancelable: true });
+
+    onOpenAutoFocus(event);
+
+    expect(callback).toHaveBeenCalledWith(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(target);
+    target.remove();
+  });
+
+  it("respects caller cancellation and boolean targets", () => {
+    const callback = vi.fn((event: Event) => event.preventDefault());
+    const { onCloseAutoFocus } = createFocusHandlers(
+      () => true,
+      () => false,
+      { onCloseAutoFocus: callback },
+    );
+    const cancelled = new Event("close-auto-focus", { cancelable: true });
+    onCloseAutoFocus(cancelled);
+    expect(cancelled.defaultPrevented).toBe(true);
+
+    const blocked = createFocusHandlers(
+      () => true,
+      () => false,
+    );
+    const event = new Event("close-auto-focus", { cancelable: true });
+    blocked.onCloseAutoFocus(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+});
