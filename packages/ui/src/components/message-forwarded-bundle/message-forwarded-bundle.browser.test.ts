@@ -144,8 +144,9 @@ describe("MessageForwardedBundle folding in a browser", () => {
 
   it("re-measures when foldLineLimit changes and reopens the fold after a wider reflow", async () => {
     const limit = ref(4);
-    const width = ref(260);
-    const longText = "A forwarded message with enough detail to wrap across several lines.";
+    const width = ref(220);
+    const longText =
+      "A forwarded message with enough detail to wrap across several lines, with additional words so every narrow line wraps predictably.";
     const Host = defineComponent({
       setup: () => () =>
         h("div", { style: { width: `${width.value}px` } }, [
@@ -172,20 +173,20 @@ describe("MessageForwardedBundle folding in a browser", () => {
     await vi.waitFor(() => expect(items().hasAttribute("data-collapsed")).toBe(true));
 
     limit.value = 8;
-    width.value = 560;
+    width.value = 900;
     await nextTick();
     await vi.waitFor(() => expect(items().hasAttribute("data-collapsed")).toBe(false));
 
-    limit.value = 4;
+    limit.value = 2;
     await nextTick();
     await vi.waitFor(() => expect(items().hasAttribute("data-collapsed")).toBe(true));
 
     limit.value = 8;
-    width.value = 260;
+    width.value = 160;
     await nextTick();
     await vi.waitFor(() => expect(items().hasAttribute("data-collapsed")).toBe(true));
 
-    width.value = 560;
+    width.value = 900;
     await nextTick();
     await vi.waitFor(() => expect(items().hasAttribute("data-collapsed")).toBe(false));
   });

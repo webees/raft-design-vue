@@ -60,4 +60,34 @@ describe("focus target handlers", () => {
     target.remove();
     previous.remove();
   });
+
+  it("restores the target after an enclosing focus trap releases on a later task", async () => {
+    const previous = document.createElement("button");
+    const target = document.createElement("button");
+    document.body.append(previous, target);
+    previous.focus();
+    let trapping = true;
+    const redirectFocus = (event: FocusEvent) => {
+      if (trapping && event.target !== previous) previous.focus();
+    };
+    document.addEventListener("focusin", redirectFocus);
+
+    try {
+      const { onCloseAutoFocus } = createFocusHandlers(
+        () => true,
+        () => target,
+      );
+      const event = new Event("close-auto-focus", { cancelable: true });
+      onCloseAutoFocus(event);
+      document.defaultView?.setTimeout(() => {
+        trapping = false;
+      }, 0);
+
+      await vi.waitFor(() => expect(document.activeElement).toBe(target));
+    } finally {
+      document.removeEventListener("focusin", redirectFocus);
+      target.remove();
+      previous.remove();
+    }
+  });
 });

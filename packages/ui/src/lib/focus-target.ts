@@ -18,10 +18,14 @@ function focusElement(event: Event, target: boolean | HTMLElement | undefined) {
   } else if (isHTMLElement(target)) {
     event.preventDefault();
     const ownerDocument = target.ownerDocument;
-    const previous = ownerDocument.activeElement;
-    target.focus();
-    ownerDocument.defaultView?.queueMicrotask(() => {
-      if (target.isConnected && ownerDocument.activeElement === previous) target.focus();
+    const restoreFocus = () => {
+      if (target.isConnected && ownerDocument.activeElement !== target) target.focus();
+    };
+    restoreFocus();
+    const view = ownerDocument.defaultView;
+    view?.queueMicrotask(() => {
+      restoreFocus();
+      view.setTimeout(restoreFocus, 0);
     });
   }
 }

@@ -57,10 +57,10 @@ Last complete gate passed on 2026-12-27 with no Node entry in `PATH`:
   component map is unchanged, and repeated generate:props, parity --write,
   build:tokens and build:themes runs left all eight hashes unchanged.
 - latest coverage is 94.19 / 85.74 / 92.23 / 95.91 (statements / branches /
-  functions / lines), from 16,019/17,007 statements, 9,104/10,618 branches,
-  4,144/4,493 functions and 14,161/14,764 lines, with the 90 / 85 / 90 / 90
+  functions / lines), from 16,022/17,010 statements, 9,104/10,618 branches,
+  4,145/4,494 functions and 14,164/14,767 lines, with the 90 / 85 / 90 / 90
   floor enforced; the repeated determinism evidence is recorded by Q-020.
-- Vitest 219 files / 1,295 tests; Chromium 44 files / 185 tests; visual parity
+- Vitest 219 files / 1,296 tests; Chromium 44 files / 185 tests; visual parity
   19 cases x 2 themes = 38/38 screenshots matched. The complete Firefox and
   WebKit advisory suites each passed 40 files / 154 tests with 4 CDP-only files
   and 31 tests skipped explicitly. SSR consumer and consumer types passed.

@@ -890,6 +890,14 @@
       "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
     },
     {
+      "path": ".changeset/cross-browser-focus-stability.md",
+      "sha256": "1884f3fe876f881c0f9c9cbb475f499608178d3b9c946d46c89f3ec85044cf59",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
+    },
+    {
       "path": ".changeset/edge-behavior-quality.md",
       "sha256": "df954f81caa3c061760201beb8d962e950a364324a6d0e10c19e80effffc2252",
       "status": "reviewed",
@@ -6076,10 +6084,11 @@
     },
     {
       "path": "packages/ui/src/components/message-forwarded-bundle/message-forwarded-bundle.browser.test.ts",
-      "sha256": "e6fb3d5a1f13fe70b3e5689d840313c45620c29a738f2539594daa94b39b518d",
+      "sha256": "9e8ec0088359198027d28bdc6d03fd5738286fd3b00a9a51948d6f624f6001c6",
       "status": "reviewed",
       "issues": [],
-      "reviewedAt": "2026-12-24"
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
     },
     {
       "path": "packages/ui/src/components/message-forwarded-bundle/message-forwarded-bundle.recipes.ts",
@@ -10828,18 +10837,18 @@
     },
     {
       "path": "packages/ui/src/lib/focus-target.test.ts",
-      "sha256": "542f1f3e1fc3b9955dc468b0101ff4cc85c9e05b24ffb78b0eb4a7c43df40c38",
+      "sha256": "b3187f085f6cff407a0fbea20e9312652e4c64829d013c06c645e96c41943304",
       "status": "reviewed",
       "issues": [],
-      "reviewedAt": "2026-12-26",
+      "reviewedAt": "2026-12-27",
       "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
     },
     {
       "path": "packages/ui/src/lib/focus-target.ts",
-      "sha256": "54114fbc4089db84d0c79f3614f878bc3d5efafc77dbb18662122cb4429a8860",
+      "sha256": "e56d1eba8c1e30dfd5f2169f5b54f13c1b10c4c199ffb23f4b16b897cb1cfb90",
       "status": "reviewed",
       "issues": [],
-      "reviewedAt": "2026-12-26",
+      "reviewedAt": "2026-12-27",
       "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
     },
     {
