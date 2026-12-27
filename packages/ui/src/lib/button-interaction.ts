@@ -118,19 +118,20 @@ export function useBaseButtonState(options: {
   props: BaseButtonProps;
   attrs: Record<string, unknown>;
   slots?: Slots;
+  stopImmediateOnDisabledClick?: boolean;
 }) {
-  const { props, attrs, slots } = options;
+  const { props, attrs, slots, stopImmediateOnDisabledClick } = options;
   const forwardedAttrs = computed(() => buttonForwardedAttrs(attrs));
   const nativeButton = computed(() => {
     if (props.nativeButton !== undefined) return props.nativeButton;
-    if (typeof props.as === "string") return props.as === "button";
-    if (props.as !== undefined) return true;
     if (props.asChild) {
       const child = slots
         ?.default?.()
         .find((node) => isVNode(node) && typeof node.type !== "symbol");
       if (typeof child?.type === "string") return child.type === "button";
     }
+    if (typeof props.as === "string") return props.as === "button";
+    if (props.as !== undefined) return true;
     return true;
   });
   const disabled = computed(() => Boolean(props.disabled));
@@ -147,6 +148,7 @@ export function useBaseButtonState(options: {
     disabled,
     nativeButton,
     focusableWhenDisabled,
+    stopImmediateOnDisabledClick,
   });
 
   return {

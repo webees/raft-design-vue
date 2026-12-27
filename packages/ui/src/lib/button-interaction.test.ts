@@ -180,7 +180,7 @@ describe("useBaseButtonState", () => {
     expect(asChild.role.value).toBeUndefined();
 
     const asNonButton = useBaseButtonState({
-      props: { asChild: true },
+      props: { as: "button", asChild: true },
       attrs: {},
       slots: { default: () => [h("a", { href: "#" }, "link")] },
     });

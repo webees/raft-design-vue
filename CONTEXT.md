@@ -13,11 +13,15 @@ direct/transitive and locked dependencies, rules, and generators.
 R04 (`audit-state evidence invalidation`) is in progress. Isolated and real-CLI
 coverage now proves upstream, dependency, generator, rules, missing-input, and
 task invalidation behavior. Schema 2 migration is complete: the ledger now
-records 1,592 files, with 1,489 truthfully pending and 103 directly
-reviewed under the input-bound schema. The current batch preserves Drawer
-caller attributes and `asChild` accessible labels across Drawer and Dialog
-close controls; 220 unit files / 1,316 tests and 44 Chromium browser files /
-186 tests pass. Recent batches fix the cross-browser
+records 1,596 files, with 1,494 truthfully pending and 102 directly
+reviewed under the input-bound schema. The current batch repairs the core
+Button `asChild` path: the caller element becomes the real root while the
+loading and content wrappers remain inside it, and non-native controls reuse
+the shared keyboard and `aria-disabled` state. The current unit suite passes
+220 files / 1,319 tests; the Chromium browser suite passes 45 files / 189
+tests; the Button browser file also passes in Chromium, Firefox, and WebKit.
+Recent batches preserve Drawer caller attributes and `asChild` accessible
+labels across Drawer and Dialog close controls and fix the cross-browser
 drawer focus race without weakening the browser assertion, preserve caller
 inline styles in the audited `meter` parts, make `TagFilter` caller semantics
 override recipe defaults, and remove the remaining PaneGrid pointer and
@@ -37,7 +41,7 @@ records cannot close them.
 ## Blockers
 
 No implementation blocker remains for the R04 code path. A full green gate is
-blocked by the truthful migration of the production audit ledger: 1,489 files
+blocked by the truthful migration of the production audit ledger: 1,494 files
 need direct re-review before they may be marked reviewed again. Batch or
 mechanical signing is forbidden. Actual npm publication remains forbidden for
 this cycle.
@@ -45,9 +49,20 @@ this cycle.
 ## Last green gate
 
 There is no current full green gate because the audit ledger truthfully retains
-1,489 pending files. The latest scoped evidence is:
+1,494 pending files. The latest scoped evidence is:
 
-- the current candidate records 1,592 files, 103 reviewed, and 1,489 pending.
+- the current candidate records 1,596 files, 102 reviewed, and 1,494 pending.
+  `Button` now renders the caller element as its actual root in the `asChild`
+  path and keeps the loading/content span inside that root. It reuses shared
+  button interaction state for role, keyboard activation, type inference, and
+  `aria-disabled`; loading plus disabled still produces the native `disabled`
+  state. The core button interaction, Button unit, and Button three-browser
+  suites pass, while the full unit suite passes 220 files / 1,319 tests and
+  the full Chromium suite passes 45 files / 189 tests. The full `verify`
+  command reaches the intentional `check:audit-state` red gate; all remaining
+  verification commands pass when run directly.
+
+- the prior Drawer candidate records 1,592 files, 103 reviewed, and 1,489 pending.
   Drawer actions, body, overlay, and close preserve caller `data-slot` and
   other attributes; `DrawerClose` forwards `ariaLabel` through `asChild`
   without forcing a default label, and `DialogClose` retains the same
@@ -216,4 +231,4 @@ Current local evidence:
 - `bun run lint`: clean.
 - `bun run typecheck`: all workspaces passed.
 - `bun run audit:integrity`: structurally valid, explicitly not review completion.
-- `bun run --cwd tooling/quality check`: exits 1 with 1,489 pending.
+- `bun run --cwd tooling/quality check`: exits 1 with 1,494 pending.

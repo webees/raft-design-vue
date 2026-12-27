@@ -943,6 +943,20 @@
       ]
     },
     {
+      "path": ".changeset/button-as-child-semantics.md",
+      "sha256": "cbb9155212a6db76929ccc3a1cc8935027ac1c3fedb811c383d1c8f3195451d7",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:button-as-child-source-unit-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": ".changeset/config.json",
       "sha256": "f184136bf442b9eca3e027774d8924520573a2b3c9dac0480faadad517729bea",
       "status": "pending",
@@ -4423,18 +4437,37 @@
       ]
     },
     {
+      "path": "packages/ui/src/components/button/button.browser.test.ts",
+      "sha256": "664308ded49ad4957dcebefdb51b6367266613fd40e3131db55076f924329445",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:button-as-child-source-unit-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "2e146aebb19f57101d0cbfc0eba33b99a6790a8995ed747b47537270a49096e1",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": "packages/ui/src/components/button/button.test.ts",
-      "sha256": "1deef36d824bd9f5576eb82283ac83817f6865d8088081c756d9769bfb420343",
-      "status": "pending",
+      "sha256": "62eed422277a04ef80a6f068e9abd0d4a917513e0f7a1427f77219876210289d",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-22"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:button-as-child-source-unit-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "16407537954af191957669dfa71bf1cdc401b4f77809aaa8a08ad665c9a263a1",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/button/button.variants.ts",
@@ -4453,17 +4486,50 @@
     },
     {
       "path": "packages/ui/src/components/button/Button.vue",
-      "sha256": "da3abf51281ec7b6b779760a9f6a36634620549c1cbe0dca91d1378fa8fcda63",
-      "status": "pending",
+      "sha256": "528950d5ba87524dba69fa14cf33ee0eb992f617bacc63402bfeaf76a8c71bb0",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-22"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:button-as-child-source-unit-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "09d5bc12f66a1f50626177da403d16a7df23bb05090b08c80cb9c37ea5d4e0d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
+      "path": "packages/ui/src/components/button/ButtonAsChild.ts",
+      "sha256": "c6cbe4cbe6d1d9e163d5b88bd0d8ed873d7d58ee3033bc96b1f959aba1f119e7",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:button-as-child-source-unit-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "88ebdb6c32ae15336880ec329427f9768a1e7e96ce5303ab651255fa6f71bb2b",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
+      "path": "packages/ui/src/components/button/ButtonContent.vue",
+      "sha256": "7e044f26b0bd7789fda4d58892547ead7916b768999534a20457854c5d79b2f2",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:button-as-child-source-unit-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "d9d2ea7e39dcc5e2fb13d1a8f632b51914277d941a65f2fca0923123ba575a64",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/button/ButtonSplit.vue",
@@ -6969,7 +7035,7 @@
     {
       "path": "packages/ui/src/components/dialog/dialog.test.ts",
       "sha256": "ec4b5bbae1503b8787f7a58b43c987d02aa54b6a04e7c34d25483c9248df4d2e",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -6984,7 +7050,8 @@
         "upstream": "ac799ee005b5415e926444f492e33b84559106cd83a0a9e2dd9ef9d20c733ec1",
         "dependencies": "317d71d789f106b82aeefc59693b419411065c675906b47981510f0d1699c30d",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/dialog/dialog.variants.ts",
@@ -7046,7 +7113,7 @@
     {
       "path": "packages/ui/src/components/dialog/DialogClose.vue",
       "sha256": "19bca7e2334b4273a1d42759cf00ab8bd692f682e888f40c79dc9caf1ba0624b",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -7060,7 +7127,8 @@
         "upstream": "ac799ee005b5415e926444f492e33b84559106cd83a0a9e2dd9ef9d20c733ec1",
         "dependencies": "6e97dac3668ed0c0bf7cc2345fb9d8ae329f3840f21d5cd4bc91e5948e9bc554",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/dialog/DialogCommit.vue",
@@ -7715,7 +7783,7 @@
     {
       "path": "packages/ui/src/components/drawer/drawer.browser.test.ts",
       "sha256": "08e446ecab8da79ae604b3c672c2341abddf483e6d5ce730a293f2af6cf68034",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -7729,7 +7797,8 @@
         "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
         "dependencies": "1c873f5f515d1c802d5aa90d865590110b8dae4f6974806b2e848290b8afbff3",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/drawer/drawer.recipe.ts",
@@ -7753,7 +7822,7 @@
     {
       "path": "packages/ui/src/components/drawer/drawer.test.ts",
       "sha256": "e7b69b8753336e281e4b8a6902ed5bd905bbdd65fcbd0de48a6557862cffa3f5",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -7767,7 +7836,8 @@
         "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
         "dependencies": "8e99c03f5d00b6307a1041c122522924fd4262d38a278ca7645843bb2253a7dd",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/drawer/Drawer.vue",
@@ -7829,7 +7899,7 @@
     {
       "path": "packages/ui/src/components/drawer/DrawerClose.vue",
       "sha256": "35b458ca95336498859b1a73990176cb970748dd6dbe63b0e3849bbfb1114fa0",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -7843,7 +7913,8 @@
         "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
         "dependencies": "fbbe6f44eeb3798e980721295039efaae5ef5e75142b79241822e085b9210cca",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerContent.vue",
@@ -7906,7 +7977,7 @@
     {
       "path": "packages/ui/src/components/drawer/index.ts",
       "sha256": "ff3bac1fbf524c85f4ddddb8d87ad40764cdb1f44f314badb0d18bbd2f00d46e",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -7920,7 +7991,8 @@
         "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
         "dependencies": "8e99c03f5d00b6307a1041c122522924fd4262d38a278ca7645843bb2253a7dd",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/drawer/parts.ts",
@@ -9130,7 +9202,7 @@
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuAppliedChip.vue",
       "sha256": "f0c05331b03bd562e9ff33a96d42b614a77e9a6cc4a027c2812c8d56d131ead8",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -9145,7 +9217,8 @@
         "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
         "dependencies": "26e681384e6dc2ce2696f927130cfdd0167a1b8e148c88de3a9884c346ec0e1a",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuButton.vue",
@@ -9191,7 +9264,7 @@
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuChips.vue",
       "sha256": "27214e277d0c077d049060e795b420761a37be6d7ab792c76c170afb4c4982a2",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -9205,7 +9278,8 @@
         "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
         "dependencies": "e92162580977a2df6a88fb11dedfc713a78a89c56002ff6331151c73f3a4cd5b",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuListBox.vue",
@@ -18278,7 +18352,7 @@
     {
       "path": "packages/ui/src/components/tag-filter/TagFilterTrigger.vue",
       "sha256": "54ed9fa89ecc539731ade4ac2e616724aab0c0c36c25c63ac55d40dfd555a4f2",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -18292,7 +18366,8 @@
         "upstream": "8b6d3f95e0ac208ae555ab8241e8e6a7a4dd786df1745aaf154a52baa35d5bcd",
         "dependencies": "decb94f9c4844990c0e6c5d665a073c23216e41b823e37087b80fb18481ed50a",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tag-filter/use-responsive-tag-count.test.ts",
@@ -21033,8 +21108,8 @@
     },
     {
       "path": "packages/ui/src/lib/button-interaction.test.ts",
-      "sha256": "2de3f2e77d43f66a8af8ec73119fdb6d5dc248a645f4f7f8490709b2c01c36a8",
-      "status": "pending",
+      "sha256": "316e64ef989732966db805fb007940fd7df738ca215437b0ee483a6c1550d111",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -21042,23 +21117,33 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:button-as-child-source-unit-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "6b5b6ba72aaa133793173d5f07164c94b8223c213f6151564df45b1bdc9360df",
+        "dependencies": "ced218dfd595c293d176b9aba41868202db97282747aff3a05ec67c7a3049b1c",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/lib/button-interaction.ts",
-      "sha256": "1d5ebd8f8f870b853f5909ae251e7f4a2b0f093ebf7f318837f65af3a7545e84",
-      "status": "pending",
+      "sha256": "117c20d5862df580738db885a43675a8d5f105e45aa998544e08352d94c7ba27",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:button-as-child-source-unit-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "6b5b6ba72aaa133793173d5f07164c94b8223c213f6151564df45b1bdc9360df",
+        "dependencies": "3125fb26fa675dc80329fb0ce82b8012f62d2006b3b95437e8702329c7f0ef7d",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/lib/call-handlers.ts",
