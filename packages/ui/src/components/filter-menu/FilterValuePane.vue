@@ -56,9 +56,6 @@ const activeId = computed(() =>
 );
 const paneClass = computed(() => cn(styles.pane(), props.class));
 
-watch(query, () => {
-  active.value = rows.value.length ? (query.value.trim() || !props.inSheet ? 0 : -1) : -1;
-});
 watch(
   () => props.field.key,
   () => {

@@ -305,6 +305,11 @@ describe("FilterMenu interactions in a browser", () => {
     await userEvent.hover(rows[1]!);
     await vi.waitFor(() => expect(listbox("Assignee")).toBeTruthy(), { timeout: 1_000 });
     expect(document.activeElement).toBe(search());
+
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => expect(listbox("Assignee")).toBeUndefined());
+    expect(document.querySelector('[data-slot="filter-menu-popup"]')).toBeTruthy();
+    expect(document.activeElement).toBe(search());
   });
 
   it("omits arrows on chip popovers, keeps focus through toggles, and cleans chips", async () => {

@@ -1049,6 +1049,20 @@
       ]
     },
     {
+      "path": ".changeset/filter-menu-keyboard-layers.md",
+      "sha256": "607f5da6c0ae54cc893a6c70a48f3bfe347737c2f0142d6a1dc2767a7756a393",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": ".changeset/footer-and-scrubber-edge-cases.md",
       "sha256": "7aa0bf883130ecc56a8b48d6797f004562ed055f61248186927812f692640e94",
       "status": "pending",
@@ -8815,21 +8829,26 @@
     {
       "path": "packages/ui/src/components/filter-menu/filter-menu-context.ts",
       "sha256": "26c5895d5f75c8650de209a0b500a14b72761093b99dd034ebed09526217080e",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "d2d4805d5b176261ed3bf107c82845df3102b0628a0b9c4a3baa5bf3fa01d1bf",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/filter-menu.browser.test.ts",
-      "sha256": "8d66fe948a4410deec4c615a0ea3dec59cdd2174efb859cf94f5fee33f829176",
-      "status": "pending",
+      "sha256": "60d7c8d50b1f8898fe4aa2bf4b41e018ccfebe7e7b35e33e8566fd99a84be014",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -8837,28 +8856,38 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source and tests re-reviewed after FilterMenuButton input change",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "f178eee82827cc00b9245c99e67c10b75885bff928de63af36386b766612fe2a",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/filter-menu.recipe.ts",
       "sha256": "5c9083cc97f012f09b7897c8448ee0c77cfc0078d5c994bab545b0d01e49bae4",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "e784880d7fcfddd46979cc96fb4ea13b267d5b3cbba0df6a1711fe3cd7fc5e36",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/filter-menu.test.ts",
-      "sha256": "055d7472d76059e684e5d1d1c94fe34758fa465503066e21d62269740e645d13",
-      "status": "pending",
+      "sha256": "da978a73cc230520d09c22af6f7525143fb8fb1d7bbafed16912b9e069e5c538",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -8866,28 +8895,38 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source and tests re-reviewed after FilterMenuButton input change",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "80bea06164bd7b3ffb48c226c74cc3f05ce34d7c7f2fc8ad20f302929b40af2c",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/filter-menu.ts",
       "sha256": "03871afa0b5f6468c41d3b03e0777059abc4ae2442f71850fa31e61047d09001",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterFieldsPane.vue",
-      "sha256": "84667d6750d785ebe6ba50a87d551af2f687deeffac3ef14c8ae61376b6acfdd",
-      "status": "pending",
+      "sha256": "d7ebd248e5a4349ce84f18913f34fc366fc23e31529972db9ab9c061ac88bf51",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -8895,14 +8934,19 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "c6d406885effe43044d012baa9385e06f0ce2109eeab08a3cfbd0c212792d302",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenu.vue",
       "sha256": "d653ace48d0631249806e74b4939d8429822e2e7cd990d8aa47ac689645ad54a",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -8910,14 +8954,19 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "5189289eda4750edd020f9058cb9c7c8e171a346269d6015363db1a78a70de75",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuAppliedChip.vue",
       "sha256": "f0c05331b03bd562e9ff33a96d42b614a77e9a6cc4a027c2812c8d56d131ead8",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -8925,14 +8974,19 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "26e681384e6dc2ce2696f927130cfdd0167a1b8e148c88de3a9884c346ec0e1a",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuButton.vue",
-      "sha256": "8a17e5ae0a3184fa3e5b84c20a3d2dfdae7a87070b7caaed9270952fec4b3225",
-      "status": "pending",
+      "sha256": "bfb5b3473f2b00bcd1c84caca6dd4add39a4c29248ff39bcea7b6044f3d8f13d",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -8940,121 +8994,166 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "e5a5c083334338febacdf75e62be00915e41b16cf0a6aa5e07ff5f7c5b3ce091",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuButtonTrigger.vue",
       "sha256": "3aadeb505099cfd54d48ad616a15d3bc5bd0894d59266db6749f689dc7a33db2",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "454e74442a7b4033f447e467f79dbbadc5e76b52c9172d16e67c87090b52fd4e",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuChips.vue",
       "sha256": "27214e277d0c077d049060e795b420761a37be6d7ab792c76c170afb4c4982a2",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "e92162580977a2df6a88fb11dedfc713a78a89c56002ff6331151c73f3a4cd5b",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuListBox.vue",
       "sha256": "e28a4ba6f23d374f55d9551c09dd2f4a8ad464e19193ca3acee099b7dda25f28",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "227a87719822725cc873abaec5514c66dd0ef797dce8f0c7a9b4b77c3cc31920",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuRow.vue",
       "sha256": "86087a87952e0bbd027bad6310c782fa8a8a623d2e793e2d2f8a6082e29c4fdd",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "bc06e0b518adcdd9a0d2df6d20f06ec58836dc41ebd03ef2c436b6e846e60f09",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuSearchRow.vue",
       "sha256": "860d25145860b7d919ee13e46694fbaf57a4853609ab7b809ff43137fbd7c2e7",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "bc06e0b518adcdd9a0d2df6d20f06ec58836dc41ebd03ef2c436b6e846e60f09",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterSheet.vue",
       "sha256": "62bf3536c80713253afc4cbaf0273e5ec1e472e249b530445917718413baf31b",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "bb13edf9a1f9b6774d1541cb2fa131c2c3bb95c5adeac7f431878637cf9187af",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterValuePane.vue",
-      "sha256": "a88f81ea5fb50e64dc3a56b0cb1e213bdf0a562f6f707386908ba23a9e5213ca",
-      "status": "pending",
+      "sha256": "c7154947033c1b0f6099ffcc56344b7de7a24994d8c81f0b1d8d8d27e7f96f9d",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "afdedd31ab5c0f98f43abfa9091dbd1f7fac4971ac2a23376da35781dbdcd119",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/filter-menu/index.ts",
       "sha256": "06f113b4cb9704b8909c4dadb6d09127f3abc0673ba77bad8588e468383f6d75",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full filter-menu source and tests re-reviewed after FilterMenuButton input change",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
+        "dependencies": "80bea06164bd7b3ffb48c226c74cc3f05ce34d7c7f2fc8ad20f302929b40af2c",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/fit-toolbar/fit-toolbar-context.ts",

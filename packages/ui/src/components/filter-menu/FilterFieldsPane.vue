@@ -145,6 +145,10 @@ const onSearchKeydown = (event: KeyboardEvent) => {
       event.preventDefault();
       event.stopPropagation();
       clearHover();
+      if (open.value) {
+        open.value = null;
+        return;
+      }
       props.onClose?.();
   }
 };

@@ -66,7 +66,7 @@ watch(
     :label-order="props.labelOrder"
     v-bind="triggerAttrs"
     :class="props.class"
-    :aria-expanded="false"
+    :aria-expanded="context.sheet.open"
     aria-haspopup="dialog"
     :activate="openOnPhone"
   />

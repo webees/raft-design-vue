@@ -494,6 +494,13 @@ describe("FilterMenu", () => {
     expect(
       document.body.querySelector('[role="combobox"][aria-label="Search people"]'),
     ).toBeTruthy();
+
+    const search = document.activeElement as HTMLInputElement;
+    expect(search.getAttribute("role")).toBe("combobox");
+    press(search, "Escape");
+    await flushPromises();
+    expect(document.querySelector('[data-slot="filter-menu-values"]')).toBeNull();
+    expect(document.querySelector('[data-slot="filter-menu-list"]')).toBeTruthy();
   });
 
   it("operates the phone sheet, clear action, field drill-down and back button", async () => {
@@ -514,6 +521,7 @@ describe("FilterMenu", () => {
     await flushPromises();
     await nextTick();
     expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
+    expect(button().getAttribute("aria-expanded")).toBe("true");
     expect(
       document.body.querySelector('[data-slot="filter-menu-sheet-field"]')?.textContent?.trim(),
     ).toContain("Done");
@@ -549,7 +557,15 @@ describe("FilterMenu", () => {
     const people = document.body.querySelector<HTMLInputElement>(
       '[role="combobox"][aria-label="Search people"]',
     )!;
+    const changesBeforeSearch = wrapper.emitted("change")?.length ?? 0;
     await typeInto(people, "kirby");
+    expect(people.getAttribute("aria-activedescendant")).toBeNull();
+    press(people, "Enter");
+    await flushPromises();
+    expect(wrapper.emitted("change")).toHaveLength(changesBeforeSearch);
+    press(people, "ArrowDown");
+    await nextTick();
+    expect(people.getAttribute("aria-activedescendant")).not.toBeNull();
     press(people, "Enter");
     await flushPromises();
     expect(wrapper.emitted("change")?.at(-1)).toEqual([{ assignee: ["kirby"] }]);
