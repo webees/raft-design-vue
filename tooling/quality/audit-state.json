@@ -17356,7 +17356,7 @@
     {
       "path": "packages/ui/src/components/tab-bar/TabBar.vue",
       "sha256": "9e3739ed5379642bf798c918059336008ee9ca4734077dd835bd9749b2ba5843",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17371,7 +17371,8 @@
         "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
         "dependencies": "00902d01f1ff949dd28529a0a5d433693b75eeaa57b66d28cc25b80636ee82b7",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tab-bar/TabBarScope.vue",
@@ -17395,7 +17396,7 @@
     {
       "path": "packages/ui/src/components/tab/index.ts",
       "sha256": "e3013d97e861b6bfe0d09b83de90cb0b9a22612a831becec5dedd72226fc655b",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17409,7 +17410,8 @@
         "upstream": "4c6508b882b4ac66bbaa4247db61c88e1d0db5bef3b5afcb17609c4514b213d6",
         "dependencies": "333ea5649c4ed9c645a6feb637ab9a2e685ae7e66fc37d86dec01059932cc64c",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tab/tab-utils.ts",
@@ -17452,7 +17454,7 @@
     {
       "path": "packages/ui/src/components/tab/tab.test.ts",
       "sha256": "901839a528ed4b4dea2e090c408a9fd74fc58e71a61ac8da78a44797aafb9883",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17467,12 +17469,13 @@
         "upstream": "4c6508b882b4ac66bbaa4247db61c88e1d0db5bef3b5afcb17609c4514b213d6",
         "dependencies": "333ea5649c4ed9c645a6feb637ab9a2e685ae7e66fc37d86dec01059932cc64c",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tab/Tab.vue",
       "sha256": "d9f487e49322c37f86de5a784a6978acdbe91287af10b1a0b0ff2e52b8d9396f",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17486,7 +17489,8 @@
         "upstream": "4c6508b882b4ac66bbaa4247db61c88e1d0db5bef3b5afcb17609c4514b213d6",
         "dependencies": "663afb8bae9f2c6b38a1617114283d9a77ddb1f1a1b7fd24f3da9bcb531449c8",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tab/TabMenuWrap.vue",
@@ -17803,17 +17807,22 @@
     },
     {
       "path": "packages/ui/src/components/tabs/TabsList.vue",
-      "sha256": "8f15eb37a364fa5a559f9f8edfcbde5719a146831cf58e3ffe53f4dd290337df",
-      "status": "pending",
+      "sha256": "8d77355e857a3070e662c8bfb153894f4a6f92ae60c7064d4beedd969036d5c5",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full TabsList and row-overflow hook review, including foreign-window and three-browser regression checks",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "2c6a153368b797e2cb97a166058146a30c4b4af1b9f239d629a9bdb6b70b1d77",
+        "dependencies": "691d047f175eb3d756af7a65e3e459d94b08600a8fe6c310943881cd7ae8018f",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tabs/TabsPanel.vue",
@@ -17874,8 +17883,8 @@
     },
     {
       "path": "packages/ui/src/components/tabs/use-tabs-row-overflow.test.ts",
-      "sha256": "f11c2bd7fac61cda8e276ef45cc4812de49da418271e731e38f82ed752de498f",
-      "status": "pending",
+      "sha256": "51641bd7c04c2b715b440a25d0307a800b9e956fc3b68286285e00c438fc3824",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17883,23 +17892,33 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full TabsList and row-overflow hook review, including foreign-window and three-browser regression checks",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "2c6a153368b797e2cb97a166058146a30c4b4af1b9f239d629a9bdb6b70b1d77",
+        "dependencies": "35310224b5f65361eea623e4e7ac7e8106b010202d6631714c3d748bc433fb96",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tabs/use-tabs-row-overflow.ts",
-      "sha256": "4f734eaa0c738be5ba9b2dff813d1a6fe06720458d1199f9e00bb37ed5d48681",
-      "status": "pending",
+      "sha256": "5741cd3eff6231aeb167d85df60e3bb1bb0231093a73d9ec3b8ec9121e29ac71",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full TabsList and row-overflow hook review, including foreign-window and three-browser regression checks",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "2c6a153368b797e2cb97a166058146a30c4b4af1b9f239d629a9bdb6b70b1d77",
+        "dependencies": "ddaea0fb94c883d6567fb10614b64b5c6cc8947a86c4e2f10af5d5da219b31e3",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tag-filter/ComboboxTagFilter.vue",

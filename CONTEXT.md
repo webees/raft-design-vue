@@ -13,7 +13,7 @@ direct/transitive and locked dependencies, rules, and generators.
 R04 (`audit-state evidence invalidation`) is in progress. Isolated and real-CLI
 coverage now proves upstream, dependency, generator, rules, missing-input, and
 task invalidation behavior. Schema 2 migration is complete: the ledger now
-records 1,588 files, with 1,498 truthfully pending and 90 directly
+records 1,588 files, with 1,499 truthfully pending and 89 directly
 reviewed under the input-bound schema. Recent batches fix the cross-browser
 drawer focus race without weakening the browser assertion, preserve caller
 inline styles in the audited `meter` parts, make `TagFilter` caller semantics
@@ -34,7 +34,7 @@ records cannot close them.
 ## Blockers
 
 No implementation blocker remains for the R04 code path. A full green gate is
-blocked by the truthful migration of the production audit ledger: 1,498 files
+blocked by the truthful migration of the production audit ledger: 1,499 files
 need direct re-review before they may be marked reviewed again.
 Batch or
 mechanical signing is forbidden. Actual npm publication remains forbidden for
@@ -43,7 +43,7 @@ this cycle.
 ## Last green gate
 
 There is no current full green gate because the audit ledger truthfully retains
-1,498 pending files. The latest scoped evidence is:
+1,499 pending files. The latest scoped evidence is:
 
 - a deterministic WebKit counterexample used a five-second exit transition and
   failed against `9ebc067` because `finalFocus` waited for Presence unmount;
@@ -85,6 +85,11 @@ There is no current full green gate because the audit ledger truthfully retains
   `Tab` keyboard and touch menus construct events, animation frames, and
   timers through the element owner window. 47 scoped unit tests and the
   three-browser `TabBar` suite pass.
+- the current candidate records 1,588 files, 89 reviewed, and 1,499 pending.
+  The `tabs` row-overflow hook no longer carries an unused list ref, and its
+  regression test verifies inline-padding reads through a foreign iframe
+  window. Four `Tabs` unit suites (16 tests) and the full Chromium, Firefox, and
+  WebKit browser suites (4/2/2 tests with the existing touch-only skips) pass.
 
 The following
 `742b796` record is historical evidence only and does not certify R04:
@@ -185,4 +190,4 @@ Current local evidence:
 - `bun run lint`: clean.
 - `bun run typecheck`: all workspaces passed.
 - `bun run audit:integrity`: structurally valid, explicitly not review completion.
-- `bun run --cwd tooling/quality check`: exits 1 with 1,498 pending.
+- `bun run --cwd tooling/quality check`: exits 1 with 1,499 pending.

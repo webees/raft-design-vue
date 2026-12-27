@@ -23,7 +23,6 @@ function revealActiveTab(row: HTMLElement) {
 }
 
 export function useTabsRowOverflow(
-  _listRef: Ref<unknown>,
   activeValue: Ref<unknown>,
   enabled: MaybeRefOrGetter<boolean> = true,
   wheel: MaybeRefOrGetter<boolean> = true,

@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
-import { defineComponent, h, nextTick, ref, shallowRef, type Ref } from "vue";
-import { describe, expect, it } from "vitest";
+import { defineComponent, h, nextTick, ref, type Ref } from "vue";
+import { describe, expect, it, vi } from "vitest";
 
 import { useTabsRowOverflow } from "./use-tabs-row-overflow";
 
@@ -41,7 +41,7 @@ function mountOverflow(enabled = true) {
       setup() {
         activeValue = ref(0);
         enabledValue = ref(enabled);
-        attach = useTabsRowOverflow(shallowRef(null), activeValue, enabledValue, false);
+        attach = useTabsRowOverflow(activeValue, enabledValue, false);
         return () => h("div");
       },
     }),
@@ -50,6 +50,31 @@ function mountOverflow(enabled = true) {
 }
 
 describe("useTabsRowOverflow", () => {
+  it("reads inline padding from the active row owner window", () => {
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    const documentRef = frame.contentDocument!;
+    const getComputedStyle = vi
+      .spyOn(frame.contentWindow!, "getComputedStyle")
+      .mockReturnValue({ paddingLeft: "8px" } as CSSStyleDeclaration);
+    const row = documentRef.createElement("div");
+    const active = documentRef.createElement("div");
+    active.dataset.slot = "tabs-tab";
+    active.dataset.active = "";
+    Object.defineProperties(row, {
+      clientWidth: { configurable: true, value: 100 },
+      scrollWidth: { configurable: true, value: 300 },
+    });
+    row.append(active);
+    const { attach, wrapper } = mountOverflow();
+
+    attach(row);
+    expect(getComputedStyle).toHaveBeenCalledWith(row);
+    wrapper.unmount();
+    getComputedStyle.mockRestore();
+    frame.remove();
+  });
+
   it("reveals the active tab when a change crosses either edge", async () => {
     const { active, row } = rowWithActive({ activeLeft: 180 });
     const { activeValue, attach, wrapper } = mountOverflow();

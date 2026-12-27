@@ -26,7 +26,6 @@ const ui = {
 provide(tabsUiContextKey, ui);
 const root = injectTabsRootContext();
 const attach = useTabsRowOverflow(
-  ref(null),
   root.modelValue,
   () => ui.placement === "top" || ui.placement === "bottom",
 );
