@@ -30,8 +30,9 @@ export function useButtonSplitPart(props: ButtonSplitPartProps, trackSize = fals
 
   let release: (() => void) | undefined;
   watchEffect(() => {
+    const active = isSticker.value;
     release?.();
-    release = isSticker.value ? group.registerStickerPart() : undefined;
+    release = active ? group.registerStickerPart() : undefined;
   });
   onBeforeUnmount(() => release?.());
 

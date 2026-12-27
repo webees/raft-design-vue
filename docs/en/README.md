@@ -13,6 +13,8 @@ Not affiliated with Botiverse.
 | [Architecture](./architecture.md)               | Monorepo layout, build pipeline, auto-import, tooling            |
 | [Upstream sync](./upstream-sync.md)             | Pinned upstream, sync workflow, parity rules, known differences  |
 | [Parity baseline](./parity.md)                  | Audit method, re-measurement commands, component groups          |
+| [Performance](./performance.md)                 | Real-browser virtualization budgets and dated evidence            |
+| [Accessibility](./accessibility.md)             | Automated evidence, scan limits and what is not verified         |
 | [Raft CSS analysis](./upstream-css-analysis.md) | What raft.build uses, whether raft-ui is reusable, licensing     |
 | [Contributing](../../CONTRIBUTING.md)           | Local setup, porting rules, quality gates, DCO                   |
 | [Code of Conduct](../../CODE_OF_CONDUCT.md)     | Community standards and private reporting                        |
@@ -23,12 +25,14 @@ Not affiliated with Botiverse.
 | [ADR 0004](./adr/0004-reka-tailwind-variants.md) | Why Reka UI and Tailwind recipes back the Vue components        |
 | [ADR 0005](./adr/0005-browser-static-quality.md) | Why Biome, Vitest, and Chromium evidence are required           |
 | [ADR 0006](./adr/0006-changesets-npm-provenance.md) | Why Changesets keeps a narrowly scoped npm publish exception   |
+| [ADR 0007](./adr/0007-library-scope.md) | Why the library stays free of app-level frameworks            |
 
 ## Project facts
 
 - Vue 3.5, Reka UI, Tailwind CSS v4, Rslib, Bun 1.4.4
 - Biome for linting and formatting; no ESLint or Prettier
 - Vue APIs are auto-imported in `.vue` files (`src/auto-imports.d.ts`)
-- `bun run verify` is the single gate: parity, upstream audit, docs links,
-  static audit, Biome, types, API surface, props snapshot, unit and browser
-  tests, library build and consumer types
+- `bun run verify` is the single gate: parity, upstream audit, behavior,
+  recipes, docs links, static, lockfile and audit-state checks, Biome, types,
+  API surface, props snapshot, tooling tests, unit and browser tests, build,
+  tree-shaking, SSR and consumer checks

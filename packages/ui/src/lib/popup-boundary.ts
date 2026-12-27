@@ -9,6 +9,8 @@ import {
   toValue,
   type InjectionKey,
   type MaybeRefOrGetter,
+  type PropType,
+  type Ref,
 } from "vue";
 import { ownerWindow } from "./owner-window";
 
@@ -87,9 +89,10 @@ const CONTAIN = /paint|layout|strict|content/;
 
 function offsetParentIsWindow(popup: MaybeElement): boolean {
   if (!popup) return true;
-  if (getComputedStyle(popup).position !== "fixed") return false;
+  const view = ownerWindow(popup);
+  if (view.getComputedStyle(popup).position !== "fixed") return false;
   for (let node = popup.parentElement; node; node = node.parentElement) {
-    const css = getComputedStyle(node);
+    const css = view.getComputedStyle(node);
     if (
       NOT_NONE(css.transform) ||
       NOT_NONE(css.translate) ||
@@ -179,6 +182,11 @@ export type PopupSheet = {
   surface: () => MaybeElement;
 };
 
+export type SheetPopupBoundaryProps = {
+  head: Ref<Element | null> | Element | null | (() => Element | null);
+  surface?: Ref<Element | null> | Element | null | (() => Element | null);
+};
+
 const PopupSheetKey: InjectionKey<PopupSheet | undefined> = Symbol("RaftPopupSheet");
 
 export function providePopupSheet(sheet: PopupSheet | undefined) {
@@ -218,7 +226,8 @@ export function sheetPopupBoundary(
     const headBox = head?.getBoundingClientRect();
     const surfaceBox = sheet.surface()?.getBoundingClientRect();
     if (!head || !headBox || !surfaceBox) return null;
-    const viewport = window.visualViewport;
+    const view = ownerWindow(head);
+    const viewport = view.visualViewport;
     const top = headBox.bottom;
     const bottom = viewport
       ? Math.min(surfaceBox.bottom, viewport.offsetTop + viewport.height)
@@ -238,7 +247,7 @@ export function sheetPopupBoundary(
         }
       }
     }
-    return { top: top + visualViewportShift(positioner).y, height: bottom - top };
+    return { top: top + visualViewportShift(positioner, view).y, height: bottom - top };
   };
 
   const read = () => {
@@ -253,6 +262,7 @@ export function sheetPopupBoundary(
 
   const initial = measure();
   if (!initial) return null;
+  const widthView = ownerWindow(sheet.head());
 
   return {
     get x() {
@@ -262,7 +272,8 @@ export function sheetPopupBoundary(
       return read()?.top ?? initial.top;
     },
     get width() {
-      return typeof window === "undefined" ? 0 : window.innerWidth;
+      const currentHead = sheet.head();
+      return currentHead ? ownerWindow(currentHead).innerWidth : widthView.innerWidth;
     },
     get height() {
       return read()?.height ?? initial.height;
@@ -281,19 +292,21 @@ export function useSheetPopupBoundary(
 ) {
   const sheet = usePopupSheet();
   const tick = ref(0);
-  if (typeof window !== "undefined") {
-    const bump = () => tick.value++;
-    onMounted(() => {
-      window.addEventListener("resize", bump);
-      window.visualViewport?.addEventListener("resize", bump);
-      window.visualViewport?.addEventListener("scroll", bump);
-    });
-    onBeforeUnmount(() => {
-      window.removeEventListener("resize", bump);
-      window.visualViewport?.removeEventListener("resize", bump);
-      window.visualViewport?.removeEventListener("scroll", bump);
-    });
-  }
+  let view: ReturnType<typeof ownerWindow> | undefined;
+  let bump = () => {};
+  onMounted(() => {
+    if (!sheet) return;
+    bump = () => tick.value++;
+    view = ownerWindow(toValue(positioner) ?? sheet.head());
+    view.addEventListener("resize", bump);
+    view.visualViewport?.addEventListener("resize", bump);
+    view.visualViewport?.addEventListener("scroll", bump);
+  });
+  onBeforeUnmount(() => {
+    view?.removeEventListener("resize", bump);
+    view?.visualViewport?.removeEventListener("resize", bump);
+    view?.visualViewport?.removeEventListener("scroll", bump);
+  });
   return computed<PopupBoundaryRect | undefined>(() => {
     void tick.value;
     if (!sheet) return undefined;
@@ -310,8 +323,11 @@ export function useSheetPopupBoundary(
 export const SheetPopupBoundary = defineComponent({
   name: "RaftSheetPopupBoundary",
   props: {
-    head: { type: [Object, Function], required: true },
-    surface: { type: [Object, Function], default: undefined },
+    head: {
+      type: [Object, Function] as PropType<SheetPopupBoundaryProps["head"]>,
+      required: true,
+    },
+    surface: { type: [Object, Function] as PropType<SheetPopupBoundaryProps["surface"]> },
   },
   setup(props, { slots }) {
     const head = () => props.head as unknown as MaybeRefOrGetter<Element | null | undefined>;

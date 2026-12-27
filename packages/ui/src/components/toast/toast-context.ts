@@ -1,7 +1,6 @@
 import type { ComputedRef, InjectionKey } from "vue";
-import type { ToastObject } from "reka-ui";
 
-import type { ToastIntent } from "./toast";
+import type { ToastIntent, ToastObject } from "./toast";
 import type { ToastVariants } from "./toast.recipe";
 
 export type ToastPlacement = NonNullable<ToastVariants["placement"]>;

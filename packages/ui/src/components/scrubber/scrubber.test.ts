@@ -1,4 +1,5 @@
 import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import {
   Scrubber,
@@ -94,6 +95,37 @@ describe("Scrubber", () => {
     });
     await wrapper.get('[role="slider"]').trigger("keydown", { key: "ArrowLeft" });
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("stays disabled at zero when duration and value are unknown", async () => {
+    const wrapper = renderScrubber({
+      value: Number.NaN,
+      max: Number.NaN,
+    });
+    const thumb = wrapper.get('[role="slider"]');
+    await nextTick();
+    expect(thumb.attributes("aria-valuenow")).toBe("0");
+    expect(thumb.attributes("aria-valuemax")).toBe("1");
+    expect(thumb.attributes("aria-valuetext")).toBe("0:00.000");
+    expect(thumb.attributes("data-disabled")).toBeDefined();
+  });
+
+  it("clamps an out-of-range value before stepping and notifies commit", async () => {
+    const onValueChange = vi.fn();
+    const onValueCommitted = vi.fn();
+    const wrapper = renderScrubber({
+      value: 200,
+      max: 100,
+      onValueChange,
+      onValueCommitted,
+    });
+    const thumb = wrapper.get('[role="slider"]');
+    await nextTick();
+    expect(thumb.attributes("aria-valuenow")).toBe("100");
+    expect(thumb.attributes("aria-valuetext")).toBe("1:40.000");
+    await thumb.trigger("keydown", { key: "ArrowLeft" });
+    expect(onValueChange).toHaveBeenLastCalledWith(95);
+    expect(onValueCommitted).toHaveBeenLastCalledWith(95);
   });
 
   it("mirrors disabled state on the control", () => {

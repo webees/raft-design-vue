@@ -105,8 +105,9 @@ bun run format    # biome check --write .
 ```
 check:parity → check:audit → check:behavior → check:recipes → check:docs-links → check:static
 → check:lockfile → check:audit-state → lint → typecheck → check:api →
-check:props → test:tooling → test → test:browser → build →
-check:tree-shaking → check:consumer-ssr → check:consumer-types
+check:props → test:tooling → test → test:browser → check:visual → build →
+measure:docs-first-paint → check:tree-shaking → check:consumer-ssr →
+check:consumer-types → check:package-consumer
 ```
 
 CI 只依赖 Bun 跑同一条链，并附加重复/未用代码检查、覆盖率与依赖审计
@@ -116,7 +117,7 @@ CI 只依赖 Bun 跑同一条链，并附加重复/未用代码检查、覆盖�
 
 根配置启用 `strict`、`exactOptionalPropertyTypes`、
 `noUncheckedIndexedAccess` 与 `verbatimModuleSyntax`。`vue-tsc` 检查 SFC，
-`tsc` 检查工具与测试。公共类型由 `check:api`（1116 个导出）快照，props
+`tsc` 检查工具与测试。公共类型由 `check:api`（1142 个导出）快照，props
 由 `check:props` 快照。两者均通过 TypeScript 编译器 API 解析重导出和别名，
 锁定上游快照缺失时直接失败。
 

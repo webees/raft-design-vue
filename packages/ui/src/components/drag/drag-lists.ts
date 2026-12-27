@@ -101,6 +101,14 @@ export function useDragLists<L extends string>(options: UseDragListsOptions<L>) 
   const say = dragMessages(options.messages);
   const activeId = ref<string | null>(null);
   const snapshot = shallowRef<DragListsItems<L> | null>(null);
+  const currentItems = shallowRef(options.items);
+  watch(
+    () => options.items,
+    (items) => {
+      currentItems.value = items;
+    },
+    { immediate: true },
+  );
   const origin = shallowRef<{ list: L; index: number } | null>(null);
   const refusal = ref<{ list: L; reason: string } | null>(null);
 
@@ -120,11 +128,11 @@ export function useDragLists<L extends string>(options: UseDragListsOptions<L>) 
   };
 
   function start(id: string) {
-    const list = listOf(options.items, id);
+    const list = listOf(currentItems.value, id);
     if (!list) return;
     activeId.value = id;
-    origin.value = { list, index: options.items[list].indexOf(id) };
-    const current = cloneItems(options.items);
+    origin.value = { list, index: currentItems.value[list].indexOf(id) };
+    const current = cloneItems(currentItems.value);
     snapshot.value = current;
     const place = where(current, id);
     options.announce(
@@ -134,11 +142,15 @@ export function useDragLists<L extends string>(options: UseDragListsOptions<L>) 
 
   function over(_id: string, list: L, index: number) {
     if (!activeId.value) return;
-    const from = listOf(options.items, activeId.value);
+    const from = listOf(currentItems.value, activeId.value);
     if (!from) return;
     const reason = options.refuse?.(from, list, activeId.value) ?? null;
     refusal.value = reason ? { list, reason } : null;
     if (reason) {
+      if (snapshot.value) {
+        currentItems.value = snapshot.value;
+        options.onItemsChange(snapshot.value);
+      }
       options.announce(
         say.refused({
           name: options.itemName(activeId.value),
@@ -148,7 +160,8 @@ export function useDragLists<L extends string>(options: UseDragListsOptions<L>) 
       );
       return;
     }
-    const next = placeInList(options.items, activeId.value, list, index, options.lists);
+    const next = placeInList(currentItems.value, activeId.value, list, index, options.lists);
+    currentItems.value = next;
     const place = where(next, activeId.value);
     options.announce(
       place
@@ -161,11 +174,14 @@ export function useDragLists<L extends string>(options: UseDragListsOptions<L>) 
   function end() {
     const id = activeId.value;
     if (!id) return;
-    const place = where(options.items, id);
+    const place = where(currentItems.value, id);
     if (refusal.value) {
       const reason = refusal.value.reason;
       const home = snapshot.value ? where(snapshot.value, id) : null;
-      if (snapshot.value) options.onItemsChange(snapshot.value);
+      if (snapshot.value) {
+        currentItems.value = snapshot.value;
+        options.onItemsChange(snapshot.value);
+      }
       options.announce(
         say.refusedDrop({
           name: options.itemName(id),
@@ -187,7 +203,10 @@ export function useDragLists<L extends string>(options: UseDragListsOptions<L>) 
   function cancel() {
     const id = activeId.value;
     if (!id) return;
-    if (snapshot.value) options.onItemsChange(snapshot.value);
+    if (snapshot.value) {
+      currentItems.value = snapshot.value;
+      options.onItemsChange(snapshot.value);
+    }
     const home = snapshot.value ? where(snapshot.value, id) : null;
     options.announce(say.cancelled({ name: options.itemName(id), ...(home ?? {}) }));
     activeId.value = null;

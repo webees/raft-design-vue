@@ -125,18 +125,20 @@ export function useTooltipTouch(options: TooltipTouchOptions) {
       }
     },
     onTouchEnd(event: TouchEvent) {
-      if (event.timeStamp <= swallowClickUntil && event.cancelable) event.preventDefault();
+      if (swallowClickUntil > 0 && event.timeStamp <= swallowClickUntil && event.cancelable) {
+        event.preventDefault();
+      }
     },
     onContextMenu(event: MouseEvent) {
       const holding = gesture?.hold === true;
-      if (!holding && event.timeStamp > swallowClickUntil) return;
+      if (!holding && (swallowClickUntil === 0 || event.timeStamp > swallowClickUntil)) return;
       event.preventDefault();
       if (options.longPress === true && insideOwner(event.currentTarget as Element)) {
         event.stopPropagation();
       }
     },
     onClickCapture(event: MouseEvent) {
-      if (event.timeStamp > swallowClickUntil) return;
+      if (swallowClickUntil === 0 || event.timeStamp > swallowClickUntil) return;
       swallowClickUntil = 0;
       event.preventDefault();
       event.stopPropagation();

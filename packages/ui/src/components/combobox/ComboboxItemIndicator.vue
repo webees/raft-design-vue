@@ -17,6 +17,6 @@ const classes = computed(() =>
     data-slot="combobox-item-indicator"
     :class="classes"
   >
-    <slot><Check /></slot>
+    <slot><Check aria-hidden="true" class="size-3.5 shrink-0 stroke-[1.5]" /></slot>
   </ComboboxItemIndicator>
 </template>

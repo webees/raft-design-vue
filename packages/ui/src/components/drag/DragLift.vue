@@ -5,7 +5,7 @@ import { useDragEngine } from "./drag-context";
 import type { FloatingDragProps } from "./floating-props";
 import type { DragEndReason, DragSession } from "../../lib/drag-engine";
 import { isElement, ownerDocument, ownerWindow } from "../../lib/owner-window";
-import { useOverlayPortalNode } from "../../lib/portal-container";
+import { useOverlayPortalNodeRef } from "../../lib/portal-container";
 import {
   DRAG_KEYBOARD_OFFSET_PX,
   DRAG_SETTLE,
@@ -32,7 +32,7 @@ const props = withDefaults(
 
 const attrs = useAttrs();
 const engine = useDragEngine();
-const defaultPortal = useOverlayPortalNode();
+const defaultPortal = useOverlayPortalNodeRef();
 const portalTarget = computed(() =>
   props.container === undefined ? defaultPortal.value : props.container,
 );

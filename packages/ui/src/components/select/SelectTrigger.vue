@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
     :as-child="asChild"
     :data-invalid="invalid || undefined"
     :aria-invalid="invalid || undefined"
-    data-slot="select-trigger"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'select-trigger'"
     @keydown="onKeydown"
   >
     <span

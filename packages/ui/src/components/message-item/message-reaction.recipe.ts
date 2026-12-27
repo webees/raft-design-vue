@@ -14,7 +14,7 @@ export const reactionCountTiming: KeyframeAnimationOptions = {
 export const messageReaction = tv({
   slots: {
     chip: [
-      "inline-flex min-w-0 max-w-full items-center overflow-hidden whitespace-nowrap",
+      "inline-flex min-w-0 max-w-full items-center overflow-hidden whitespace-nowrap select-none",
       "transition-colors",
       "h-6 gap-1 rounded-chip px-[7px] text-callout text-foreground",
       "bg-fill-muted hover:overlay-medium active:overlay-medium",

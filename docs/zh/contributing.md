@@ -9,6 +9,7 @@
 ```bash
 bun install
 bunx playwright install chromium # 最小 Linux 运行器加 --with-deps
+bun run fetch:upstream # 锁定上游源码与视觉基线
 bun run dev       # 文档画廊 http://localhost:3000
 bun run verify    # 完整门禁
 ```
@@ -28,7 +29,7 @@ tooling/upstream   同步、锁文件、漂移报告、对齐清单
 ## 移植组件
 
 1. 上游同步在 `tooling/upstream/component-manifest.json` 新增 `planned`
-   条目后，选择该组件。当前锁定快照的 116 个组件均已移植。
+   条目后，选择该组件。当前锁定快照的 118 个组件均已移植。
 2. 在 `tooling/upstream/.work/` 的锁定快照中阅读上游源码与 Markdown 文档。
 3. 先移植 recipe：复制变体名、类名字符串与 data 属性，绝不重命名上游变体。
 4. 用 Vue SFC 与插槽实现，替代 React 的 `children`/render props；把 Base UI
@@ -45,15 +46,18 @@ tooling/upstream   同步、锁文件、漂移报告、对齐清单
 bun run verify
 ```
 
-链路为：对齐、上游审计、文档链接、静态审计、lockfile 与审计台账、Biome、
-`vue-tsc`、API 面、props 快照、Vitest、Chromium 浏览器测试、生产构建、构建入口 SSR 冒烟、
-消费者类型检查。CI
-还会执行重复/未用代码检查、覆盖率与依赖审计。PR 必须全绿。
+链路为：对齐、上游审计、行为与 recipe 检查、文档链接、静态审计、lockfile
+与审计台账、Biome、`vue-tsc`、API 面、props 快照、工具测试、Vitest、
+Chromium 浏览器测试、38 张截图视觉对齐、生产构建、tree-shaking、构建入口
+SSR 冒烟、消费者类型与包消费者检查。CI 还会执行重复/未用代码检查、覆盖率
+与依赖审计。PR 必须全绿。
 
 必需的浏览器测试通过 Playwright 在 Chromium 中运行；CI 还会运行 Firefox 与
 Safari/WebKit 作为补充证据。仅依赖 CDP 的指针与触摸用例会在其他引擎跳过，
 布局、焦点与键盘用例则在所有引擎运行。可访问性行为遵循上游设计规范，
-但不宣称完整符合 WCAG 或辅助技术认证。
+但不宣称完整符合 WCAG 或辅助技术认证。`src/test/accessibility.browser.test.ts`
+用 axe-core 的 WCAG A/AA 规则扫描代表性组件与打开的上层界面（对话框、下拉菜单、
+选择列表、气泡卡片），并断言紧凑控件的 24px 指针目标；自动扫描只是回归防线。
 
 常用子集：
 
@@ -65,6 +69,7 @@ cd packages/ui && bunx vitest run src/components/<name>
 bun run --cwd packages/ui test:browser
 bun run --cwd packages/ui test:browser:firefox
 bun run --cwd packages/ui test:browser:webkit
+bun run check:visual
 ```
 
 ## 上游同步
@@ -96,7 +101,8 @@ bun run sync:upstream --ref main
 - Biome 的脚本级分析看不到模板使用，`.vue` 的未使用/类型导入规则以
   `vue-tsc` 为准。
 - 使用 `<script setup lang="ts">`，props 与 emits 必须带类型。
-- `v-model` 优先使用 `defineModel`。
+- 受控对齐封装保持显式 `modelValue` / `update:modelValue`；只有
+  `defineModel` 的局部状态语义与上游契约一致时才使用。
 - 组件由令牌驱动，禁止硬编码颜色。
 - 禁止手改生成物（`*.generated.ts`、`foundation.css`、`themes.css`、
   `upstream-styles.css`、`tokens.json`、`themes.json`、`auto-imports.d.ts`、

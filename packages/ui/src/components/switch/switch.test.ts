@@ -11,7 +11,14 @@ describe("Switch", () => {
   });
 
   it("reflects the model state", () => {
-    const wrapper = mount(Switch, { props: { modelValue: true } });
-    expect(wrapper.find("[data-slot=switch]").attributes("data-state")).toBe("checked");
+    const checked = mount(Switch, { props: { modelValue: true } });
+    expect(checked.find("[data-slot=switch]").attributes("data-state")).toBe("checked");
+    expect(checked.find("[data-slot=switch]").attributes("data-checked")).toBe("");
+    expect(checked.find("[data-slot=switch]").attributes("data-unchecked")).toBeUndefined();
+
+    const unchecked = mount(Switch, { props: { modelValue: false } });
+    expect(unchecked.find("[data-slot=switch]").attributes("data-state")).toBe("unchecked");
+    expect(unchecked.find("[data-slot=switch]").attributes("data-checked")).toBeUndefined();
+    expect(unchecked.find("[data-slot=switch]").attributes("data-unchecked")).toBe("");
   });
 });

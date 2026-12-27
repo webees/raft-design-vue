@@ -18,8 +18,9 @@ ResizeObserver 行为或浏览器滚动；源码静态审计也容易遗漏未�
 - **Vitest 5**（MIT）负责单元测试与 V8 覆盖率；**Playwright 1.66**
   （Apache-2.0）配合 `@vitest/browser-playwright` 提供真实 Chromium 测试，
   覆盖布局、焦点、指针、键盘、portal、滚动与触摸。
-- CI 显式安装 Chromium，运行浏览器套件、覆盖率门槛、`knip` 与 6 行/40 token
-  的 `jscpd` 门禁。Playwright 与 Vitest 仅属于开发依赖，不进入发布包。
+- CI 显式安装 Chromium，运行浏览器套件、语句 90%、分支 85%、函数 90%、行
+  90% 的覆盖率门槛、`knip` 与 6 行/40 token 的 `jscpd` 门禁。Playwright 与
+  Vitest 仅属于开发依赖，不进入发布包。
 - 构建前后运行包级检查，包括严格消费者类型编译与构建产物根入口 SSR 冒烟。
 
 ## 影响

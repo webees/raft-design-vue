@@ -6,6 +6,9 @@
 export * from "./index";
 
 import type { OverlayLayerProvider } from "./lib/overlay-depth";
+export type { ContextMenuPinnedFooterProps } from "./components/context-menu/types";
+export type { DropdownMenuPinnedFooterProps } from "./components/dropdown-menu/types";
+export type { SheetPopupBoundaryProps } from "./lib/popup-boundary";
 
 export type InboxItemLeadingBadgeProps = InstanceType<
   typeof import("./components/inbox-item/InboxItemLeadingBadge.vue")["default"]

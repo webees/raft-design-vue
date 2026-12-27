@@ -24,36 +24,6 @@ const rootEl = ref<HTMLElement | null>(null);
 const setRoot = (el: unknown) => {
   rootEl.value = toElement(el);
 };
-const unitSize = ref<number | null>(null);
-let groupObserver: ResizeObserver | null = null;
-
-function syncUnitSize() {
-  const element = rootEl.value;
-  if (!element) return;
-  unitSize.value = props.orientation === "horizontal" ? element.offsetWidth : element.offsetHeight;
-}
-
-watch(
-  rootEl,
-  (element) => {
-    groupObserver?.disconnect();
-    groupObserver = null;
-    syncUnitSize();
-    if (!element) return;
-    const ResizeObserverCtor = ownerWindow(element).ResizeObserver;
-    if (typeof ResizeObserverCtor === "undefined") return;
-    groupObserver = new ResizeObserverCtor(syncUnitSize);
-    groupObserver.observe(element);
-  },
-  { immediate: true },
-);
-
-const totalCellSize = computed(
-  () => props.cells.reduce((total, cell) => total + cell.size, 0) || 1,
-);
-const constraintUnit = computed(() => unitSize.value ?? totalCellSize.value);
-const defaultPercent = (value: number) => (value / totalCellSize.value) * 100;
-const constraintPercent = (value: number) => (value / constraintUnit.value) * 100;
 const isMaximized = computed(
   () => Boolean(props.maximized) && props.cells.some((cell) => cell.id === props.maximized),
 );
@@ -97,13 +67,10 @@ const onKeyDown = (event: KeyboardEvent) => {
 
 const onLayout = (layout: number[]) => {
   if (!interacting || !props.onResize) return;
-  const box = rootEl.value;
-  const total = props.orientation === "horizontal" ? box?.offsetWidth : box?.offsetHeight;
-  if (!total) return;
   const sizes: Record<string, number> = {};
   props.cells.forEach((cell, index) => {
     const size = layout[index];
-    if (typeof size === "number") sizes[cell.id] = (size / 100) * total;
+    if (typeof size === "number") sizes[cell.id] = size;
   });
   props.onResize(sizes);
 };
@@ -117,8 +84,6 @@ const cellClass = (cell: PaneGridCell, index: number) =>
   paneGrid({ orientation: props.orientation, seam: index > 0 }).cell({ className: cell.className });
 
 onBeforeUnmount(() => {
-  groupObserver?.disconnect();
-  groupObserver = null;
   interacting = false;
   pointerId = null;
   detachPointerListeners();
@@ -182,22 +147,10 @@ onBeforeUnmount(() => {
         v-bind="cell.data"
         :id="cell.id"
         data-slot="pane-grid-cell"
-        size-unit="%"
-        :default-size="defaultPercent(cell.size)"
-        :min-size="
-          cell.fixed
-            ? defaultPercent(cell.size)
-            : cell.min !== undefined
-              ? constraintPercent(cell.min)
-              : undefined
-        "
-        :max-size="
-          cell.fixed
-            ? defaultPercent(cell.size)
-            : cell.max !== undefined
-              ? constraintPercent(cell.max)
-              : undefined
-        "
+        size-unit="px"
+        :default-size="cell.size"
+        :min-size="cell.fixed ? cell.size : cell.min"
+        :max-size="cell.fixed ? cell.size : cell.max"
         :class="cellClass(cell, index)"
         :style="{ overflow: 'hidden' }"
       >

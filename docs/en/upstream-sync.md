@@ -5,7 +5,7 @@
 ## Pinned upstream
 
 `tooling/upstream/upstream.lock.json` records the exact commit this port is
-measured against. Today: `botiverse/raft-design@61476ba9`. Every synced file
+measured against. Today: `botiverse/raft-design@828a97be`. Every synced file
 also stores its SHA-256, so partial edits are detectable.
 
 ## What is synced
@@ -29,7 +29,7 @@ Hand-written code is never overwritten: `packages/ui/src/components/**`,
 bun run fetch:upstream   # materialize the pinned snapshot only (CI uses this)
 bun run sync:upstream    # fetch the pinned commit (or latest) and update inputs
 bun run check:upstream   # report drift against upstream main
-bun run check:parity     # component coverage: 116 / 116 (0 planned), no untracked local dirs
+bun run check:parity     # component coverage: 118 / 118 (0 planned), no untracked local dirs
 bun run check:audit      # recipe, class-token and prop parity against the snapshot
 ```
 
@@ -95,10 +95,11 @@ intentional differences from drift.
   `MenuPinnedFooter`.
 - Popup anchor hiding sets `data-anchor-hidden` from `usePopupPositioner`
   rather than Base UI's internal anchor tracking.
-- All 116 upstream component directories are ported. The recently completed
+- All 118 upstream component directories are ported. The recently completed
   batch includes `Quote`, `SiteDomain`, `Timecode`, `PageLoadingLine`, `Pane`,
   `PaneDropOverlay`, `Scrubber`, `VideoControls`, `Tab`, `TabBar`, `TagFilter`,
-  `PanelStack`, `PaneGrid` and `FilterMenu`.
+  `PanelStack`, `PaneGrid`, `FilterMenu`, `CornerTag`, `OriginBand` and
+  `AvatarOrigin`.
 
 ## Why not track `main` directly
 

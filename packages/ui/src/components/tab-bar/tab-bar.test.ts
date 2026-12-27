@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { Fragment, h } from "vue";
+import { Fragment, h, nextTick, type PropType, type VNode } from "vue";
 
 import { Tab } from "../tab/index";
 import TooltipProvider from "../tooltip/TooltipProvider.vue";
@@ -98,6 +98,24 @@ describe("tab items", () => {
     expect(squeezed[0]?.squeezed).toBe(true);
   });
 
+  it("skips non-vnodes, non-array fragments and props without a string value or title", () => {
+    const items = tabItems(
+      [
+        "text" as unknown as VNode,
+        h(Fragment, null, "text" as unknown as VNode[]),
+        h("div"),
+        h("div", { value: 1, title: "Alpha" }),
+        h("div", { value: "a", title: 2 }),
+        h("div", { value: "b", title: "Beta", prefix: 3, source: "site", pageTitle: "Page" }),
+      ],
+      "merged",
+    );
+    expect(items.map((item) => [item.value, item.label, item.merged])).toEqual([
+      ["b", "Page", true],
+    ]);
+    expect(tabItems(undefined)).toEqual([]);
+  });
+
   it("keeps the measured order and falls back to the registry for wrapped tabs", () => {
     const registry = new Map<string, TabBarItem>([
       ["wrapped", { value: "wrapped", label: "Wrapped", icon: "icon" }],
@@ -109,13 +127,38 @@ describe("tab items", () => {
     ]);
     expect(listedTabs(children, registry, [])).toBe(children);
   });
+
+  it("skips unknown and duplicate registry entries while keeping unlisted children", () => {
+    const shared: TabBarItem = { value: "wrapped", label: "Wrapped" };
+    const registry = new Map<string, TabBarItem>([
+      ["w1", shared],
+      ["w2", shared],
+    ]);
+    const children: TabBarItem[] = [
+      { value: "a", label: "Alpha" },
+      { value: "b", label: "Beta" },
+    ];
+    expect(
+      listedTabs(children, registry, ["w1", "missing", "w2", "a"]).map((item) => item.value),
+    ).toEqual(["wrapped", "a", "b"]);
+  });
+
+  it("formats the hidden-new tooltip in both states", () => {
+    expect(DEFAULT_TAB_BAR_MESSAGES.allTabsTooltip({ hiddenNew: false })).toBe("All tabs");
+    expect(DEFAULT_TAB_BAR_MESSAGES.allTabsTooltip({ hiddenNew: true })).toBe(
+      "All tabs: new in hidden tabs",
+    );
+    expect(DEFAULT_TAB_BAR_MESSAGES.allTabsName({ count: 2, hiddenNew: false })).toBe(
+      "All tabs (2)",
+    );
+  });
 });
 
 describe("TabBar", () => {
   const Harness = defineComponent({
     components: { TabBar, Tab, TooltipProvider },
     props: {
-      onValueChange: Function,
+      onValueChange: { type: Function, default: () => {} },
       onNewTab: Function,
       onToggleMaximize: Function,
       maximized: Boolean,
@@ -186,6 +229,173 @@ describe("TabBar", () => {
       slots: { default: () => [tab("a")] },
     });
     expect(wrapper.find("[data-slot='tab-bar']").attributes("data-density")).toBe("regular");
+  });
+
+  it("runs tab actions and forwards empty-area double clicks", async () => {
+    const onNewTab = vi.fn();
+    const onToggleMaximize = vi.fn();
+    const onEmptyDoubleClick = vi.fn();
+    const wrapper = mount({
+      components: { TabBar, Tab, TooltipProvider },
+      setup() {
+        return { onEmptyDoubleClick, onNewTab, onToggleMaximize };
+      },
+      template: `
+        <TooltipProvider>
+          <TabBar
+            label="Pane tabs"
+            value="a"
+            :on-value-change="() => {}"
+            :on-new-tab="onNewTab"
+            :on-toggle-maximize="onToggleMaximize"
+            :on-empty-double-click="onEmptyDoubleClick"
+          >
+            <Tab value="a" title="Alpha" source="app" />
+            <Tab value="b" title="Beta" source="app" />
+          </TabBar>
+        </TooltipProvider>
+      `,
+    });
+    await nextTick();
+    await wrapper.get('[aria-label="New tab"]').trigger("click");
+    await wrapper.get('[aria-label="Maximize"]').trigger("click");
+    expect(onNewTab).toHaveBeenCalledOnce();
+    expect(onToggleMaximize).toHaveBeenCalledOnce();
+
+    await wrapper.get("[data-slot=tab-bar]").trigger("dblclick");
+    expect(onEmptyDoubleClick).toHaveBeenCalledOnce();
+    await wrapper.get("[data-slot=tab]").trigger("dblclick");
+    expect(onEmptyDoubleClick).toHaveBeenCalledOnce();
+  });
+
+  it("positions the drop line for own, merged, hidden and empty bars", async () => {
+    const LineHost = defineComponent({
+      components: { TabBar, Tab, TooltipProvider },
+      props: {
+        insertAt: { type: Number as PropType<number | null>, default: 0 },
+        mergedInsertAt: { type: Number as PropType<number | null>, default: null },
+      },
+      template: `
+        <TooltipProvider>
+          <TabBar
+            label="Pane tabs"
+            value="a"
+            :on-value-change="() => {}"
+            :insert-at="insertAt"
+            :merged-insert-at="mergedInsertAt"
+          >
+            <Tab value="a" title="Alpha" source="app" />
+            <Tab value="b" title="Beta" source="app" />
+            <template #merged><Tab value="m" title="Merged" source="app" /></template>
+            <template #squeezed>
+              <Tab value="s" title="Squeezed" source="app" :squeezed="true" />
+            </template>
+          </TabBar>
+        </TooltipProvider>
+      `,
+    });
+    const wrapper = mount(LineHost);
+    await nextTick();
+    const area = wrapper.get("[data-slot=tab-bar-tabs]").element as HTMLElement;
+    Object.defineProperty(area, "scrollLeft", { configurable: true, value: 10 });
+    Object.defineProperty(area, "clientWidth", { configurable: true, value: 1000 });
+    const tabs = wrapper.findAll("[data-slot=tab]").map((item) => item.element as HTMLElement);
+    const setMetrics = (element: HTMLElement, left: number, width: number) => {
+      Object.defineProperty(element, "offsetLeft", { configurable: true, value: left });
+      Object.defineProperty(element, "offsetWidth", { configurable: true, value: width });
+    };
+    setMetrics(tabs[0]!, 100, 60);
+    setMetrics(tabs[1]!, 200, 80);
+    setMetrics(tabs[2]!, 300, 70);
+    setMetrics(tabs[3]!, 400, 50);
+    expect(
+      tabs.map((element) => [
+        element.getAttribute("data-tab-value"),
+        element.hasAttribute("data-merged"),
+        element.hasAttribute("data-squeezed"),
+      ]),
+    ).toEqual([
+      ["a", false, false],
+      ["b", false, false],
+      ["m", true, false],
+      ["s", false, true],
+    ]);
+    expect(tabs.map((element) => element.offsetLeft)).toEqual([100, 200, 300, 400]);
+
+    await wrapper.setProps({ insertAt: 1 });
+    expect(wrapper.getComponent(TabBar).props("insertAt")).toBe(1);
+    expect(
+      [...area.querySelectorAll<HTMLElement>("[data-slot=tab]")].map((element) => ({
+        left: element.offsetLeft,
+        merged: element.hasAttribute("data-merged"),
+      })),
+    ).toEqual([
+      { left: 100, merged: false },
+      { left: 200, merged: false },
+      { left: 300, merged: true },
+      { left: 400, merged: false },
+    ]);
+    expect(
+      [...area.querySelectorAll<HTMLElement>("[data-slot=tab]")]
+        .filter((slot) => slot.dataset.squeezed === undefined && slot.style.display !== "none")
+        .filter((slot) => (slot.dataset.merged !== undefined) === false)
+        .map((slot) => slot.dataset.tabValue),
+    ).toEqual(["a", "b"]);
+    expect(wrapper.get("[data-slot=tab-drop-line]").attributes("style")).toBe("left: 203px;");
+
+    await wrapper.setProps({ insertAt: 2 });
+    expect(wrapper.get("[data-slot=tab-drop-line]").attributes("style")).toBe("left: 284px;");
+
+    await wrapper.setProps({ mergedInsertAt: 0, insertAt: null });
+    expect(wrapper.get("[data-slot=tab-drop-line]").attributes("style")).toBe("left: 303px;");
+    await wrapper.setProps({ mergedInsertAt: 2 });
+    expect(wrapper.get("[data-slot=tab-drop-line]").attributes("style")).toBe("left: 374px;");
+
+    await wrapper.setProps({ mergedInsertAt: null });
+    expect(wrapper.find("[data-slot=tab-drop-line]").exists()).toBe(false);
+  });
+
+  it("places a merged-only drop after the last own tab, or at the start when empty", async () => {
+    const DropHost = defineComponent({
+      components: { TabBar, Tab, TooltipProvider },
+      props: {
+        mergedInsertAt: { type: Number, default: 0 },
+        withTabs: { type: Boolean, default: true },
+      },
+      template: `
+        <TooltipProvider>
+          <TabBar
+            label="Pane tabs"
+            value="a"
+            :on-value-change="() => {}"
+            :merged-insert-at="mergedInsertAt"
+          >
+            <template v-if="withTabs">
+              <Tab value="a" title="Alpha" source="app" />
+              <Tab value="b" title="Beta" source="app" />
+            </template>
+          </TabBar>
+        </TooltipProvider>
+      `,
+    });
+    const withOwn = mount(DropHost, { props: { mergedInsertAt: 0 } });
+    await nextTick();
+    Object.defineProperty(withOwn.get("[data-slot=tab-bar-tabs]").element, "clientWidth", {
+      configurable: true,
+      value: 1000,
+    });
+    const ownTabs = withOwn.findAll("[data-slot=tab]").map((item) => item.element as HTMLElement);
+    Object.defineProperty(ownTabs[1]!, "offsetLeft", { configurable: true, value: 180 });
+    Object.defineProperty(ownTabs[1]!, "offsetWidth", { configurable: true, value: 60 });
+    await withOwn.setProps({ mergedInsertAt: 1 });
+    await nextTick();
+    expect(withOwn.get("[data-slot=tab-drop-line]").attributes("style")).toBe("left: 254px;");
+
+    const empty = mount(DropHost, { props: { mergedInsertAt: 0, withTabs: false } });
+    await nextTick();
+    expect(empty.get("[data-slot=tab-drop-line]").attributes("style")).toBe("left: 8px;");
+    withOwn.unmount();
+    empty.unmount();
   });
 });
 

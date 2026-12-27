@@ -8,7 +8,7 @@ export default defineConfig({
     {
       source: {
         entry: {
-          index: ["./src/**", "!./src/**/*.test.ts", "!./src/**/*.css"],
+          index: ["./src/**", "!./src/**/*.test.ts", "!./src/test/**", "!./src/**/*.css"],
         },
       },
       format: "esm",

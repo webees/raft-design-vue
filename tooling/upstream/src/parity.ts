@@ -41,37 +41,42 @@ if (existsSync(localComponents)) {
     if (!dirent.isDirectory()) continue;
     if (!(dirent.name in manifest.components)) missingFromManifest.push(dirent.name);
   }
+  missingFromManifest.sort();
 }
 
 if (args.write === true) {
+  const components = Object.fromEntries(
+    entries
+      .map(([name, entry]): [string, ComponentEntry] => {
+        const hasLocal = existsSync(join(localComponents, name, "index.ts"));
+        if (entry.status === "not-applicable") return [name, entry];
+        return [
+          name,
+          {
+            ...entry,
+            status: hasLocal ? "ported" : "planned",
+            ...(hasLocal ? { localPath: `packages/ui/src/components/${name}` } : {}),
+          },
+        ];
+      })
+      .concat(
+        missingFromManifest.map((name) => [
+          name,
+          {
+            status: "ported",
+            upstreamPath: `packages/ui/src/components/${name}`,
+            localPath: `packages/ui/src/components/${name}`,
+          } satisfies ComponentEntry,
+        ]),
+      ),
+  );
   const next: ComponentManifest = {
     ...manifest,
-    generatedAt: new Date().toISOString(),
-    components: Object.fromEntries(
-      entries
-        .map(([name, entry]): [string, ComponentEntry] => {
-          const hasLocal = existsSync(join(localComponents, name, "index.ts"));
-          if (entry.status === "not-applicable") return [name, entry];
-          return [
-            name,
-            {
-              ...entry,
-              status: hasLocal ? "ported" : "planned",
-              ...(hasLocal ? { localPath: `packages/ui/src/components/${name}` } : {}),
-            },
-          ];
-        })
-        .concat(
-          missingFromManifest.map((name) => [
-            name,
-            {
-              status: "ported",
-              upstreamPath: `packages/ui/src/components/${name}`,
-              localPath: `packages/ui/src/components/${name}`,
-            } satisfies ComponentEntry,
-          ]),
-        ),
-    ),
+    generatedAt:
+      JSON.stringify(components) === JSON.stringify(manifest.components)
+        ? manifest.generatedAt
+        : new Date().toISOString(),
+    components,
   };
   await writeJson(MANIFEST_PATH, next);
 }

@@ -62,7 +62,7 @@ const styles = computed(() =>
 );
 const footerClass = computed(() => styles.value.footer({ className: attrs.class as string }));
 const actionsClass = computed(() => styles.value.footerActions());
-const { rowRef, stacked } = useStackedActions<HTMLElement>({ inParent: hasStart.value });
+const { rowRef, stacked } = useStackedActions<HTMLElement>({ inParent: hasStart });
 
 /** A footer link becomes the sheet's full-width Button at the end of the body. */
 const startNode = computed(() => {

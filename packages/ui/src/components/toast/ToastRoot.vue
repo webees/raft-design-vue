@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ToastRoot, useToastManager } from "reka-ui";
+import { ToastRoot, useToastManager, type ToastObject as RekaToastObject } from "reka-ui";
 
 import { usePresenceStyle } from "../../lib/presence-style";
 import { toast as toastStyles } from "./toast.recipe";
@@ -35,6 +35,7 @@ const attrs = useAttrs();
 const config = inject(TOAST_PROVIDER_CONFIG_KEY, null);
 const viewportPlacement = inject(TOAST_PLACEMENT_KEY, null);
 const manager = useToastManager();
+const rekaToast = computed(() => props.toast as unknown as RekaToastObject);
 
 const intent = computed<ToastIntent>(() => {
   const value = props.toast.data?.intent;
@@ -72,7 +73,7 @@ watch(
   <ToastRoot
     ref="root"
     v-bind="attrs"
-    :toast="toast"
+    :toast="rekaToast"
     :swipe-direction="swipeDirection ?? getSwipeDirection(placement)"
     :data-slot="(attrs['data-slot'] as string | undefined) ?? 'toast'"
     :data-toast-type="(attrs['data-toast-type'] as string | undefined) ?? intent"

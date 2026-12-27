@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { PopoverRoot } from "reka-ui";
 
+import { isElement } from "../../lib/owner-window";
 import { COACH_MARK_KEY, type CoachMarkContext } from "./coach-mark-context";
 import { startCoachMarkStop } from "./coach-mark-stop";
 
@@ -26,7 +27,7 @@ let ignoredDismiss = false;
 
 function anchorElement(anchor: Element | { value: Element | null } | null | undefined) {
   if (!anchor) return null;
-  if (typeof Node !== "undefined" && anchor instanceof Node) return anchor as Element;
+  if (isElement(anchor)) return anchor;
   return "value" in anchor ? anchor.value : anchor;
 }
 

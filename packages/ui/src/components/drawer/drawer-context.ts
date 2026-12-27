@@ -42,5 +42,6 @@ export function useDrawerRecipe() {
 
 /** The attrs/config/recipe triple every drawer sub-part needs. */
 export function useDrawerPart() {
-  return { attrs: useAttrs(), config: useDrawerConfig(), recipe: useDrawerRecipe() };
+  const attrs: Record<string, unknown> = useAttrs();
+  return { attrs, config: useDrawerConfig(), recipe: useDrawerRecipe() };
 }

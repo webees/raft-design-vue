@@ -9,6 +9,7 @@ import {
 } from "vue";
 
 import { toElement } from "./dom";
+import { ownerWindow } from "./owner-window";
 import {
   findPopupAnchor,
   resolvePopupAnchor,
@@ -42,7 +43,7 @@ const asElement = (anchor: Element | PopupVirtualAnchor | null | undefined) =>
 const isOpen = (positioner: Element) =>
   positioner.hasAttribute("data-open") ||
   positioner.getAttribute("data-state") === "open" ||
-  (positioner.ownerDocument.defaultView ?? window).getComputedStyle(positioner).display !== "none";
+  ownerWindow(positioner).getComputedStyle(positioner).display !== "none";
 
 const hasRealViewport = (positioner: Element) => {
   const doc = positioner.ownerDocument.documentElement;
@@ -152,35 +153,44 @@ export function usePopupAnchorDismiss(
         const resolved = explicit ?? findPopupAnchor(element) ?? tracked;
         const context = contextElementOf(resolved as PopupVirtualAnchor | null);
         if (context?.isConnected) tracked = context;
+        const trackedElement = tracked as Element | null;
+        if (trackedElement && !trackedElement.isConnected) {
+          finish();
+          return;
+        }
 
         const hidden =
           !panning && hasRealViewport(element) ? anchorHidden(element, resolved, tracked) : false;
         element.toggleAttribute("data-anchor-hidden", hidden);
 
         if (!hasRealViewport(element) || !hidden) return;
-        const trackedElement = tracked as Element | null;
-        if (trackedElement && !trackedElement.isConnected) {
-          finish();
-          return;
-        }
         const virtual = explicit !== null && !asElement(explicit);
         if (virtual) return;
         if (mode === "close-on-hidden" || anchorGone(resolved, trackedElement)) {
           finish();
         }
       };
-      const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(check);
+      const resize =
+        typeof win.ResizeObserver === "function" ? new win.ResizeObserver(check) : null;
       const resolved = resolvePopupAnchor(rawAnchor) ?? tracked;
       const anchorElement = resolved ? asElement(resolved) : null;
       const context = resolved && !anchorElement ? contextElementOf(resolved) : null;
       if (resize && anchorElement) resize.observe(anchorElement);
       if (resize && context) resize.observe(context);
-      const mutations = new MutationObserver(() => {
-        tracked = asElement(resolvePopupAnchor(rawAnchor)) ?? findPopupAnchor(element) ?? tracked;
-        check();
+      const mutations =
+        typeof win.MutationObserver === "function"
+          ? new win.MutationObserver(() => {
+              tracked =
+                asElement(resolvePopupAnchor(rawAnchor)) ?? findPopupAnchor(element) ?? tracked;
+              check();
+            })
+          : null;
+      mutations?.observe(doc.documentElement, {
+        attributes: true,
+        childList: true,
+        subtree: true,
       });
-      mutations.observe(doc.documentElement, { attributes: true, childList: true, subtree: true });
-      mutations.observe(element, {
+      mutations?.observe(element, {
         attributes: true,
         attributeFilter: ["data-anchor-hidden", "data-open", "data-state", "data-side", "style"],
       });
@@ -195,7 +205,13 @@ export function usePopupAnchorDismiss(
         else close();
       };
       popupWindow.addEventListener("blur", onBlur);
-      const timer = setTimeout(() => requestAnimationFrame(check), 0);
+      let frame = 0;
+      const timer = win.setTimeout(() => {
+        frame = win.requestAnimationFrame(() => {
+          frame = 0;
+          check();
+        });
+      }, 0);
       const stopPan = watchVisualViewportPan(win, (panned) => {
         panning = panned;
         check();
@@ -204,8 +220,9 @@ export function usePopupAnchorDismiss(
       onCleanup(() => {
         stopPan();
         resize?.disconnect();
-        mutations.disconnect();
-        clearTimeout(timer);
+        mutations?.disconnect();
+        win.clearTimeout(timer);
+        if (frame) win.cancelAnimationFrame(frame);
         win.removeEventListener("scroll", check, true);
         win.removeEventListener("resize", check);
         popupWindow.removeEventListener("blur", onBlur);
@@ -217,5 +234,3 @@ export function usePopupAnchorDismiss(
 
   return setPositioner;
 }
-
-const ownerWindow = (element: Element) => element.ownerDocument.defaultView ?? window;

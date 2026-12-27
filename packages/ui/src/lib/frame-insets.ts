@@ -19,8 +19,8 @@ import {
   visualViewportShift,
   type PopupAnchor,
 } from "./popup-boundary";
-import { ownerDocument, ownerWindow } from "./owner-window";
-import { usePortalContainer } from "./portal-container";
+import { isElement, ownerDocument, ownerWindow } from "./owner-window";
+import { usePortalContainerRef } from "./portal-container";
 
 /**
  * The parts of the screen a host shell keeps for itself: the window's own
@@ -448,9 +448,9 @@ export interface PopupPositionerProps {
 
 /** Reads the element a template ref points at, whether it is an element or a component. */
 export function elementOf(value: Element | ComponentPublicInstance | null): Element | null {
-  if (value instanceof Element) return value;
+  if (isElement(value)) return value;
   const element = (value as ComponentPublicInstance | null)?.$el;
-  return element instanceof Element ? element : null;
+  return isElement(element) ? element : null;
 }
 
 function usePopupCollision(
@@ -461,7 +461,7 @@ function usePopupCollision(
   gap: number = POPUP_FRAME_GAP,
   anchor?: MaybeRefOrGetter<PopupAnchor | undefined>,
 ): PopupCollision {
-  const provided = usePortalContainer();
+  const provided = usePortalContainerRef();
   const frameContainer = () => toValue(container) ?? provided.value ?? undefined;
   const insets = useFrameInsets(frameContainer);
   const sheet = usePopupSheet();

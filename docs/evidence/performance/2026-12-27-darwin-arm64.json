@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-27T08:41:24Z",
+  "host": {
+    "os": "Darwin 27.4.0",
+    "architecture": "arm64",
+    "bun": "1.4.4"
+  },
+  "benchmark": {
+    "measuredAt": "2026-12-27T02:39:45.337Z",
+    "kind": "raft-performance-benchmark",
+    "environment": {
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+      "language": "en-US",
+      "hardwareConcurrency": 18,
+      "deviceMemory": 32,
+      "viewport": {
+        "width": 414,
+        "height": 896
+      },
+      "devicePixelRatio": 1
+    },
+    "metrics": [
+      {
+        "rows": 1000,
+        "mountP50Ms": 16.4,
+        "mountP95Ms": 16.8,
+        "scrollP50Ms": 1.1,
+        "scrollP95Ms": 1.2,
+        "rendersPerScroll": 38.03,
+        "peakDomRows": 54,
+        "droppedFrameRatio": 0,
+        "heapDeltaBytes": 1076636
+      },
+      {
+        "rows": 10000,
+        "mountP50Ms": 15.7,
+        "mountP95Ms": 16.8,
+        "scrollP50Ms": 0.7,
+        "scrollP95Ms": 0.8,
+        "rendersPerScroll": 17.93,
+        "peakDomRows": 18,
+        "droppedFrameRatio": 0,
+        "heapDeltaBytes": 245832
+      },
+      {
+        "rows": 100000,
+        "mountP50Ms": 15.7,
+        "mountP95Ms": 19.5,
+        "scrollP50Ms": 0.7,
+        "scrollP95Ms": 0.8,
+        "rendersPerScroll": 17.93,
+        "peakDomRows": 18,
+        "droppedFrameRatio": 0,
+        "heapDeltaBytes": 18912
+      }
+    ],
+    "peakDomRows": 54,
+    "longTaskSupport": true,
+    "longTasks": {
+      "count": 0,
+      "maxMs": 0
+    },
+    "heap": {
+      "source": "CDP Runtime.getHeapUsage after HeapProfiler.collectGarbage",
+      "beforeBytes": 4296380,
+      "totalBeforeBytes": 5259264,
+      "afterBytes": 5661652,
+      "totalAfterBytes": 6307840,
+      "deltaBytes": 1365272
+    },
+    "budgets": {
+      "mountP95Ms": 500,
+      "scrollP95Ms": 100,
+      "domRows": 160
+    }
+  },
+  "build": {
+    "command": "bun run build",
+    "exitCode": 0,
+    "wallSeconds": 9.92,
+    "userSeconds": 21.12,
+    "systemSeconds": 3.22,
+    "note": "Measured on a warm workspace with the modular ESM build; dependency installation and browser download are excluded."
+  }
+}

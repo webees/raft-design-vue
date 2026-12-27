@@ -11,16 +11,16 @@ audit notes.
 |               |                                            |
 | ------------- | ------------------------------------------ |
 | Repository    | `botiverse/raft-design`                    |
-| Commit        | `61476ba9ecef079d3ba1a47956a5465dac3f6f0a` |
-| Synced inputs | 219 files (`tooling/upstream/upstream.lock.json`) |
+| Commit        | `828a97be86d57979b11c7499ac4893d2f4192d21` |
+| Synced inputs | 221 files (`tooling/upstream/upstream.lock.json`) |
 
 ## Covered surface
 
 | Check                                   | Result                                    |
 | --------------------------------------- | ----------------------------------------- |
-| Upstream component directories ported   | 116 / 116 (100%, 0 planned)               |
-| Upstream public types exported          | 1116 / 1116                               |
-| Ported `index.ts` entry points          | 116 / 116                                 |
+| Upstream component directories ported   | 118 / 118 (100%, 0 planned)               |
+| Upstream public types exported          | 1142 / 1142                               |
+| Ported `index.ts` entry points          | 118 / 118                                 |
 | Planned upstream components             | none                                      |
 | Untracked local component folders       | 0                                         |
 | Recipe slots missing vs upstream        | 0                                         |
@@ -36,10 +36,12 @@ bun run verify
 Order: `check:parity → check:audit → check:behavior → check:recipes →
 check:docs-links → check:static → check:lockfile → check:audit-state → lint →
 typecheck → check:api → check:props → test:tooling → test → test:browser →
-build → check:tree-shaking → check:consumer-ssr → check:consumer-types`.
+check:visual → build → measure:docs-first-paint → check:tree-shaking →
+check:consumer-ssr → check:consumer-types → check:package-consumer`.
 
 `check:parity` and `check:audit` enforce the stable component surface above.
-Test counts, coverage and source-line totals depend on the current working tree
+`test:coverage` enforces 90% statements, 85% branches, 90% functions and 90%
+lines. Test counts and source-line totals depend on the current working tree
 and are intentionally not duplicated here. Delivery budgets are enforced by
 `check:tree-shaking` and recorded below; re-measure other figures after changes:
 
@@ -56,19 +58,39 @@ bun run build
 du -sk packages/ui/dist apps/docs/dist
 ```
 
+### Visual parity
+
+`check:visual` renders the 19 locked upstream `vcase` component compositions in
+both light and dark themes (38 screenshots), using the manifest's compact
+viewport and touch pointer. It rebuilds the isolated fixture app with Rsbuild,
+waits for the locked fonts and layout, and compares pixels with the upstream
+Chromium goldens for the exact locked commit. Each screenshot must stay within 0.5% of
+changed pixels (channel tolerance 24) and 2 px of differing bounds.
+
+The goldens live under the ignored upstream snapshot. Run `bun run fetch:upstream`
+before this check; CI and the release workflow do that before `bun run verify`.
+The script also validates that the local fixture list exactly matches the
+locked `vcase.manifest.json`, so an upstream case cannot be added or removed
+silently.
+
 ### Delivery budgets
 
 The release review records these ceilings so size growth stays visible:
 
-| Artifact                         | Recorded 2026-12-26             | Ceiling              |
+| Artifact                         | Recorded 2026-12-27             | Ceiling              |
 | -------------------------------- | -------------------------------- | -------------------- |
-| Library ESM (all exports)         | 1,116.5 kB raw / 269.1 kB gzip   | 420 kB gzip          |
-| Published `styles.css`           | 428.6 kB raw / 64.9 kB gzip      | 80 kB gzip           |
-| Docs build total                 | 4,617.4 kB raw / 1,599.3 kB gzip | 1,800 kB gzip        |
-| Docs entry JS + CSS (first paint)| 1,110.1 kB JS / 73.1 kB CSS gzip | 1,300 kB gzip combined |
+| Library ESM (all exports)         | 1,125.3 kB raw / 271.4 kB gzip   | 420 kB gzip          |
+| Published `styles.css`           | 435.1 kB raw / 65.6 kB gzip      | 80 kB gzip           |
+| Docs build total                 | 4,652.5 kB raw / 1,608.4 kB gzip | 1,800 kB gzip        |
+| Docs entry JS + CSS (first paint)| 1,118.5 kB JS / 73.8 kB CSS gzip | 1,300 kB gzip combined |
+| Docs first paint (local Chromium)| FCP p50 164 ms / LCP p50 164 ms   | Measure only          |
 
 The first-paint entry is the `lib-vue`, route and stylesheet assets referenced
 by `apps/docs/dist/index.html`; fonts remain deferred.
+First-paint timing is recorded separately in
+`docs/evidence/performance/2026-12-27-docs-first-paint.json` for three local
+Chromium 161 runs against uncompressed localhost HTTP on Darwin arm64. It is a
+machine-local observation rather than a portable hard ceiling.
 
 The library budget measures a production-minified independent Rsbuild consumer
 that imports every public export with runtime dependencies externalized.
@@ -83,7 +105,7 @@ Every component under `packages/ui/src/components` is checked on four axes:
 ```bash
 bun run tooling/upstream/src/audit.ts          # exports, data-slots, literal classes
 bun run tooling/upstream/src/audit-recipes.ts  # recipe class-string multisets
-bun run check:parity                           # 116/116 ported, 0 planned
+bun run check:parity                           # 118/118 ported, 0 planned
 bun run check:api                              # upstream types resolvable
 ```
 

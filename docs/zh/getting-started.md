@@ -20,6 +20,10 @@ Safari/WebKit 作为补充证据。仅依赖 CDP 的指针与触摸用例会在�
 `bun run --cwd packages/ui test:browser:webkit`。键盘、焦点与 ARIA 行为遵循
 [上游可访问性规范](../../design/foundations/accessibility.md)，但不宣称完整
 符合 WCAG 或辅助技术认证。提交 issue 时请附浏览器、操作系统与辅助技术版本。
+同一浏览器测试还会用 axe-core 的 WCAG A/AA 规则扫描代表性组件与打开的上层界面
+（对话框、下拉菜单、选择列表、气泡卡片），并检查紧凑控件的 24px 指针目标；
+这些扫描是回归防线，不是可访问性认证。自动化证据、扫描边界与未验证项见
+[可访问性](./accessibility.md)。
 
 ## 安装
 
@@ -67,6 +71,9 @@ import { Button, Card, CardHeader, CardTitle } from "@webees/raft-design-vue";
 ```
 
 组件采用显式导入，不注册全局组件，任何打包器都能做 tree-shaking。
+
+右到左布局请在文档根元素设置 `dir="rtl"`，并给应用级 `ThemeProvider` 传入相同的
+`dir`，让 Reka 基础组件使用一致的键盘与弹层方向。
 
 ## 主题
 

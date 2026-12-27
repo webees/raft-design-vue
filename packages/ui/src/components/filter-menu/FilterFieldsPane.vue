@@ -247,7 +247,6 @@ defineExpose({ focus: () => searchRef.value?.focus() });
       :side="valuesSide"
       :side-offset="4"
       :align-offset="-4"
-      :arrow="false"
       :avoid-collisions="true"
       :initial-focus="
         open.by === 'hover'

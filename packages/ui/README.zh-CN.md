@@ -35,7 +35,7 @@ import { Button, Card, CardHeader, CardTitle } from "@webees/raft-design-vue";
 
 ## 内容
 
-- 116 个上游组件目录，1116 个导出类型
+- 118 个上游组件目录，1142 个导出类型
 - Tailwind v4 基础、十个主题、内置 Space Grotesk / Space Mono
 - Reka UI 原语，保留上游 recipe 字符串
 - 严格 TypeScript 声明，兼容 `skipLibCheck: false`

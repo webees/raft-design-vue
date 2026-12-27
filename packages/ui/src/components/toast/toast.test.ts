@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { defineComponent } from "vue";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import ToastProvider from "./ToastProvider.vue";
 import ToastDefaultItem from "./ToastDefaultItem.vue";
@@ -17,10 +17,13 @@ import ToastProgress from "./ToastProgress.vue";
 import {
   DEFAULT_TOAST_ACTION_TIMEOUT_MS,
   DEFAULT_TOAST_TIMEOUT_MS,
+  clearToastManagerTiming,
   createToastManager,
   defaultToastManager,
   resolveToastActionTimeout,
+  setToastManagerActionTimeout,
   toast,
+  toastCommands,
   useToastManager,
   type ToastData,
   type ToastObject,
@@ -63,6 +66,59 @@ describe("toast command api", () => {
 
   it("default manager is available for global commands", () => {
     expect(defaultToastManager).toBeTruthy();
+  });
+
+  it("maps command helpers onto manager options and action timing", () => {
+    const manager = createToastManager();
+    const add = vi.spyOn(manager, "add");
+    const close = vi.spyOn(manager, "close");
+    const commands = toastCommands(manager);
+    const label = h("span", [h("span", "Undo")]);
+
+    expect(commands.add({ title: "Ready" })).toEqual(expect.any(String));
+    expect(add).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        title: "Ready",
+        type: "background",
+        data: expect.objectContaining({ intent: "info", hasAction: false, hasIcon: true }),
+      }),
+    );
+
+    commands.success("Saved", { timeout: 0 });
+    expect(add).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        title: "Saved",
+        duration: 0,
+        data: expect.objectContaining({ intent: "success" }),
+      }),
+    );
+
+    commands.warning("Check");
+    expect(add).toHaveBeenLastCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ intent: "warning" }) }),
+    );
+
+    commands.error("Boom", { action: { label } });
+    expect(add).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: "foreground",
+        duration: DEFAULT_TOAST_ACTION_TIMEOUT_MS,
+        actionProps: expect.objectContaining({ label: "Undo", altText: "Undo" }),
+        data: expect.objectContaining({ intent: "error", hasAction: true }),
+      }),
+    );
+
+    setToastManagerActionTimeout(manager, 1234);
+    commands.error("Timed");
+    expect(add).toHaveBeenLastCalledWith(expect.objectContaining({ duration: 1234 }));
+    clearToastManagerTiming(manager);
+    commands.error("Defaulted");
+    expect(add).toHaveBeenLastCalledWith(
+      expect.objectContaining({ duration: DEFAULT_TOAST_ACTION_TIMEOUT_MS }),
+    );
+
+    commands.dismiss("toast-id");
+    expect(close).toHaveBeenCalledWith("toast-id");
   });
 });
 

@@ -25,6 +25,7 @@ const rootAttrs = computed(() => {
   return {
     ...rest,
     ...helperTextAttrs("SelectItemDescription", slots.default?.()),
+    "data-slot": (rest["data-slot"] as string | undefined) ?? "select-item-description",
     id: descriptionId.value,
     class: descriptionClass.value,
   };
@@ -32,10 +33,7 @@ const rootAttrs = computed(() => {
 </script>
 
 <template>
-  <span
-    v-bind="rootAttrs"
-    data-slot="select-item-description"
-  >
+  <span v-bind="rootAttrs">
     <HelperTextContent><slot /></HelperTextContent>
   </span>
 </template>

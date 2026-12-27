@@ -345,6 +345,32 @@ describe("PanelStack", () => {
     expect(pages()).toHaveLength(2);
   });
 
+  test("waits for the slide transition and ignores unrelated transitions and duplicate pops", async () => {
+    reducedMotion = false;
+    const wrapper = mountProfile(["skills", "review"]);
+    findButton("Back")?.click();
+    findButton("Back")?.click();
+    await nextTick();
+    expect(wrapper.emitted("stackChange")).toHaveLength(1);
+    const exiting = document.querySelector<HTMLElement>("[data-exiting]")!;
+    const child = document.createElement("span");
+    exiting.append(child);
+    child.dispatchEvent(
+      new TransitionEvent("transitionend", { propertyName: "translate", bubbles: true }),
+    );
+    expect(document.querySelector("[data-exiting]")).not.toBeNull();
+    exiting.dispatchEvent(
+      new TransitionEvent("transitionend", { propertyName: "opacity", bubbles: true }),
+    );
+    expect(document.querySelector("[data-exiting]")).not.toBeNull();
+    exiting.dispatchEvent(
+      new TransitionEvent("transitionend", { propertyName: "translate", bubbles: true }),
+    );
+    await nextTick();
+    expect(document.querySelector("[data-exiting]")).toBeNull();
+    wrapper.unmount();
+  });
+
   test("the stack round-trips through one URL value", () => {
     expect(formatPanelStack(["skills", "skill:review"])).toBe("skills/skill%3Areview");
     expect(parsePanelStack(formatPanelStack(["skills", "skill:review"]))).toEqual([

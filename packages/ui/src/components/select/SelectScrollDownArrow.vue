@@ -12,7 +12,7 @@ const arrowClass = computed(() => select().scrollArrow({ className: attrs.class 
 <template>
   <SelectScrollDownButton
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="select-scroll-down-arrow"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'select-scroll-down-arrow'"
     data-direction="down"
     :class="arrowClass"
   >

@@ -65,7 +65,68 @@ async function rightClickAt(x: number, y: number) {
   await settle();
 }
 
+type FinalFocus = boolean | HTMLElement | (() => boolean | HTMLElement | undefined);
+
+async function closeAndCaptureFocus(buildFinalFocus: (target: HTMLElement) => FinalFocus) {
+  const target = document.createElement("input");
+  target.setAttribute("aria-label", "Final focus target");
+  document.body.append(target);
+
+  mountRoot(() =>
+    h(
+      ContextMenu,
+      {},
+      {
+        default: () => [
+          h(
+            ContextMenuTrigger,
+            { asChild: true, "data-testid": "area" },
+            {
+              default: () =>
+                h("button", { type: "button", style: "position:fixed;inset:0" }, "Area"),
+            },
+          ),
+          h(
+            ContextMenuContent,
+            { "aria-label": "Actions", finalFocus: buildFinalFocus(target) },
+            { default: () => h(ContextMenuItem, {}, { default: () => "Rename" }) },
+          ),
+        ],
+      },
+    ),
+  );
+  await settle();
+  const trigger = document.body.querySelector<HTMLButtonElement>("button")!;
+  trigger.focus();
+  await rightClickAt(20, 20);
+  await userEvent.keyboard("{Escape}");
+  await settle();
+
+  const active = document.activeElement;
+  for (const wrapper of mounted.splice(0)) wrapper.unmount();
+  document.body.replaceChildren();
+  return { active, target, trigger };
+}
+
 describe("ContextMenu browser behavior", () => {
+  it("returns focus to the trigger by default when closing", async () => {
+    const { active, trigger } = await closeAndCaptureFocus(() => true);
+    expect(active).toBe(trigger);
+  });
+
+  it("can leave focus where it is on close", async () => {
+    const { active, trigger } = await closeAndCaptureFocus(() => false);
+    expect(active).not.toBe(trigger);
+  });
+
+  it("can move final focus to an element or a lazy target", async () => {
+    const direct = await closeAndCaptureFocus((target) => target);
+    expect(direct.active).toBe(direct.target);
+
+    const lazy = await closeAndCaptureFocus((target) => () => target);
+    expect(lazy.active).toBe(lazy.target);
+  });
+
   it("caps a long menu to the viewport and keeps a pinned footer below the scrolling list", async () => {
     const names = Array.from({ length: 40 }, (_, index) => `Section ${index + 1}`);
     mountRoot(() =>

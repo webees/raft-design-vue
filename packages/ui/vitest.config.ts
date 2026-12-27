@@ -18,10 +18,10 @@ export default defineConfig({
     css: false,
     coverage: {
       thresholds: {
-        statements: 75,
-        branches: 60,
-        functions: 74,
-        lines: 77,
+        statements: 90,
+        branches: 85,
+        functions: 90,
+        lines: 90,
       },
     },
   },

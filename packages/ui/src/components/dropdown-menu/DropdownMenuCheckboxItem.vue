@@ -40,7 +40,9 @@ function onUpdate(value: boolean | "indeterminate") {
     :model-value="props.modelValue"
     :disabled="props.disabled"
     :text-value="props.textValue"
-    data-slot="dropdown-menu-checkbox-item"
+    :data-slot="
+      (itemAttrs['data-slot'] as string | undefined) ?? 'dropdown-menu-checkbox-item'
+    "
     :class="itemClass"
     @update:model-value="onUpdate"
   >

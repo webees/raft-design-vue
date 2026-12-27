@@ -5,7 +5,7 @@ import DialogBody from "./DialogBody.vue";
 import DialogClose from "./DialogClose.vue";
 import { DialogPortal } from "./DialogPortal";
 import DialogContent from "./DialogContent.vue";
-import { DialogDescription, DialogFooterActions } from "./parts";
+import { DialogDescription, DialogFooterActions, DialogFooterNote } from "./parts";
 import DialogFooter from "./DialogFooter.vue";
 import DialogHeader from "./DialogHeader.vue";
 import DialogSheetContent from "./DialogSheetContent.vue";
@@ -21,6 +21,7 @@ const components = {
   DialogDescription,
   DialogFooter,
   DialogFooterActions,
+  DialogFooterNote,
   DialogHeader,
   DialogSheetContent,
   DialogTitle,
@@ -132,6 +133,52 @@ describe("Dialog", () => {
       true,
     );
     wrapper.unmount();
+  });
+
+  it("promotes a populated footer note and keeps empty notes as actions", async () => {
+    const wrapper = mount(
+      {
+        components,
+        template: `
+          <Dialog default-open>
+            <DialogContent>
+              <DialogTitle>Footer notes</DialogTitle>
+              <DialogFooter>
+                <DialogFooterNote>Helper text</DialogFooterNote>
+                <DialogFooterNote />
+                <Button>Save</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        `,
+      },
+      { attachTo: document.body },
+    );
+    await nextTick();
+    await nextTick();
+    const footer = document.body.querySelector<HTMLElement>("[data-slot=dialog-footer]")!;
+    expect(footer.querySelector("[data-slot=dialog-footer-note]")?.textContent).toBe("Helper text");
+    expect(footer.querySelectorAll("[data-slot=dialog-footer-actions] button")).toHaveLength(1);
+    wrapper.unmount();
+
+    const noStart = mount({
+      components,
+      template: `
+        <Dialog default-open>
+          <DialogContent>
+            <DialogTitle>Empty note</DialogTitle>
+            <DialogFooter>
+              <DialogFooterNote />
+              <Button>Save</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      `,
+    });
+    await nextTick();
+    await nextTick();
+    expect(document.body.querySelector("[data-slot=dialog-footer]")).not.toBeNull();
+    noStart.unmount();
   });
 
   it("forwards overlay props from the overlay object", async () => {

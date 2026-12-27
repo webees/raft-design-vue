@@ -17,7 +17,12 @@ function focusElement(event: Event, target: boolean | HTMLElement | undefined) {
     event.preventDefault();
   } else if (isHTMLElement(target)) {
     event.preventDefault();
+    const ownerDocument = target.ownerDocument;
+    const previous = ownerDocument.activeElement;
     target.focus();
+    ownerDocument.defaultView?.queueMicrotask(() => {
+      if (target.isConnected && ownerDocument.activeElement === previous) target.focus();
+    });
   }
 }
 

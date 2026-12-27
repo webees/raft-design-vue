@@ -144,6 +144,61 @@ describe("Composer", () => {
     wrapper.unmount();
   });
 
+  it("pages in both directions, handles missing motion queries and custom slot content", async () => {
+    const wrapper = mount(ComposerAttachmentsScrollArea, {
+      attachTo: document.body,
+      props: { class: "custom-scroll-root" },
+      attrs: { "data-testid": "scroll-root" },
+      slots: {
+        default: () => "report.pdf",
+        prev: () => "Prev",
+        next: () => "Next",
+      },
+    });
+    wrapper.findComponent(ScrollArea).vm.$emit("edge-change", {
+      top: true,
+      bottom: true,
+      left: true,
+      right: false,
+    });
+    await nextTick();
+    expect(wrapper.attributes("data-testid")).toBe("scroll-root");
+    expect(wrapper.classes()).toContain("custom-scroll-root");
+    const next = wrapper.find('button[aria-label="Scroll attachments right"]');
+    expect(next.text()).toBe("Next");
+
+    const node = wrapper.find('[data-slot="composer-attachments-viewport"]').element as HTMLElement;
+    const ownerDocument = node.ownerDocument;
+    Object.defineProperty(node, "ownerDocument", {
+      configurable: true,
+      value: { defaultView: {} },
+    });
+    Object.defineProperty(node, "clientWidth", { configurable: true, value: 0 });
+    const scrollTo = vi.fn();
+    Object.defineProperty(node, "scrollTo", { configurable: true, value: scrollTo });
+    await next.trigger("click");
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    Object.defineProperty(node, "clientWidth", { configurable: true, value: 120 });
+    Object.defineProperty(node, "scrollLeft", { configurable: true, writable: true, value: 130 });
+    await next.trigger("click");
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 240, behavior: "smooth" });
+
+    wrapper.findComponent(ScrollArea).vm.$emit("edge-change", {
+      top: true,
+      bottom: true,
+      left: false,
+      right: false,
+    });
+    await nextTick();
+    const prev = wrapper.find('button[aria-label="Scroll attachments left"]');
+    expect(prev.text()).toBe("Prev");
+    await prev.trigger("click");
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: "smooth" });
+    Object.defineProperty(node, "ownerDocument", { configurable: true, value: ownerDocument });
+    wrapper.unmount();
+  });
+
   it("detects a trigger, highlights items and selects one", async () => {
     const value = { current: "Hi @" };
     const suggestions = useComposerSuggestions({

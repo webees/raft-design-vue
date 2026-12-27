@@ -1,5 +1,5 @@
 import { type Component, type PropType, defineComponent, h, mergeProps } from "vue";
-import { usePortalContainer } from "./portal-container";
+import { usePortalContainerRef } from "./portal-container";
 
 interface OverlayPortalOptions {
   name: string;
@@ -22,7 +22,7 @@ export function createOverlayPortal({ name, portal, dataSlot, to }: OverlayPorta
       forceMount: { type: Boolean, default: undefined },
     },
     setup: (props, { attrs, slots }) => {
-      const provided = usePortalContainer();
+      const provided = usePortalContainerRef();
       return () => {
         const resolved = props.to !== undefined ? props.to : provided.value;
         return h(

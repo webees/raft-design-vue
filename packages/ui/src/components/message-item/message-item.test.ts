@@ -1,5 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import { TooltipProvider } from "reka-ui";
 
 import MessageItem from "./MessageItem.vue";
 import {
@@ -10,8 +11,10 @@ import {
 import {
   MessageItemBody,
   MessageItemSenderButton,
+  MessageItemToolbarButton,
   MessageItemTrailing,
 } from "./message-item-parts";
+import { provideInsideTooltipTrigger } from "../tooltip/tooltip-context";
 import { MessageReactionChip, MessageReactionCount } from "./message-reaction-parts";
 
 describe("MessageItem", () => {
@@ -96,6 +99,73 @@ describe("MessageItem", () => {
     const body = wrapper.get('[data-slot="message-item-body"]');
     expect(body.find("[data-trailing-line]").exists()).toBe(false);
     expect(body.attributes("data-trailing")).toBe("block");
+  });
+});
+
+describe("MessageItemToolbarButton", () => {
+  it("passes through type, state and data-slot overrides", () => {
+    const wrapper = mount(MessageItemToolbarButton, {
+      props: { active: true, class: "caller-button" },
+      attrs: {
+        type: "submit",
+        "data-active": "custom",
+        "data-slot": "custom-toolbar",
+      },
+      slots: { default: () => "Pin" },
+    });
+    expect(wrapper.attributes("type")).toBe("submit");
+    expect(wrapper.attributes("data-active")).toBe("custom");
+    expect(wrapper.attributes("data-slot")).toBe("custom-toolbar");
+    expect(wrapper.classes()).toContain("caller-button");
+  });
+
+  it("omits the tooltip for missing, false and empty labels", () => {
+    const cases = [{}, { tooltip: false }, { tooltip: "" }, { tooltip: [] }, { tooltip: null }];
+    for (const props of cases) {
+      const wrapper = mount(MessageItemToolbarButton, {
+        props,
+        slots: { default: () => "Action" },
+      });
+      expect(wrapper.attributes("data-slot")).toBe("message-item-toolbar-button");
+      expect(wrapper.attributes("data-active")).toBeUndefined();
+      expect(wrapper.attributes("type")).toBe("button");
+      wrapper.unmount();
+    }
+  });
+
+  it("wraps labelled buttons in a tooltip and skips nested triggers", () => {
+    const labelled = mount(
+      {
+        components: { TooltipProvider, MessageItemToolbarButton },
+        template: `
+          <TooltipProvider>
+            <MessageItemToolbarButton
+              aria-label="Fallback"
+              data-popup-open="yes"
+              tooltip="Copy message"
+              :shortcut="'⌘C'"
+            >
+              Copy
+            </MessageItemToolbarButton>
+          </TooltipProvider>
+        `,
+      },
+      { attachTo: document.body },
+    );
+    const trigger = labelled.get("[data-slot=message-item-toolbar-button]");
+    expect(trigger.attributes("data-popup-open")).toBe("yes");
+    expect(trigger.text()).toBe("Copy");
+    labelled.unmount();
+
+    const Nested = defineComponent({
+      setup() {
+        provideInsideTooltipTrigger();
+        return () => h(MessageItemToolbarButton, { tooltip: "Copy" }, { default: () => "Copy" });
+      },
+    });
+    const nested = mount(Nested);
+    expect(nested.attributes("data-slot")).toBe("message-item-toolbar-button");
+    nested.unmount();
   });
 });
 

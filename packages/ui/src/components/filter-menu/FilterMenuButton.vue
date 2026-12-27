@@ -86,7 +86,6 @@ watch(
       :anchor="context.buttonRef.value"
       align="start"
       :avoid-collisions="true"
-      :arrow="false"
       :initial-focus="initialFocus"
       :final-focus="finalFocus"
       :class="paneClass"

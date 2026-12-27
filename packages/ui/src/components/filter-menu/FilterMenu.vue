@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePhoneMedia } from "../../lib/phone-media";
-import { usePortalWindow } from "../../lib/portal-container";
+import { usePortalWindowRef } from "../../lib/portal-container";
 import {
   filterChosenOf,
   type FilterField,
@@ -17,7 +17,7 @@ import FilterSheet from "./FilterSheet.vue";
 defineOptions({ name: "RaftFilterMenu", inheritAttrs: false });
 
 const props = defineProps<FilterMenuProps>();
-const phone = usePhoneMedia(usePortalWindow());
+const phone = usePhoneMedia(usePortalWindowRef());
 const buttonRef = ref<HTMLElement | null>(null);
 const sheet = reactive<FilterMenuSheetState>({
   open: false,

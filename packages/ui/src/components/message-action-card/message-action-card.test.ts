@@ -6,10 +6,27 @@ import MessageActionCardCollapseTrigger from "./MessageActionCardCollapseTrigger
 import MessageActionCardContent from "./MessageActionCardContent.vue";
 import MessageActionCardStatus from "./MessageActionCardStatus.vue";
 import {
+  MessageActionCardActionsNote,
   MessageActionCardActions,
+  MessageActionCardCompletion,
+  MessageActionCardHeader,
+  MessageActionCardHeaderDescription,
   MessageActionCardHeaderIcon,
+  MessageActionCardHeaderMeta,
+  MessageActionCardHeaderStatus,
+  MessageActionCardHeaderTitle,
+  MessageActionCardHint,
+  MessageActionCardHintLabel,
   MessageActionCardNotice,
+  MessageActionCardProperty,
+  MessageActionCardPropertyLabel,
+  MessageActionCardPropertyValue,
+  MessageActionCardScope,
+  MessageActionCardScopeDescription,
+  MessageActionCardScopeList,
+  MessageActionCardScopeListLabel,
   MessageActionCardScopeListViewport,
+  MessageActionCardScopeName,
 } from "./message-action-card-parts";
 
 describe("MessageActionCard", () => {
@@ -74,5 +91,40 @@ describe("MessageActionCard", () => {
     expect(viewport.attributes("data-slot")).toBe("message-action-card-scope-list-viewport");
     expect(viewport.find("[data-slot=scroll-area-content]").classes()).toContain("stack-y-1.5");
     expect(status.classes()).toContain("before:bg-presence-busy");
+  });
+
+  it("renders every public part with its semantic slot and slotted content", () => {
+    const cases = [
+      [MessageActionCardHeader, "message-action-card-header", "div"],
+      [MessageActionCardHeaderIcon, "message-action-card-header-icon", "span"],
+      [MessageActionCardHeaderTitle, "message-action-card-header-title", "span"],
+      [MessageActionCardHeaderDescription, "message-action-card-header-description", "span"],
+      [MessageActionCardHeaderMeta, "message-action-card-header-meta", "span"],
+      [MessageActionCardHeaderStatus, "message-action-card-header-status", "span"],
+      [MessageActionCardProperty, "message-action-card-property", "div"],
+      [MessageActionCardPropertyLabel, "message-action-card-property-label", "dt"],
+      [MessageActionCardPropertyValue, "message-action-card-property-value", "dd"],
+      [MessageActionCardScope, "message-action-card-scope", "div"],
+      [MessageActionCardScopeName, "message-action-card-scope-name", "div"],
+      [MessageActionCardScopeDescription, "message-action-card-scope-description", "div"],
+      [MessageActionCardScopeList, "message-action-card-scope-list", "div"],
+      [MessageActionCardScopeListLabel, "message-action-card-scope-list-label", "div"],
+      [MessageActionCardHintLabel, "message-action-card-hint-label", "div"],
+      [MessageActionCardHint, "message-action-card-hint", "div"],
+      [MessageActionCardNotice, "message-action-card-notice", "div"],
+      [MessageActionCardCompletion, "message-action-card-completion", "div"],
+      [MessageActionCardActions, "message-action-card-actions", "div"],
+      [MessageActionCardActionsNote, "message-action-card-actions-note", "div"],
+      [MessageActionCardScopeListViewport, "message-action-card-scope-list-viewport", "div"],
+    ] as const;
+
+    for (const [component, slot, tag] of cases) {
+      const wrapper = mount(component, {
+        slots: { default: "<span>Content</span>" },
+      });
+      expect(wrapper.attributes("data-slot")).toBe(slot);
+      expect(wrapper.element.tagName.toLowerCase()).toBe(tag);
+      expect(wrapper.text()).toContain("Content");
+    }
   });
 });

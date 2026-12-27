@@ -17,9 +17,8 @@ const props = withDefaults(
 
 const attrs = useAttrs();
 const chrome = useSelectChrome();
-const textId = ref<string>();
 const descriptionId = ref<string>();
-provideSelectItemParts({ textId, descriptionId });
+provideSelectItemParts({ descriptionId });
 const itemClass = computed(() =>
   select({ chrome: chrome.value }).item({ className: attrs.class as string }),
 );
@@ -36,7 +35,6 @@ const emit = defineEmits<{ select: [event: Event] }>();
     :text-value="props.textValue"
     :as-child="props.asChild"
     :data-slot="(attrs['data-slot'] as string) ?? 'select-item'"
-    :aria-labelledby="textId"
     :aria-describedby="descriptionId"
     @select="emit('select', $event)"
   >

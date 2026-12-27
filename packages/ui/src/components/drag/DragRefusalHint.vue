@@ -5,7 +5,7 @@ import { dragPointer } from "./drag-lift";
 import type { FloatingDragProps } from "./floating-props";
 import { placeRefusalHint } from "./drag-refusal-hint";
 import { ownerDocument, ownerWindow } from "../../lib/owner-window";
-import { useOverlayPortalNode } from "../../lib/portal-container";
+import { useOverlayPortalNodeRef } from "../../lib/portal-container";
 
 defineOptions({ name: "RaftDragRefusalHint", inheritAttrs: false });
 
@@ -23,7 +23,7 @@ const props = withDefaults(
 
 const attrs = useAttrs();
 const engine = useDragEngine();
-const defaultPortal = useOverlayPortalNode();
+const defaultPortal = useOverlayPortalNodeRef();
 const body = typeof document === "undefined" ? null : document.body;
 const portalTarget = computed(() => {
   if (props.to !== undefined) return props.to ?? body ?? "body";

@@ -1,9 +1,11 @@
 import { onBeforeUnmount, toValue, watch, type MaybeRefOrGetter } from "vue";
 
-type OverflowEdge = "start" | "end" | "both";
+import { ownerWindow } from "./owner-window";
+
+export type OverflowEdge = "start" | "end" | "both";
 
 /** Which logical inline sides of a sideways scroller hide content. */
-function readOverflowEdge(el: HTMLElement): OverflowEdge | null {
+export function readOverflowEdge(el: HTMLElement): OverflowEdge | null {
   const max = el.scrollWidth - el.clientWidth;
   if (max <= 1) return null;
   const scrolled = Math.abs(el.scrollLeft);
@@ -12,7 +14,7 @@ function readOverflowEdge(el: HTMLElement): OverflowEdge | null {
   return start && end ? "both" : start ? "start" : end ? "end" : null;
 }
 
-export interface OverflowEdgesOptions {
+export interface UseOverflowEdgesOptions {
   enabled?: MaybeRefOrGetter<boolean>;
   wheel?: MaybeRefOrGetter<boolean>;
   onChange?: (el: HTMLElement) => void;
@@ -23,7 +25,7 @@ export function useOverflowEdges<E extends HTMLElement>({
   enabled = true,
   wheel = true,
   onChange,
-}: OverflowEdgesOptions = {}): (el: E | null) => void {
+}: UseOverflowEdgesOptions = {}): (el: E | null) => void {
   let current: E | null = null;
   let cleanup: (() => void) | undefined;
 
@@ -37,7 +39,13 @@ export function useOverflowEdges<E extends HTMLElement>({
       if (edge) el.setAttribute("data-overflow", edge);
       else el.removeAttribute("data-overflow");
     };
-    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateNow);
+    const view = ownerWindow(el);
+    const ResizeObserverConstructor = view.ResizeObserver;
+    const MutationObserverConstructor = view.MutationObserver;
+    const resize =
+      typeof ResizeObserverConstructor === "function"
+        ? new ResizeObserverConstructor(updateNow)
+        : null;
     const watchChildren = () => {
       if (!resize) return;
       resize.disconnect();
@@ -61,7 +69,9 @@ export function useOverflowEdges<E extends HTMLElement>({
     el.addEventListener("scroll", updateNow, { passive: true });
     if (toValue(wheel)) el.addEventListener("wheel", onWheel, { passive: false });
     const mutations =
-      typeof MutationObserver === "undefined" ? null : new MutationObserver(onContent);
+      typeof MutationObserverConstructor === "function"
+        ? new MutationObserverConstructor(onContent)
+        : null;
     mutations?.observe(el, {
       childList: true,
       subtree: true,

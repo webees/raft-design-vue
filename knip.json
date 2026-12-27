@@ -9,7 +9,9 @@
         "src/index.ts",
         "src/wip.ts",
         "src/fonts.css",
+        "visual/src/main.ts",
         "tests/ssr-consumer.ts",
+        "tests/package-consumer-smoke.mjs",
         "vitest.browser.config.ts"
       ]
     },

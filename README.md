@@ -27,9 +27,10 @@ instead of inventing a new visual language.
 ```bash
 bun install
 bunx playwright install chromium # add --with-deps on a minimal Linux runner
+bun run fetch:upstream # snapshot locked upstream fixtures and visual goldens
 bun run dev          # docs at http://localhost:3000
 bun run build        # tokens + library + docs
-bun run verify       # parity + docs + lint + types + unit/browser tests + build
+bun run verify       # parity + visual + docs + lint + types + browser tests + build
 ```
 
 Requirements for local development, CI verification and library builds:
@@ -91,8 +92,8 @@ the intentional differences list.
 
 ## Status
 
-Pre-release. `check:parity` reports **116 / 116** upstream component
-directories ported (0 planned), **1116 / 1116** public types
+Pre-release. `check:parity` reports **118 / 118** upstream component
+directories ported (0 planned), **1142 / 1142** public types
 exported, and zero missing recipe slots or class tokens. The audit method and
 re-measurement commands are in [`docs/en/parity.md`](./docs/en/parity.md).
 
@@ -104,6 +105,7 @@ re-measurement commands are in [`docs/en/parity.md`](./docs/en/parity.md).
 | [Architecture](./docs/en/architecture.md)               | [架构](./docs/zh/architecture.md)                       |
 | [Upstream sync](./docs/en/upstream-sync.md)             | [上游同步](./docs/zh/upstream-sync.md)                  |
 | [Parity baseline](./docs/en/parity.md)                  | [对齐基线](./docs/zh/parity.md)                         |
+| [Performance](./docs/en/performance.md)                    | [性能基线](./docs/zh/performance.md)                    |
 | [Contributing](./CONTRIBUTING.md)                       | [贡献指南](./docs/zh/contributing.md)                   |
 | [Code of Conduct](./CODE_OF_CONDUCT.md)                 | [行为准则](./docs/zh/code-of-conduct.md)                |
 | [Security](./SECURITY.md)                               | [安全策略](./docs/zh/security.md)                       |

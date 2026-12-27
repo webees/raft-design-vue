@@ -1,6 +1,6 @@
 import { defineComponent, h, Teleport, type HTMLAttributes, type PropType } from "vue";
 
-import { useOverlayPortalNode } from "../../lib/portal-container";
+import { useOverlayPortalNodeRef } from "../../lib/portal-container";
 import DropPlaceholder from "../drag/DropPlaceholder.vue";
 import { paneDropOverlay } from "./pane-drop-overlay.recipe";
 
@@ -81,7 +81,7 @@ export const PaneDropOverlay = defineComponent({
     messages: { type: Object as PropType<Partial<PaneDropOverlayMessages>>, default: undefined },
   },
   setup(props, { attrs }) {
-    const portalNode = useOverlayPortalNode();
+    const portalNode = useOverlayPortalNodeRef();
     return () => {
       const styles = paneDropOverlay({ portal: props.portal });
       const { class: attrClass, style, ...rest } = attrs;

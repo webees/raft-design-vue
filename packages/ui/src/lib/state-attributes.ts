@@ -70,7 +70,14 @@ export function installStateAttributes(doc?: Document): (() => void) | undefined
       syncStateAttributes(child);
     }
   };
-  const observer = new MutationObserver((records) => {
+  const ViewMutationObserver =
+    target.defaultView?.MutationObserver ??
+    (typeof MutationObserver === "undefined" ? undefined : MutationObserver);
+  if (!ViewMutationObserver) {
+    installed.delete(target);
+    return undefined;
+  }
+  const observer = new ViewMutationObserver((records) => {
     for (const record of records) {
       if (record.type === "attributes") {
         syncStateAttributes(record.target as Element);

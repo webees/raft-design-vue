@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Check } from "lucide-vue-next";
 import { SelectItemIndicator } from "reka-ui";
 import { select } from "./select.variants";
 
@@ -12,17 +13,8 @@ const indicatorClass = computed(() => select().itemIndicator({ className: attrs.
   <SelectItemIndicator
     v-bind="{ ...attrs, class: undefined }"
     :class="indicatorClass"
-    data-slot="select-item-indicator"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'select-item-indicator'"
   >
-    <slot>
-      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-        <path
-          d="M4.5 10.5l3.5 3.5 7.5-8"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="square"
-        />
-      </svg>
-    </slot>
+    <slot><Check aria-hidden="true" class="size-3 shrink-0" /></slot>
   </SelectItemIndicator>
 </template>

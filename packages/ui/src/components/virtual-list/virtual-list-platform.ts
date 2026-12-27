@@ -25,7 +25,8 @@ let devicePixelRatioCache: number | undefined;
 /** Whether the primary pointer is coarse (a touch screen); read once. */
 export function isCoarsePointer(): boolean {
   if (coarsePointerCache === undefined) {
-    coarsePointerCache = "matchMedia" in window && window.matchMedia("(pointer:coarse)").matches;
+    coarsePointerCache =
+      typeof window.matchMedia === "function" && window.matchMedia("(pointer:coarse)").matches;
   }
   return coarsePointerCache;
 }

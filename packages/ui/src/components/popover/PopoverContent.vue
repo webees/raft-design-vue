@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { PopoverContent, PopoverPortal } from "reka-ui";
-import PopoverArrow from "./PopoverArrow.vue";
 import PopoverPopup from "./PopoverPopup.vue";
 import type { PopupPositionerProps } from "../../lib/frame-insets";
 import { omitAttrs } from "../../lib/attrs";
@@ -14,7 +13,6 @@ defineOptions({ name: "RaftPopoverContent", inheritAttrs: false });
 const props = withDefaults(
   defineProps<
     PopupPositionerProps & {
-      arrow?: boolean;
       size?: PopoverSize;
       forceMount?: boolean;
       initialFocus?: FocusTarget;
@@ -36,7 +34,6 @@ const props = withDefaults(
     collisionPadding: undefined,
     collisionBoundary: undefined,
     container: null,
-    arrow: true,
     size: "default",
     forceMount: undefined,
     initialFocus: undefined,
@@ -104,7 +101,6 @@ providePopoverSize(() => props.size);
       <PopoverPopup :class="attrs.class" v-bind="popupAttrs">
         <slot />
       </PopoverPopup>
-      <PopoverArrow v-if="arrow" />
     </PopoverContent>
   </PopoverPortal>
 </template>

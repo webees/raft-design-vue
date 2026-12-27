@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ownerWindow } from "../../lib/owner-window";
+import { isNode, ownerWindow } from "../../lib/owner-window";
 import { messageItem } from "./message-item.recipe";
 
 defineOptions({ name: "RaftMessageItemToolbar", inheritAttrs: false });
@@ -83,7 +83,7 @@ function measureWidthOnShow(toolbar: HTMLElement) {
     if (!row.matches(":focus-within") && !hasOpenPopup(row)) unwatch(toolbar);
   };
   const focusLeft = (event: FocusEvent) => {
-    const next = event.relatedTarget instanceof Node ? event.relatedTarget : null;
+    const next = isNode(event.relatedTarget) ? event.relatedTarget : null;
     if (row.contains(next) || row.matches(":hover") || hasOpenPopup(row)) return;
     unwatch(toolbar);
   };

@@ -1,5 +1,10 @@
 import { readdir, readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
+
+import { LOCK_PATH, ROOT, TOOLING_DIR, readJson, type UpstreamLock } from "./shared";
+import { inspectSyncedFiles, SYNC_IN_PROGRESS } from "./sync-integrity";
+import { noticeCommit } from "./upstream-notice";
 
 const root = join(import.meta.dir, "../../..");
 const roots = ["packages/ui/src", "apps/docs/src", "tooling/upstream/src"];
@@ -75,6 +80,19 @@ for (const file of packageFiles) {
       findings.push(`${file}: script "${name}" bypasses Bun (${command})`);
     }
   }
+}
+
+const lock = readJson<UpstreamLock>(LOCK_PATH);
+const noticePath = join(ROOT, "packages/ui/NOTICE.md");
+const recordedCommit = noticeCommit(await readFile(noticePath, "utf8"));
+if (recordedCommit !== lock.commit) {
+  findings.push(
+    `packages/ui/NOTICE.md: upstream commit ${recordedCommit ?? "<missing>"} does not match ${lock.commit}`,
+  );
+}
+findings.push(...inspectSyncedFiles(ROOT, lock.files));
+if (existsSync(join(TOOLING_DIR, SYNC_IN_PROGRESS))) {
+  findings.push(`tooling/upstream/${SYNC_IN_PROGRESS}: interrupted upstream sync`);
 }
 
 for (const dir of scriptRoots) {

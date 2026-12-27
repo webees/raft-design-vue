@@ -1,5 +1,7 @@
 import { mount } from "@vue/test-utils";
+import { PopoverClose } from "reka-ui";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { nextTick, ref } from "vue";
 
 import { PortalContainerProvider } from "../../lib/portal-container";
 import CoachMark from "./CoachMark.vue";
@@ -118,6 +120,39 @@ describe("CoachMark", () => {
     expect(inside.defaultPrevented).toBe(true);
     expect(onDismiss).toHaveBeenCalledOnce();
     wrapper.unmount();
+  });
+
+  it("tracks a reactive anchor and dismisses when the popover closes itself", async () => {
+    const onDismiss = vi.fn();
+    const first = anchor();
+    const second = anchor();
+    const anchorRef = ref(first);
+    const wrapper = mount(CoachMark, {
+      props: { anchor: anchorRef, onDismiss },
+      slots: {
+        default: () =>
+          h(CoachMarkContent, null, () => h(PopoverClose, {}, { default: () => "Close" })),
+      },
+      attachTo: document.body,
+    });
+    await nextTick();
+    expect(first.getAttribute("data-located")).toBe("held");
+    expect(second.hasAttribute("data-located")).toBe(false);
+
+    anchorRef.value = second;
+    await nextTick();
+    expect(first.hasAttribute("data-located")).toBe(false);
+    expect(second.getAttribute("data-located")).toBe("held");
+
+    const close = document.querySelector<HTMLButtonElement>(
+      "[data-slot=coach-mark-content] button",
+    );
+    expect(close).not.toBeNull();
+    close?.click();
+    await nextTick();
+    expect(onDismiss).toHaveBeenCalledOnce();
+    wrapper.unmount();
+    expect(second.hasAttribute("data-located")).toBe(false);
   });
 
   it("renders the stop count from its children", () => {

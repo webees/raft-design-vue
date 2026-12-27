@@ -20,5 +20,11 @@ export {
 } from "./notification-center-parts";
 
 export { notificationCenter, type NotificationCenterVariants } from "./notification-center.recipe";
-/** Props for the popover portal that hosts the notification center. */
-export type NotificationCenterPortalProps = import("reka-ui").PopoverPortalProps;
+/** Props for the portal that hosts the notification center. */
+export interface NotificationCenterPortalProps {
+  container?: HTMLElement | null;
+  to?: string | HTMLElement | null;
+  disabled?: boolean;
+  defer?: boolean;
+  forceMount?: boolean;
+}

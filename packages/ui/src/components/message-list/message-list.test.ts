@@ -84,6 +84,41 @@ describe("MessageList", () => {
     expect(pill.find('[data-slot="message-list-jump-pill-content"]').text()).toBe("New messages");
   });
 
+  it("keeps disabled semantics for native buttons, links and asChild pills", async () => {
+    const onClick = vi.fn();
+    const native = mount(MessageListJumpPill, {
+      props: { disabled: true },
+      attrs: { onClick },
+      slots: { default: () => "New messages" },
+    });
+    expect(native.attributes("disabled")).toBeDefined();
+    expect(native.attributes("aria-disabled")).toBeUndefined();
+    await native.get("button").trigger("click");
+    expect(onClick).not.toHaveBeenCalled();
+
+    const focusable = mount(MessageListJumpPill, {
+      props: { disabled: true, focusableWhenDisabled: true },
+      slots: { default: () => "New messages" },
+    });
+    expect(focusable.attributes("disabled")).toBeUndefined();
+    expect(focusable.attributes("aria-disabled")).toBe("true");
+
+    const link = mount(MessageListJumpPill, {
+      props: { disabled: true, as: "a" },
+      slots: { default: () => "New messages" },
+    });
+    expect(link.attributes("disabled")).toBeUndefined();
+    expect(link.attributes("aria-disabled")).toBe("true");
+    expect(link.attributes("type")).toBeUndefined();
+
+    const asChild = mount(MessageListJumpPill, {
+      props: { asChild: true },
+      slots: { default: () => "New messages" },
+    });
+    expect(asChild.attributes("type")).toBeUndefined();
+    expect(asChild.text()).toContain("New messages");
+  });
+
   it("guards loading presses without disabling focusable disabled styling", async () => {
     const onClick = vi.fn();
     const loading = mount(MessageListJumpPill, {

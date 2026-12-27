@@ -46,7 +46,7 @@ export const ScrubberMarkers = defineComponent({
             callHandlers(rest.onPointerdown, event);
           },
         },
-        slots.default?.(),
+        slots.default ? { default: slots.default } : undefined,
       );
     };
   },
@@ -120,7 +120,7 @@ function createMarker(name: string, dataSlot: string, slot: MarkerSlot) {
             }),
             type: attrs.type ?? (props.as === "button" ? "button" : void 0),
           },
-          slots.default?.(),
+          slots.default ? { default: slots.default } : undefined,
         );
       };
     },

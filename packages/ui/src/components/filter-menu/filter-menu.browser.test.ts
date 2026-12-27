@@ -295,7 +295,9 @@ describe("FilterMenu interactions in a browser", () => {
       ...document.body.querySelectorAll<HTMLElement>('[data-slot="filter-menu-field"]'),
     ];
 
-    await userEvent.hover(rows[0]!);
+    rows[0]!.dispatchEvent(
+      new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse" }),
+    );
     expect(listbox("Status")).toBeUndefined();
     await vi.waitFor(() => expect(listbox("Status")).toBeTruthy(), { timeout: 1_000 });
     expect(document.activeElement).toBe(search());

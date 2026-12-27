@@ -2,7 +2,7 @@
 import { DialogRoot } from "reka-ui";
 
 import { OverlayLayer } from "../../lib/overlay-depth";
-import { usePortalWindow } from "../../lib/portal-container";
+import { usePortalWindowRef } from "../../lib/portal-container";
 import { useControlledState, useIsControlled } from "../../lib/use-controlled-state";
 import {
   createLightboxDepth,
@@ -39,7 +39,7 @@ const isOpen = useControlledState(
 const modal = computed(() => props.modal);
 const controlled = useIsControlled("open");
 const openProps = computed(() => (controlled.value ? { open: props.open === true } : {}));
-const portalWindow = usePortalWindow();
+const portalWindow = usePortalWindowRef();
 const eventWindow = computed(
   () => portalWindow.value ?? (typeof window === "undefined" ? undefined : window),
 );

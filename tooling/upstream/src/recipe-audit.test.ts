@@ -2,17 +2,19 @@ import { describe, expect, it } from "bun:test";
 
 import {
   diffRecipeTokens,
+  diffRecipeTokenScopes,
   normalizeRecipeToken,
   recipeAuditExitCode,
   recipeClassTokens,
+  recipeClassTokenGroups,
   templateClassTokens,
   vueClassTokens,
 } from "./recipe-audit";
 
 describe("recipe audit helpers", () => {
   it("normalizes equivalent Tailwind spelling without hiding real drift", () => {
-    expect(normalizeRecipeToken("mb-0")).toBe("m-0");
-    expect(normalizeRecipeToken("sm:mx-0")).toBe("sm:m-0");
+    expect(normalizeRecipeToken("mb-0")).toBe("mb-0");
+    expect(normalizeRecipeToken("sm:mx-0")).toBe("sm:mx-0");
     expect(normalizeRecipeToken("-ml-[5px]")).toBe("ml-[-5px]");
     expect(normalizeRecipeToken("ml-[-5px]")).toBe("ml-[-5px]");
     expect(normalizeRecipeToken("mb-2")).toBe("mb-2");
@@ -83,8 +85,14 @@ describe("recipe audit helpers", () => {
       </script>
     `;
 
-    expect(templateClassTokens(source)).toEqual(["flex", "m-0", "text-sm", "text-base"]);
-    expect(vueClassTokens(source)).toEqual(["flex", "m-0", "text-sm", "text-base", "items-center"]);
+    expect(templateClassTokens(source)).toEqual(["flex", "mb-0", "text-sm", "text-base"]);
+    expect(vueClassTokens(source)).toEqual([
+      "flex",
+      "mb-0",
+      "text-sm",
+      "text-base",
+      "items-center",
+    ]);
   });
 
   it("can inspect explicitly imported class tables without treating every object as styles", () => {
@@ -101,11 +109,53 @@ describe("recipe audit helpers", () => {
     ).toEqual(["[--status-color:var(--presence-offline)]"]);
   });
 
-  it("differs token multisets after normalization", () => {
+  it("keeps non-equivalent margin shorthand distinct", () => {
     expect(diffRecipeTokens(["m-0", "flex"], ["mb-0", "grid"])).toEqual({
-      missing: ["flex"],
-      extra: ["grid"],
+      missing: ["m-0", "flex"],
+      extra: ["mb-0", "grid"],
     });
+  });
+
+  it("keeps tv classes scoped to their slot and variant path", () => {
+    const upstream = recipeClassTokenGroups(`
+      const recipe = tv({
+        slots: { root: "flex", item: "grid" },
+        variants: { size: { sm: { root: "m-0" } } },
+      });
+    `);
+    const local = recipeClassTokenGroups(`
+      const recipe = tv({
+        slots: { root: "grid", item: "flex" },
+        variants: { size: { sm: { root: "m-0" } } },
+      });
+    `);
+    expect(diffRecipeTokenScopes(upstream, local)).toEqual({
+      missing: ["tv:recipe.slots.root: flex", "tv:recipe.slots.item: grid"],
+      extra: ["tv:recipe.slots.root: grid", "tv:recipe.slots.item: flex"],
+    });
+  });
+
+  it("falls back to component-wide checks when a local recipe was replaced by parts", () => {
+    const upstream = recipeClassTokenGroups(`
+      const recipe = tv({ slots: { root: "flex" } });
+    `);
+    expect(diffRecipeTokenScopes(upstream, [])).toEqual({ missing: [], extra: [] });
+  });
+
+  it("collects static and dynamic TSX className attributes", () => {
+    expect(
+      recipeClassTokens(
+        `
+          const view = () => (
+            <section>
+              <button className="flex text-sm" />
+              <div className={cn("grid", extraClass)} />
+            </section>
+          );
+        `,
+        "component.tsx",
+      ),
+    ).toEqual(["flex", "text-sm", "grid"]);
   });
 
   it("fails check mode only when upstream recipe tokens are missing", () => {

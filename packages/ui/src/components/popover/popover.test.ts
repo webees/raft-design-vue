@@ -64,6 +64,7 @@ describe("Popover", () => {
     expect(content?.textContent).toContain("Rename");
     expect(content?.className).toContain("rounded-container");
     expect(content?.getAttribute("data-size")).toBe("default");
+    expect(document.body.querySelector("[data-slot=popover-arrow]")).toBeNull();
     wrapper.unmount();
   });
 

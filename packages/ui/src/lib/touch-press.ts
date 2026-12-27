@@ -1,5 +1,6 @@
 import { computed, onScopeDispose, ref, toValue, type MaybeRefOrGetter } from "vue";
 
+import { isHTMLElement } from "./owner-window";
 import { TAP_SLOP_PX } from "./tap-activation";
 
 const TOUCH_PRESS_SLOP_PX = TAP_SLOP_PX;
@@ -40,7 +41,7 @@ export function useTouchPress(enabled: MaybeRefOrGetter<boolean>) {
   function onPointerDown(event: PointerEvent) {
     if (!toValue(enabled) || event.pointerType === "mouse" || !event.isPrimary) return;
     const target = event.currentTarget;
-    if (!(target instanceof HTMLElement) || target.matches(DISABLED)) return;
+    if (!isHTMLElement(target) || target.matches(DISABLED)) return;
     cancelLift();
     stop();
     const { pointerId, clientX, clientY } = event;

@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import Avatar from "./Avatar.vue";
 import AvatarBadge from "./AvatarBadge.vue";
+import { AvatarOrigin } from "./AvatarOrigin";
 
 describe("Avatar", () => {
   it("renders the sticker frame with size and type data", () => {
@@ -19,6 +20,12 @@ describe("Avatar", () => {
 });
 
 describe("AvatarBadge", () => {
+  it("supports the top-right badge position", () => {
+    const wrapper = mount(AvatarBadge, { props: { position: "top-right" } });
+    expect(wrapper.classes()).toContain("-top-1");
+    expect(wrapper.classes()).toContain("bottom-auto");
+  });
+
   it("maps presence onto the status color variable", () => {
     const wrapper = mount(AvatarBadge, { props: { presence: "busy" } });
     expect(wrapper.classes()).toContain("[--status-color:var(--presence-busy)]");
@@ -55,5 +62,22 @@ describe("AvatarBadge", () => {
   it("allows callers to override data-slot", () => {
     const wrapper = mount(AvatarBadge, { attrs: { "data-slot": "presence-dot" } });
     expect(wrapper.attributes("data-slot")).toBe("presence-dot");
+  });
+});
+
+describe("AvatarOrigin", () => {
+  it("renders a server origin tile with forwarded attributes", () => {
+    const wrapper = mount(AvatarOrigin, {
+      attrs: { class: "custom-origin", "data-slot": "custom-origin" },
+    });
+    expect(wrapper.attributes("data-slot")).toBe("custom-origin");
+    expect(wrapper.attributes("data-type")).toBe("server");
+    expect(wrapper.classes()).toContain("custom-origin");
+    expect(wrapper.classes()).toContain("border-sticker-ink");
+  });
+
+  it("supports an explicit render element", () => {
+    const wrapper = mount(AvatarOrigin, { props: { as: "div" } });
+    expect(wrapper.element.tagName).toBe("DIV");
   });
 });

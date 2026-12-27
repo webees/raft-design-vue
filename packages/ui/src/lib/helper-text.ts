@@ -22,6 +22,10 @@ export type HelperText = Component &
     readonly content: VNodeChild;
   };
 
+export type HelperTextSlotProps<Props> = Omit<Props, "children"> & {
+  children: HelperText;
+};
+
 const HELPER_TEXT = Symbol.for("raft-ui.helper-text");
 const WHYS: ReadonlySet<string> = new Set<HelperTextWhy>(["consequence", "audience", "recovery"]);
 const warned = new Set<string>();

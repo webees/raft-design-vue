@@ -11,6 +11,7 @@ import { provideDialogContext } from "./dialog-context";
 import { dialogSheetSurfaceKey, provideDialogSheetReset } from "./dialog-sheet-context";
 import { providePopupSheet } from "../../lib/popup-boundary";
 import { createPropFocusHandlers } from "../../lib/focus-target";
+import { isElement } from "../../lib/owner-window";
 import DialogSoftKeyboardWatch from "./dialog-soft-keyboard-watch";
 import {
   mergeClassNames,
@@ -135,7 +136,7 @@ function handlePointerDownOutside(event: Event) {
   props.onPointerDownOutside?.(event);
   if (
     props.overlayCover &&
-    event.target instanceof Element &&
+    isElement(event.target) &&
     event.target.closest("[data-slot=dialog-overlay]")
   ) {
     event.preventDefault();
@@ -171,6 +172,8 @@ const PortalFrame = defineComponent({
           )
         : slots.default?.(),
 });
+
+defineExpose({ el: contentEl });
 </script>
 
 <template>

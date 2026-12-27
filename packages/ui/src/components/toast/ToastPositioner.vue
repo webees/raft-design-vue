@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ToastPositioner, type ToastPositionerProps as RekaToastPositionerProps } from "reka-ui";
+import { ToastPositioner, type ToastObject as RekaToastObject } from "reka-ui";
 
 import { useContentCollision, type PopupPositionerProps } from "../../lib/frame-insets";
 import type { ToastObject } from "./toast";
@@ -12,7 +12,7 @@ const props = withDefaults(
     Omit<PopupPositionerProps, "anchor"> & {
       toast: ToastObject;
       class?: string;
-      anchor?: RekaToastPositionerProps["anchor"];
+      anchor?: Element | null;
       positionMethod?: "fixed" | "absolute";
     }
   >(),
@@ -22,6 +22,7 @@ const props = withDefaults(
 );
 
 const attrs = useAttrs();
+const rekaToast = computed(() => props.toast as unknown as RekaToastObject);
 const { bindings, ref: setPositioner } = useContentCollision({
   get side() {
     return props.side;
@@ -58,7 +59,7 @@ const classes = computed(() => toastStyles().positioner({ class: props.class }))
   <ToastPositioner
     v-bind="{ ...attrs, ...bindings }"
     :ref="setPositioner"
-    :toast="toast"
+    :toast="rekaToast"
     :position-strategy="positionMethod"
     :data-slot="(attrs['data-slot'] as string | undefined) ?? 'toast-positioner'"
     :class="classes"

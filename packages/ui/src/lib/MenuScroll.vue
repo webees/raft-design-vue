@@ -23,6 +23,7 @@ const setHost = (value: unknown) => {
 <template>
   <ScrollArea
     :data-slot="`${props.slotPrefix}-scroll`"
+    role="group"
     :tab-index="-1"
     :fade="fade"
     :on-edge-change="onEdgeChange"

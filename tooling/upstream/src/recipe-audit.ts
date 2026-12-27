@@ -28,10 +28,7 @@ export const normalizeRecipeToken = (value: string) =>
       /(^|:)-(m(?:[trblxyse])?)-\[([^\]]+)\]$/,
       (_match, prefix: string, property: string, value: string) =>
         `${prefix}${property}-[${value.startsWith("-") ? value : `-${value}`}]`,
-    )
-    // Tailwind's preflight resets every margin to zero, so zero-value margin
-    // utilities are equivalent regardless of which side(s) they name.
-    .replace(/(^|:)-?m(?:[trblxyse])?-0$/, "$1m-0");
+    );
 
 const EXACT_UTILITIES = new Set([
   "antialiased",
@@ -235,6 +232,12 @@ const propertyName = (name: ts.PropertyName) =>
 const ROOT_CALLS = new Set(["cn", "tv", "tvBase"]);
 const ROOT_PROPERTIES = new Set(["class", "className"]);
 const ROOT_VARIABLE = /(?:class|classes|classnames?)$/i;
+const ROOT_TV_CALLS = new Set(["tv", "tvBase"]);
+
+export interface RecipeTokenGroup {
+  scope: string;
+  tokens: string[];
+}
 
 /**
  * Collect Tailwind strings from recipe calls (`tv`), class helpers (`cn`) and
@@ -246,7 +249,17 @@ export const recipeClassTokens = (
   source: string,
   fileName = "recipe.ts",
   rootNames: ReadonlySet<string> = new Set(),
-) => {
+) => recipeClassTokenGroups(source, fileName, rootNames).flatMap((group) => group.tokens);
+
+/**
+ * Group class tokens by their recipe/slot path. Each `tv` slot gets its own
+ * scope so a token in another slot cannot hide a missing upstream class.
+ */
+export const recipeClassTokenGroups = (
+  source: string,
+  fileName = "recipe.ts",
+  rootNames: ReadonlySet<string> = new Set(),
+): RecipeTokenGroup[] => {
   const file = ts.createSourceFile(
     fileName,
     source,
@@ -311,6 +324,12 @@ export const recipeClassTokens = (
       (ROOT_VARIABLE.test(node.name.text) || rootNames.has(node.name.text))
     ) {
       roots.push(node);
+    } else if (
+      ts.isJsxAttribute(node) &&
+      ts.isIdentifier(node.name) &&
+      ROOT_PROPERTIES.has(node.name.text)
+    ) {
+      roots.push(node);
     }
     if (!ts.isTypeNode(node)) ts.forEachChild(node, findRoots);
   };
@@ -323,49 +342,62 @@ export const recipeClassTokens = (
     return true;
   });
 
-  const out: string[] = [];
-  const seen = new Set<ts.Node>();
-  const visit = (node: ts.Node) => {
+  const groups = new Map<string, string[]>();
+  const emit = (scope: string, values: string[]) => {
+    if (values.length === 0) return;
+    const bucket = groups.get(scope);
+    if (bucket) bucket.push(...values);
+    else groups.set(scope, [...values]);
+  };
+  const seen = new Map<ts.Node, Set<string>>();
+  const visit = (node: ts.Node, scope: string) => {
     if (ts.isTypeNode(node)) return;
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
-      out.push(...tokens(node.text));
+      emit(scope, tokens(node.text));
       return;
     }
     if (ts.isTemplateExpression(node)) {
-      out.push(...tokens(node.head.text));
+      emit(scope, tokens(node.head.text));
       for (const span of node.templateSpans) {
-        out.push(...tokens(span.literal.text));
-        visit(span.expression);
+        emit(scope, tokens(span.literal.text));
+        visit(span.expression, scope);
       }
       return;
     }
     if (ts.isIdentifier(node)) {
       const declaration = importedNames.has(node.text) ? undefined : declarations.get(node.text);
-      if (declaration && !seen.has(declaration)) {
-        seen.add(declaration);
-        visit(declaration);
+      if (declaration) {
+        const scopes = seen.get(declaration) ?? new Set<string>();
+        if (!scopes.has(scope)) {
+          scopes.add(scope);
+          seen.set(declaration, scopes);
+          visit(declaration, scope);
+        }
       }
       return;
     }
     if (ts.isPropertyAssignment(node)) {
-      if (propertyName(node.name) !== "defaultVariants") visit(node.initializer);
+      const name = propertyName(node.name);
+      if (name !== "defaultVariants") {
+        visit(node.initializer, name ? `${scope}.${name}` : scope);
+      }
       return;
     }
     if (ts.isShorthandPropertyAssignment(node)) {
-      visit(node.name);
+      visit(node.name, `${scope}.${node.name.text}`);
       return;
     }
     if (ts.isPropertyAccessExpression(node)) {
-      visit(node.expression);
+      visit(node.expression, scope);
       return;
     }
     if (ts.isElementAccessExpression(node)) {
-      visit(node.expression);
-      if (node.argumentExpression) visit(node.argumentExpression);
+      visit(node.expression, scope);
+      if (node.argumentExpression) visit(node.argumentExpression, scope);
       return;
     }
     if (ts.isCaseClause(node)) {
-      for (const statement of node.statements) visit(statement);
+      for (const statement of node.statements) visit(statement, scope);
       return;
     }
     if (
@@ -378,9 +410,9 @@ export const recipeClassTokens = (
       ].includes(node.operatorToken.kind)
     ) {
       if (!ts.isStringLiteral(node.left) && !ts.isNoSubstitutionTemplateLiteral(node.left))
-        visit(node.left);
+        visit(node.left, scope);
       if (!ts.isStringLiteral(node.right) && !ts.isNoSubstitutionTemplateLiteral(node.right))
-        visit(node.right);
+        visit(node.right, scope);
       return;
     }
     if (
@@ -390,23 +422,33 @@ export const recipeClassTokens = (
         ts.isMethodDeclaration(node)) &&
       node.body
     ) {
-      visit(node.body);
+      visit(node.body, scope);
       return;
     }
     if (ts.isVariableDeclaration(node)) {
-      if (node.initializer) visit(node.initializer);
+      if (node.initializer) visit(node.initializer, scope);
       return;
     }
-    ts.forEachChild(node, visit);
+    ts.forEachChild(node, (child) => visit(child, scope));
   };
 
-  for (const root of topRoots) {
+  for (const [index, root] of topRoots.entries()) {
     if (ts.isCallExpression(root)) {
-      for (const argument of root.arguments) visit(argument);
-    } else if (ts.isPropertyAssignment(root)) visit(root.initializer);
-    else if (ts.isVariableDeclaration(root) && root.initializer) visit(root.initializer);
+      const name = callName(root.expression) ?? "call";
+      const owner = root.parent;
+      const tvName =
+        ts.isVariableDeclaration(owner) && ts.isIdentifier(owner.name) ? owner.name.text : "inline";
+      const scope = ROOT_TV_CALLS.has(name) ? `tv:${tvName}` : `call:${name}:${index}`;
+      for (const argument of root.arguments) visit(argument, scope);
+    } else if (ts.isPropertyAssignment(root)) {
+      visit(root.initializer, `property:${propertyName(root.name) ?? "class"}:${index}`);
+    } else if (ts.isJsxAttribute(root)) {
+      if (root.initializer) visit(root.initializer, `jsx:${root.name.getText(file)}:${index}`);
+    } else if (ts.isVariableDeclaration(root) && root.initializer) {
+      visit(root.initializer, `variable:${root.name.getText(file)}:${index}`);
+    }
   }
-  return out;
+  return [...groups].map(([scope, values]) => ({ scope, tokens: values }));
 };
 
 /** Collect class attributes and bound class expressions from a Vue template. */
@@ -451,6 +493,11 @@ export const vueClassTokens = (source: string) => {
   return out;
 };
 
+export const vueClassTokenGroups = (source: string) =>
+  [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].flatMap((match) =>
+    recipeClassTokenGroups(match[1] ?? "", "component.ts"),
+  );
+
 export const diffRecipeTokens = (upstream: string[], local: string[]) => {
   const counts = new Map<string, number>();
   for (const raw of local) {
@@ -468,6 +515,38 @@ export const diffRecipeTokens = (upstream: string[], local: string[]) => {
 
   const extra = [...counts.entries()].flatMap(([value, count]) => Array<string>(count).fill(value));
   return { missing: [...new Set(missing)], extra: [...new Set(extra)] };
+};
+
+export const diffRecipeTokenScopes = (upstream: RecipeTokenGroup[], local: RecipeTokenGroup[]) => {
+  const merge = (groups: RecipeTokenGroup[]) => {
+    const scoped = new Map<string, Set<string>>();
+    for (const group of groups) {
+      if (!group.scope.startsWith("tv")) continue;
+      const values = scoped.get(group.scope) ?? new Set<string>();
+      for (const token of group.tokens) values.add(normalizeRecipeToken(token));
+      scoped.set(group.scope, values);
+    }
+    return scoped;
+  };
+  const upstreamScopes = merge(upstream);
+  const localScopes = merge(local);
+  const missing: string[] = [];
+  const extra: string[] = [];
+  for (const [scope, values] of upstreamScopes) {
+    const localValues = localScopes.get(scope);
+    if (!localValues) continue;
+    for (const value of values) {
+      if (!localValues.has(value)) missing.push(`${scope}: ${value}`);
+    }
+  }
+  for (const [scope, values] of localScopes) {
+    const upstreamValues = upstreamScopes.get(scope);
+    if (!upstreamValues) continue;
+    for (const value of values) {
+      if (!upstreamValues.has(value)) extra.push(`${scope}: ${value}`);
+    }
+  }
+  return { missing, extra };
 };
 
 export const recipeAuditExitCode = (check: boolean, missingCount: number) =>

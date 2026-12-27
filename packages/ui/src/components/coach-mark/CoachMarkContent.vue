@@ -3,7 +3,7 @@ import { PopoverContent } from "reka-ui";
 
 import { cn } from "../../lib/cn";
 import { omitAttrs } from "../../lib/attrs";
-import { usePortalContainer } from "../../lib/portal-container";
+import { usePortalContainerRef } from "../../lib/portal-container";
 import { elementOf, useContentCollision, type PopupPositionerProps } from "../../lib/frame-insets";
 import { isHTMLElement, isNode } from "../../lib/owner-window";
 import { popover } from "../popover/popover.variants";
@@ -25,7 +25,7 @@ const props = withDefaults(
 );
 
 const attrs = useAttrs();
-const providedContainer = usePortalContainer();
+const providedContainer = usePortalContainerRef();
 const { anchor, popupRef, dismiss, ignoreNextDismiss } = useCoachMarkContext("Content");
 const classes = computed(() =>
   cn(

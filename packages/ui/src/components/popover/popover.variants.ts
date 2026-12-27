@@ -17,7 +17,10 @@ export const popover = tv({
       "rounded-container bg-layer-popover text-foreground",
       "shadow-float ring-1 ring-line-seam",
     ],
-    header: ["flex items-center justify-between px-3", "min-h-11 gap-2 py-1.5 pr-1.5 pl-4"],
+    header: [
+      "flex shrink-0 items-center justify-between px-3",
+      "min-h-11 gap-2 py-1.5 pr-1.5 pl-4",
+    ],
     bodyScroll: ["min-h-0"],
     body: ["flex min-w-0 flex-col gap-1.5", "px-4 pt-4 pb-3 [:last-child>&]:pb-4"],
     actions: ["flex shrink-0 flex-wrap items-center justify-end gap-2", "px-4 pb-3 last:pb-4"],

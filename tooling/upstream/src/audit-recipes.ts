@@ -14,8 +14,11 @@ import ts from "typescript";
 
 import {
   diffRecipeTokens,
+  diffRecipeTokenScopes,
   recipeAuditExitCode,
+  recipeClassTokenGroups,
   recipeClassTokens,
+  vueClassTokenGroups,
   vueClassTokens,
 } from "./recipe-audit";
 import { LOCK_PATH, SPEC_DIR, WORK_DIR, readJson, walk, type UpstreamLock } from "./shared";
@@ -38,7 +41,7 @@ const sourceFiles = (dir: string) =>
     (file) =>
       /\.(recipes?|variants|tsx|vue|ts)$/.test(file) &&
       !file.endsWith(".d.ts") &&
-      !basename(file).includes(".test."),
+      !/\.(test|spec)([-.]|$)/i.test(basename(file)),
   );
 
 interface LocalSource {
@@ -49,6 +52,11 @@ interface LocalSource {
 
 const classTokensForFile = ({ file, source, rootNames }: LocalSource) =>
   file.endsWith(".vue") ? vueClassTokens(source) : recipeClassTokens(source, file, rootNames);
+
+const classTokenGroupsForFile = ({ file, source, rootNames }: LocalSource) =>
+  file.endsWith(".vue")
+    ? vueClassTokenGroups(source)
+    : recipeClassTokenGroups(source, file, rootNames);
 
 const relativeImports = (file: string, source: string) => {
   const scripts = file.endsWith(".vue")
@@ -140,13 +148,6 @@ const withLocalDependencies = (entryFiles: string[], sourceRoot: string) => {
   }));
 };
 
-const hasRecipes = (dir: string) =>
-  sourceFiles(dir).some(
-    (file) =>
-      /\.(recipes?|variants)\.ts$/.test(file) ||
-      (file.endsWith(".tsx") && /\btv\s*\(/.test(readFileSync(file, "utf8"))),
-  );
-
 interface Report {
   component: string;
   upstream: string;
@@ -168,7 +169,6 @@ const reports: Report[] = [];
 
 for (const component of components) {
   const upstreamDir = join(upstreamRoot, component);
-  if (!hasRecipes(upstreamDir)) continue;
 
   const localDir = join(localRoot, component);
   if (!existsSync(localDir)) continue;
@@ -176,18 +176,24 @@ for (const component of components) {
   const localFiles = sourceFiles(localDir);
   if (!localFiles.length) continue;
 
-  const upstreamStrings = withLocalDependencies(upstreamFiles, upstreamSourceRoot).flatMap(
-    classTokensForFile,
-  );
-  const localStrings = withLocalDependencies(localFiles, SPEC_DIR).flatMap(classTokensForFile);
+  const upstreamSources = withLocalDependencies(upstreamFiles, upstreamSourceRoot);
+  const localSources = withLocalDependencies(localFiles, SPEC_DIR);
+  const upstreamStrings = upstreamSources.flatMap(classTokensForFile);
+  const localStrings = localSources.flatMap(classTokensForFile);
   const raw = diffRecipeTokens([...new Set(upstreamStrings)], [...new Set(localStrings)]);
-  if (!raw.missing.length && !raw.extra.length) continue;
+  const scoped = diffRecipeTokenScopes(
+    upstreamSources.flatMap(classTokenGroupsForFile),
+    localSources.flatMap(classTokenGroupsForFile),
+  );
+  const missing = [...new Set([...raw.missing, ...scoped.missing])];
+  const extra = [...new Set([...raw.extra, ...scoped.extra])];
+  if (!missing.length && !extra.length) continue;
   reports.push({
     component,
     upstream: upstreamFiles.map((file) => file.slice(upstreamRoot.length + 1)).join(", "),
     local: localFiles.map((file) => file.slice(localRoot.length + 1)).join(", "),
-    missing: raw.missing,
-    extra: raw.extra,
+    missing,
+    extra,
   });
 }
 

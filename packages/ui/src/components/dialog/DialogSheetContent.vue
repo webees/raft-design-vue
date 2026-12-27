@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { toElement } from "../../lib/dom";
 import { isElement } from "../../lib/owner-window";
-import { usePortalWindow } from "../../lib/portal-container";
+import { usePortalWindowRef } from "../../lib/portal-container";
 import { useMobileViewport } from "../../lib/use-mobile-viewport";
 import { useSoftKeyboard } from "../../lib/use-soft-keyboard";
 import DialogContent from "./DialogContent.vue";
@@ -14,11 +14,13 @@ const props = defineProps<{
   sheet?: boolean;
 }>();
 
-const portalWindow = usePortalWindow();
+const portalWindow = usePortalWindowRef();
 const phone = useMobileViewport(portalWindow);
 const sheet = computed(() => props.sheet ?? phone.value);
 const popup = ref<unknown>(null);
-const popupElement = computed(() => toElement(popup.value));
+const popupElement = computed(
+  () => toElement(popup.value) ?? toElement((popup.value as { el?: unknown } | null)?.el),
+);
 
 provide(
   dialogSheetSurfaceKey,
@@ -101,11 +103,10 @@ const PROBLEM_SELECTOR =
 
 let stopProblemObserver = () => {};
 watch(
-  [popup, sheet],
-  ([_value, isSheet]) => {
+  [popupElement, sheet],
+  ([element, isSheet]) => {
     stopProblemObserver();
     stopProblemObserver = () => {};
-    const element = toElement(popup.value);
     const view = element?.ownerDocument.defaultView;
     if (!isSheet || !element || !view || typeof view.MutationObserver === "undefined") {
       return;

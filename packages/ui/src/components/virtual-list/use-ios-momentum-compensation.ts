@@ -3,8 +3,9 @@
  * Ported from raft-design `components/virtual-list/hooks/use-ios-momentum-compensation.ts`.
  */
 import { onBeforeUnmount, onMounted, type Ref } from "vue";
+import { ownerWindow } from "../../lib/owner-window";
 
-type Timer = ReturnType<typeof setTimeout>;
+type Timer = number;
 type FlushReason = "touchStart" | "idleTimer" | "scrollToTop" | "overBottom";
 
 export interface IosMomentumCompensation {
@@ -45,6 +46,12 @@ export function useIosMomentumCompensation({
   let scrollSuppressTimer: Timer | null = null;
   let forcedScrollTop: number | null = null;
   let touchEnded = true;
+  let timerView: Window | null = null;
+
+  function getTimerView() {
+    timerView ??= ownerWindow(listElRef.value);
+    return timerView;
+  }
 
   function applyCompensationTransform() {
     const itemsEl = itemsElRef.value;
@@ -60,16 +67,17 @@ export function useIosMomentumCompensation({
 
   function clearIdleTimer() {
     if (idleTimer !== null) {
-      clearTimeout(idleTimer);
+      getTimerView().clearTimeout(idleTimer);
       idleTimer = null;
     }
   }
 
   function startScrollSuppression() {
+    const view = getTimerView();
     if (scrollSuppressTimer !== null) {
-      clearTimeout(scrollSuppressTimer);
+      view.clearTimeout(scrollSuppressTimer);
     }
-    scrollSuppressTimer = setTimeout(() => {
+    scrollSuppressTimer = view.setTimeout(() => {
       scrollSuppressTimer = null;
       forcedScrollTop = null;
       syncViewport();
@@ -95,7 +103,7 @@ export function useIosMomentumCompensation({
 
   function scheduleIdleFlush() {
     clearIdleTimer();
-    idleTimer = setTimeout(() => {
+    idleTimer = getTimerView().setTimeout(() => {
       idleTimer = null;
       if (touchEnded) {
         flushCompensation("idleTimer");
@@ -189,7 +197,7 @@ export function useIosMomentumCompensation({
     }
     clearIdleTimer();
     if (scrollSuppressTimer !== null) {
-      clearTimeout(scrollSuppressTimer);
+      getTimerView().clearTimeout(scrollSuppressTimer);
       scrollSuppressTimer = null;
       forcedScrollTop = null;
     }

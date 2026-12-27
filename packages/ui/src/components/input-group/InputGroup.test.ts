@@ -36,6 +36,18 @@ describe("InputGroup", () => {
     expect(wrapper.attributes("aria-invalid")).toBe("true");
   });
 
+  it("suppresses password-manager decoration when requested", () => {
+    const wrapper = mount(InputGroupInput, {
+      props: { suppressPasswordManager: true, class: "caller-control" },
+    });
+    expect(wrapper.classes()).toContain("keeper-ignore");
+    expect(wrapper.classes()).toContain("caller-control");
+    expect(wrapper.attributes("data-1p-ignore")).toBe("true");
+    expect(wrapper.attributes("data-bwignore")).toBe("true");
+    expect(wrapper.attributes("data-form-type")).toBe("other");
+    expect(wrapper.attributes("data-lpignore")).toBe("true");
+  });
+
   it("preserves an upstream data-invalid attribute value", () => {
     const wrapper = mount(InputGroupInput, {
       attrs: { "data-invalid": "required" },

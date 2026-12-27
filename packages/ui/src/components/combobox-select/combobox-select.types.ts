@@ -99,6 +99,10 @@ export type ComboboxSelectProps<
     style?: CSSProperties;
   };
   portalProps?: { container?: Element | string | null };
-  positionerProps?: { side?: "top" | "bottom" | "left" | "right"; sideOffset?: number };
+  positionerProps?: {
+    side?: "top" | "bottom" | "left" | "right";
+    sideOffset?: number;
+    [key: string]: unknown;
+  };
   popupProps?: { class?: string; style?: CSSProperties };
 };

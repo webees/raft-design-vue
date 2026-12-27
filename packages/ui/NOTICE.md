@@ -6,7 +6,7 @@ System. It is not affiliated with, endorsed by, or sponsored by Botiverse.
 property of their respective owners.
 
 Upstream: https://github.com/botiverse/raft-design (MIT), commit
-`61476ba9ecef079d3ba1a47956a5465dac3f6f0a`.
+`828a97be86d57979b11c7499ac4893d2f4192d21`.
 
 Raft trademarks, logos, illustration artwork, Agent character sprites and
 reaction artwork are not licensed under the repository's MIT license. Those

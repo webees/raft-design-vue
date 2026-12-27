@@ -20,7 +20,8 @@
     "build:ui": "bun run --cwd packages/ui build",
     "build:docs": "bun run --cwd apps/docs build",
     "test": "bun run --cwd packages/ui test",
-    "test:tooling": "bun test tooling/upstream/src",
+    "test:performance": "bun run --cwd packages/ui test:performance",
+    "test:tooling": "bun test tooling/upstream/src tooling/quality",
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "biome check .",
     "format": "biome check --write .",
@@ -42,11 +43,15 @@
     "check:lockfile": "bun tooling/quality/normalize-lockfile.mjs --check",
     "audit:state": "bun run --cwd tooling/quality update",
     "audit:integrity": "bun run --cwd tooling/quality integrity",
+    "release:version": "bun run --cwd tooling/quality release-version",
     "check:consumer-types": "cd tests/type-consumer && tsc -p tsconfig.json",
     "check:consumer-ssr": "bun packages/ui/tests/ssr-consumer.ts",
+    "check:package-consumer": "bun packages/ui/scripts/check-package-consumer.mjs",
     "check:tree-shaking": "bun apps/docs/scripts/check-tree-shaking.mjs",
+    "check:visual": "bun run --cwd packages/ui check:visual",
+    "measure:docs-first-paint": "bun run --cwd packages/ui measure:docs-first-paint",
     "changeset": "changeset",
-    "verify": "bun run check:parity && bun run check:audit && bun run check:behavior && bun run check:recipes && bun run check:docs-links && bun run check:static && bun run check:lockfile && bun run check:audit-state && bun run lint && bun run typecheck && bun run check:api && bun run check:props && bun run test:tooling && bun run test && bun run --cwd packages/ui test:browser && bun run build && bun run check:tree-shaking && bun run check:consumer-ssr && bun run check:consumer-types"
+    "verify": "bun run check:parity && bun run check:audit && bun run check:behavior && bun run check:recipes && bun run check:docs-links && bun run check:static && bun run check:lockfile && bun run check:audit-state && bun run lint && bun run typecheck && bun run check:api && bun run check:props && bun run test:tooling && bun run test && bun run --cwd packages/ui test:browser && bun run check:visual && bun run build && bun run measure:docs-first-paint && bun run check:tree-shaking && bun run check:consumer-ssr && bun run check:consumer-types && bun run check:package-consumer"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",

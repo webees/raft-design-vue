@@ -97,7 +97,6 @@ watch(
       :anchor="triggerEl"
       align="start"
       :avoid-collisions="true"
-      :arrow="false"
       :initial-focus="
         () => {
           valueRef?.focus();

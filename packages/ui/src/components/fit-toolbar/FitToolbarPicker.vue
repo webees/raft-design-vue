@@ -32,7 +32,7 @@ const props = withDefaults(
     hasValue?: boolean;
     disabled?: boolean;
   }>(),
-  {},
+  { hasValue: undefined },
 );
 
 const attrs = useAttrs();

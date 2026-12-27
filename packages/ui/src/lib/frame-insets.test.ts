@@ -7,12 +7,13 @@
  * collision boundary where it is portaled to the body, not by its padding.
  */
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
-import { nextTick } from "vue";
+import { nextTick, type ComponentPublicInstance } from "vue";
 import type { PopupBoundaryRect } from "./popup-boundary";
 
 import {
   NO_FRAME_INSETS,
   anchorReachesFrameBand,
+  elementOf,
   frameCollision,
   frameCollisionBoundary,
   frameCollisionPadding,
@@ -129,6 +130,12 @@ describe("frameCollisionPadding", () => {
       right: 140,
       bottom: 5,
       left: 5,
+    });
+    expect(frameCollisionPadding(2, { top: 10, right: 0, bottom: 0, left: 0 })).toEqual({
+      top: 18,
+      right: 2,
+      bottom: 2,
+      left: 2,
     });
   });
 
@@ -308,5 +315,131 @@ describe("useFrameInsets", () => {
     window.dispatchEvent(new Event("resize"));
     await nextTick();
     expect(insets.value).toEqual({ top: 28, right: 138, bottom: 0, left: 95 });
+  });
+});
+
+describe("elementOf", () => {
+  it("unwraps component instances from the same or another window", () => {
+    const frame = document.createElement("iframe");
+    document.body.append(frame);
+    const foreign = frame.contentDocument!.createElement("div");
+    expect(elementOf(foreign)).toBe(foreign);
+    expect(elementOf({ $el: foreign } as unknown as ComponentPublicInstance)).toBe(foreign);
+    expect(
+      elementOf({ $el: document.createTextNode("text") } as unknown as ComponentPublicInstance),
+    ).toBeNull();
+    expect(elementOf(null)).toBeNull();
+  });
+});
+
+describe("frameCollision defaults", () => {
+  it("uses the default gap and the zero-top-band path for portaled containers", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    expect(
+      frameCollision(5, undefined, { top: 30, right: 6, bottom: 0, left: 0 }, undefined, container),
+    ).toEqual({
+      collisionPadding: { top: 38, right: 5, bottom: 5, left: 5 },
+      collisionBoundary: undefined,
+    });
+    expect(
+      frameCollision(5, undefined, { top: 0, right: 6, bottom: 0, left: 0 }, undefined, container),
+    ).toEqual({ collisionPadding: 5, collisionBoundary: undefined });
+  });
+});
+
+describe("frameCollisionBoundary defaults", () => {
+  it("defaults resolvers and gates corners on the top band", () => {
+    vi.spyOn(root, "clientWidth", "get").mockReturnValue(1000);
+    vi.spyOn(root, "clientHeight", "get").mockReturnValue(800);
+    const plain = frameCollisionBoundary({ top: 20, right: 10, bottom: 0, left: 0 });
+    const plainRect = plain as { x: number; y: number; width: number; height: number };
+    expect(plainRect).toEqual({
+      x: 0,
+      y: 20,
+      width: 990,
+      height: 780,
+    });
+    const zeroTop = frameCollisionBoundary({ top: 0, right: 4, bottom: 0, left: 0 });
+    expect((zeroTop as { width: number }).width).toBe(996);
+    const gated = frameCollisionBoundary(
+      { top: 10, right: 5, bottom: 0, left: 5 },
+      () => ({ top: 10, right: 5, bottom: 0, left: 5 }),
+      undefined,
+      () => false,
+    );
+    const gatedRect = gated as { x: number; y: number; width: number };
+    expect({ x: gatedRect.x, y: gatedRect.y, width: gatedRect.width }).toEqual({
+      x: 0,
+      y: 10,
+      width: 1000,
+    });
+    const doc = {
+      documentElement: { clientWidth: 500, clientHeight: 400 },
+      defaultView: window,
+    } as unknown as Document;
+    const withDoc = frameCollisionBoundary(
+      { top: 0, right: 20, bottom: 0, left: 12 },
+      undefined,
+      doc,
+      () => true,
+      4,
+      2,
+    );
+    const withDocRect = withDoc as { x: number; y: number; width: number; height: number };
+    expect(withDocRect).toEqual({
+      x: 10,
+      y: 0,
+      width: 472,
+      height: 400,
+    });
+  });
+});
+
+describe("anchorReachesFrameBand defaults", () => {
+  it("finds an unnamed tooltip trigger when no anchor function is given", () => {
+    const positioner = document.createElement("div");
+    positioner.innerHTML =
+      '<div data-slot="tooltip-trigger" data-state="open"></div><div data-slot="tooltip-content"></div>';
+    document.body.append(positioner);
+    expect(anchorReachesFrameBand(() => positioner)(28)).toBe(true);
+    expect(anchorReachesFrameBand(() => null)(28)).toBe(false);
+  });
+});
+
+describe("useFrameInsets change detection", () => {
+  it("ignores unchanged insets and picks up each changed side", async () => {
+    const insets = useFrameInsets();
+    setInsets({ top: "28px", end: "95px" });
+    window.dispatchEvent(new Event("resize"));
+    await nextTick();
+    window.dispatchEvent(new Event("resize"));
+    await nextTick();
+    expect(insets.value).toEqual({ top: 28, right: 95, bottom: 0, left: 0 });
+
+    setInsets({ top: "30px", end: "95px" });
+    window.dispatchEvent(new Event("resize"));
+    await nextTick();
+    expect(insets.value).toEqual({ top: 30, right: 95, bottom: 0, left: 0 });
+
+    setInsets({ top: "30px", end: "100px" });
+    window.dispatchEvent(new Event("resize"));
+    await nextTick();
+    expect(insets.value).toEqual({ top: 30, right: 100, bottom: 0, left: 0 });
+
+    setInsets({ top: "30px", end: "100px", start: "44px" });
+    window.dispatchEvent(new Event("resize"));
+    await nextTick();
+    expect(insets.value).toEqual({ top: 30, right: 100, bottom: 0, left: 44 });
+  });
+});
+
+describe("readFrameInsets containers", () => {
+  it("reads through a null ref container and falls back to the document element", () => {
+    setInsets({ top: "12px", start: "3px" });
+    expect(readFrameInsets({ current: null })).toEqual({ top: 12, right: 0, bottom: 0, left: 3 });
+    const body = vi.spyOn(document, "body", "get").mockReturnValue(null as unknown as HTMLElement);
+    expect(readFrameInsets()).toEqual({ top: 12, right: 0, bottom: 0, left: 3 });
+    body.mockRestore();
   });
 });

@@ -51,6 +51,7 @@ export function segmentedControlRoot(options: {
     options.inFitToolbar && "shrink-0",
     options.variant === "on-frame" && [
       "bg-fill-frame-medium",
+      "[&_svg[stroke=currentColor]]:stroke-current",
       "[&_[data-slot=segmented-control-item]]:text-foreground-on-frame-muted [&_[data-slot=segmented-control-item]]:hover:text-foreground-on-frame",
       "[&_[data-slot=segmented-control-item]]:hover:bg-transparent [&_[data-slot=segmented-control-item]]:hover:overlay-frame-medium",
       "[&_[data-slot=segmented-control-item]]:active:bg-transparent [&_[data-slot=segmented-control-item]]:active:overlay-frame-medium",

@@ -1,7 +1,7 @@
 {
   "repository": "botiverse/raft-design",
-  "commit": "61476ba9ecef079d3ba1a47956a5465dac3f6f0a",
-  "generatedAt": "2026-12-24T16:08:41.061Z",
+  "commit": "828a97be86d57979b11c7499ac4893d2f4192d21",
+  "generatedAt": "2026-12-27T04:34:29.555Z",
   "components": {
     "activity-inbox": {
       "status": "ported",
@@ -582,6 +582,16 @@
       "status": "ported",
       "upstreamPath": "packages/ui/src/components/video-controls",
       "localPath": "packages/ui/src/components/video-controls"
+    },
+    "corner-tag": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/corner-tag",
+      "localPath": "packages/ui/src/components/corner-tag"
+    },
+    "origin-band": {
+      "status": "ported",
+      "upstreamPath": "packages/ui/src/components/origin-band",
+      "localPath": "packages/ui/src/components/origin-band"
     }
   }
 }

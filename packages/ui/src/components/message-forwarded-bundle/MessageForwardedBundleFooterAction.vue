@@ -6,7 +6,9 @@ import { useForwardedBundleFold } from "./message-forwarded-bundle-fold";
 
 defineOptions({ name: "RaftMessageForwardedBundleFooterAction", inheritAttrs: false });
 
-const props = defineProps<{ expandedContent?: VNodeChild }>();
+const props = withDefaults(defineProps<{ expandedContent?: VNodeChild }>(), {
+  expandedContent: undefined,
+});
 const fold = useForwardedBundleFold();
 const attrs = useAttrs();
 const expanded = computed(() => Boolean(fold?.auto && !fold.collapsed));
@@ -33,11 +35,12 @@ function onClick(event: MouseEvent) {
     :class="rootClass"
     @click="onClick"
   >
-    <ExpandedContent
-      v-if="expanded && props.expandedContent !== undefined"
-      :node="props.expandedContent"
-    />
-    <slot v-else-if="expanded" name="expanded" />
+    <template v-if="expanded && props.expandedContent !== undefined">
+      <ExpandedContent :node="props.expandedContent" />
+    </template>
+    <template v-else-if="expanded">
+      <slot name="expanded" />
+    </template>
     <slot v-else />
   </button>
 </template>

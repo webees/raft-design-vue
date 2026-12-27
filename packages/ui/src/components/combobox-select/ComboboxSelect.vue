@@ -29,6 +29,7 @@ const props = withDefaults(defineProps<ComboboxSelectProps<ComboboxSelectOption,
   valueField: "value",
   disabledField: "disabled",
   filterable: true,
+  filter: undefined,
   remote: false,
   loading: false,
   create: false,
@@ -44,13 +45,19 @@ const props = withDefaults(defineProps<ComboboxSelectProps<ComboboxSelectOption,
   autoHighlight: true,
   defaultOpen: false,
   defaultInputValue: "",
+  readOnly: undefined,
+  readonly: undefined,
+  required: undefined,
 });
 
 const emit = defineEmits<{
   "update:modelValue": [value: ComboboxSelectValue | ComboboxSelectValue[] | null];
   "update:open": [open: boolean];
   "update:inputValue": [value: string];
-  "value-change": [value: ComboboxSelectValue | ComboboxSelectValue[] | null];
+  "value-change": [
+    value: ComboboxSelectValue | ComboboxSelectValue[] | null,
+    option: ComboboxSelectOption | (ComboboxSelectOption | undefined)[] | null | undefined,
+  ];
   search: [query: string];
   clear: [];
 }>();
@@ -293,7 +300,6 @@ const isRequired = computed(() => Boolean(props.required ?? props.inputProps?.re
 function setValue(next: ComboboxSelectValue | ComboboxSelectValue[] | null) {
   if (props.modelValue === undefined && props.value === undefined) looseValue.value = next;
   emit("update:modelValue", next);
-  emit("value-change", next);
   const optionFor = (value: ComboboxSelectValue) =>
     normalised.value.records.get(value) ?? selected.value.find((record) => record.value === value);
   const option = Array.isArray(next)
@@ -303,7 +309,7 @@ function setValue(next: ComboboxSelectValue | ComboboxSelectValue[] | null) {
     : next == null
       ? null
       : optionFor(next)?.option;
-  props.onValueChange?.(next, option);
+  emit("value-change", next, option);
 }
 
 function setOpen(next: boolean) {
@@ -323,7 +329,8 @@ function setOpen(next: boolean) {
 let suppressFocusOpenUntil = 0;
 
 function openOnFocus() {
-  if (Date.now() < suppressFocusOpenUntil) return;
+  if (Date.now() < suppressFocusOpenUntil || open.value || props.disabled || isReadonly.value)
+    return;
   setOpen(true);
 }
 
@@ -332,7 +339,6 @@ function setQuery(next: string, openList = true) {
   emit("update:inputValue", next);
   emit("search", next);
   props.onInputValueChange?.(next);
-  props.onSearch?.(next);
   if (openList && !open.value) setOpen(true);
   activeIndex.value = props.autoHighlight ? firstEnabledIndex() : -1;
 }
@@ -376,18 +382,18 @@ function removeValue(value: ComboboxSelectValue) {
 function clear() {
   setValue(props.multiple ? [] : null);
   setQuery("");
-  props.onClear?.();
   emit("clear");
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (props.disabled || props.readonly) return;
+  if (props.disabled || isReadonly.value) return;
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
+    const previous = activeIndex.value;
     if (!open.value) setOpen(true);
     const count = flatOptions.value.length;
     if (!count) return;
-    let next = activeIndex.value;
+    let next = previous >= 0 ? previous : event.key === "ArrowUp" ? 0 : -1;
     const direction = event.key === "ArrowDown" ? 1 : -1;
     for (let step = 0; step < count; step += 1) {
       next = (next + direction + count) % count;
@@ -432,6 +438,9 @@ watch(
   open,
   (isOpen) => {
     if (isOpen) {
+      if (props.autoHighlight && activeIndex.value < 0) {
+        activeIndex.value = firstEnabledIndex();
+      }
       void nextTick(() => {
         measureField();
         keepRoomBelow();
@@ -461,7 +470,12 @@ onBeforeUnmount(() => {
   >
     <div
       data-slot="combobox-select"
-      :class="cn('r-combobox-select__control', phone && 'r-combobox-select__control--phone')"
+      :class="
+        cn(
+          'r-combobox-select__control has-focus-visible:shadow-focus',
+          phone && 'r-combobox-select__control--phone',
+        )
+      "
       :data-status="status"
       :data-invalid="ariaInvalid ? '' : undefined"
       :data-disabled="disabled ? '' : undefined"

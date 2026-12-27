@@ -28,6 +28,8 @@ const rootClass = computed(() => root({ className: attrs.class as string }));
     :disabled="disabled"
     :name="name"
     data-slot="switch"
+    :data-checked="modelValue ? '' : undefined"
+    :data-unchecked="modelValue ? undefined : ''"
     :class="rootClass"
     @update:model-value="emit('update:modelValue', $event)"
   >

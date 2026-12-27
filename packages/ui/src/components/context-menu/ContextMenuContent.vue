@@ -5,6 +5,7 @@ import { contextMenu } from "./context-menu.variants";
 import MenuScrollContent from "../../lib/MenuScrollContent.vue";
 import type { PopupPositionerProps } from "../../lib/frame-insets";
 import { omitAttrs } from "../../lib/attrs";
+import { isHTMLElement } from "../../lib/owner-window";
 import { usePopupPositioner } from "../../lib/popup-positioner";
 import { useContextMenuPoint } from "./context-menu-point";
 
@@ -85,7 +86,7 @@ const onCloseAutoFocus = (event: Event) => {
     event.preventDefault();
     return;
   }
-  if (focus instanceof HTMLElement) {
+  if (isHTMLElement(focus)) {
     event.preventDefault();
     focus.focus();
   }

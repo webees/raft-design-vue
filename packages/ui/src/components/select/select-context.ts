@@ -7,7 +7,6 @@ const SELECT_ITEMS_KEY: InjectionKey<Ref<SelectItems | undefined>> = Symbol("raf
 const SELECT_ITEM_PARTS_KEY: InjectionKey<SelectItemParts> = Symbol("raft-select-item-parts");
 
 export interface SelectItemParts {
-  textId: Ref<string | undefined>;
   descriptionId: Ref<string | undefined>;
 }
 

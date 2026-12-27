@@ -22,6 +22,6 @@ const classes = computed(() => cn(combobox().clear(), props.className, attrs.cla
     :class="classes"
     @click="context?.clear()"
   >
-    <slot><X aria-hidden="true" /></slot>
+    <slot><X aria-hidden="true" class="size-3.5 shrink-0" /></slot>
   </button>
 </template>

@@ -161,8 +161,10 @@ export function autoScrollAt(x: number, y: number, targetDocument?: Document) {
             element.scrollWidth - element.clientWidth - 1,
           )
         : 0;
-      if (dx || dy) element.scrollBy(dx, dy);
-      return;
+      if (dx || dy) {
+        element.scrollBy(dx, dy);
+        return;
+      }
     }
     element = element.parentElement;
   }

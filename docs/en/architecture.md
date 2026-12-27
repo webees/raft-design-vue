@@ -113,8 +113,9 @@ Two Vue-specific exceptions are deliberate:
 ```
 check:parity → check:audit → check:behavior → check:recipes → check:docs-links → check:static
 → check:lockfile → check:audit-state → lint → typecheck → check:api →
-check:props → test:tooling → test → test:browser → build →
-check:tree-shaking → check:consumer-ssr → check:consumer-types
+check:props → test:tooling → test → test:browser → check:visual → build →
+measure:docs-first-paint → check:tree-shaking → check:consumer-ssr →
+check:consumer-types → check:package-consumer
 ```
 
 CI runs the same chain on Bun alone, plus duplicate/unused-code checks,
@@ -128,7 +129,7 @@ npm publish and reports a warning instead of failing.
 The root config enables `strict`, `exactOptionalPropertyTypes`,
 `noUncheckedIndexedAccess` and `verbatimModuleSyntax`. `vue-tsc` checks SFCs;
 `tsc` checks tooling and tests. Public types are snapshotted by `check:api`
-(1116 exports) and props by `check:props`. Both resolve re-exports and aliases
+(1142 exports) and props by `check:props`. Both resolve re-exports and aliases
 with the TypeScript compiler API and fail closed when the locked upstream
 snapshot is missing.
 

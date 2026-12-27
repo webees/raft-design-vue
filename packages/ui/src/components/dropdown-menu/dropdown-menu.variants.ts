@@ -27,7 +27,7 @@ export const dropdownMenu = tv({
       "[&>svg]:text-foreground-muted data-[disabled]:[&>svg]:text-foreground-disabled",
     ],
     itemIcon: ["shrink-0 text-foreground-muted data-disabled:text-foreground-disabled"],
-    itemLabel: ["min-w-0 flex-1 truncate"],
+    itemLabel: ["min-w-0 flex-1 truncate text-left"],
     itemDescription: ["mt-0.5 text-footnote text-foreground-muted"],
     shortcut: [
       "ml-auto",

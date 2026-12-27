@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { SelectContent } from "reka-ui";
+import { normalizeStyle } from "vue";
 import { SelectPortal } from "./SelectPortal";
 import { select } from "./select.variants";
 import type { PopupPositionerProps } from "../../lib/frame-insets";
@@ -40,24 +41,30 @@ const { bindings, setPositioner } = usePopupPositioner(props, {
   defaultPadding: 8,
 });
 const contentClass = computed(() => select().content({ className: attrs.class as string }));
+const contentStyle = computed(() =>
+  normalizeStyle([
+    attrs.style,
+    {
+      "--available-height": "var(--reka-select-content-available-height)",
+      "--available-width": "var(--reka-select-content-available-width)",
+      "--anchor-width": "var(--reka-select-trigger-width)",
+    },
+  ]),
+);
 </script>
 
 <template>
   <SelectPortal :to="to">
     <SelectContent
       :ref="setPositioner"
-      v-bind="{ ...attrs, class: undefined, ...bindings }"
+      v-bind="{ ...attrs, class: undefined, style: undefined, ...bindings }"
       :class="contentClass"
       :position="position"
       :prioritize-position="prioritizePosition"
       :as-child="asChild"
       :force-mount="forceMount"
-      data-slot="select-content"
-      style="
-        --available-height: var(--reka-select-content-available-height);
-        --available-width: var(--reka-select-content-available-width);
-        --anchor-width: var(--reka-select-trigger-width);
-      "
+      :data-slot="(attrs['data-slot'] as string | undefined) ?? 'select-content'"
+      :style="contentStyle"
     >
       <slot />
     </SelectContent>

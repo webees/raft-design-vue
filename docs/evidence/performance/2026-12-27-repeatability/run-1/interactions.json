@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-12-27T08:16:16.011Z",
+  "kind": "raft-interaction-performance",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+    "viewport": {
+      "width": 414,
+      "height": 896
+    },
+    "hardwareConcurrency": 18
+  },
+  "scenarios": [
+    {
+      "name": "typing",
+      "samples": 240,
+      "p50Ms": 0,
+      "p95Ms": 0.1,
+      "characters": 240
+    },
+    {
+      "name": "resize",
+      "samples": 60,
+      "p50Ms": 0.1,
+      "p95Ms": 0.5,
+      "panels": 2
+    },
+    {
+      "name": "drag",
+      "samples": 80,
+      "p50Ms": 0,
+      "p95Ms": 0,
+      "moves": 80
+    },
+    {
+      "name": "popover-lifecycle",
+      "samples": 20,
+      "p50Ms": 16.3,
+      "p95Ms": 16.7,
+      "cycles": 20
+    },
+    {
+      "name": "theme-toggle",
+      "samples": 80,
+      "p50Ms": 0.1,
+      "p95Ms": 0.2,
+      "themes": 2
+    }
+  ],
+  "heap": {
+    "source": "CDP Runtime.getHeapUsage after HeapProfiler.collectGarbage",
+    "beforeBytes": 8815380,
+    "afterBytes": 11680432,
+    "deltaBytes": 2865052
+  },
+  "budgets": {
+    "interactionP95Ms": 150,
+    "lifecycleP95Ms": 500
+  }
+}

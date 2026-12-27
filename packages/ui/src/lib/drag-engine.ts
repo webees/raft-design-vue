@@ -411,7 +411,7 @@ export function createDragEngine(options: DragEngineOptions = {}) {
 
   function finish(session: DragSession, reason: DragEndReason) {
     if (!reducedMotion(windowOfElement(session.data.element))) settle(session, reason);
-    if (reason === "drop" && session.over) options.onDragEnd?.(session, "drop");
+    if (reason === "drop") options.onDragEnd?.(session, "drop");
     else options.onDragCancel?.(session);
   }
 
@@ -640,21 +640,13 @@ export function createDragEngine(options: DragEngineOptions = {}) {
         entry,
         rect: entry.element.getBoundingClientRect(),
       }));
-      let next: { entry: DroppableRegistration; rect: DOMRect } | undefined;
-      if (direction === "up" || direction === "down") {
-        const sorted = [...rects].sort((a, b) => a.rect.top - b.rect.top);
-        const current = session.over?.id;
-        const index = sorted.findIndex((item) => item.entry.id === current);
-        const step = direction === "up" ? -1 : 1;
-        next = sorted[Math.max(0, Math.min(sorted.length - 1, index + step))] ?? sorted[0];
-      } else {
-        const sorted = [...rects].sort((a, b) => a.rect.left - b.rect.left);
-        const current = session.over?.id;
-        const index = sorted.findIndex((item) => item.entry.id === current);
-        const step = direction === "left" ? -1 : 1;
-        next = sorted[Math.max(0, Math.min(sorted.length - 1, index + step))] ?? sorted[0];
-      }
-      if (!next) return;
+      const vertical = direction === "up" || direction === "down";
+      const sorted = [...rects].sort((a, b) =>
+        vertical ? a.rect.top - b.rect.top : a.rect.left - b.rect.left,
+      );
+      const index = sorted.findIndex((item) => item.entry.id === session.over?.id);
+      const step = direction === "up" || direction === "left" ? -1 : 1;
+      const next = sorted[Math.max(0, Math.min(sorted.length - 1, index + step))]!;
       session.over = {
         data: next.entry.data,
         id: next.entry.id,
@@ -669,7 +661,7 @@ export function createDragEngine(options: DragEngineOptions = {}) {
     drop() {
       const session = active.value;
       if (!session?.keyboard) return;
-      end(null, session.over ? "drop" : "cancel");
+      end(null, "drop");
     },
     cancel,
   };

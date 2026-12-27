@@ -26,6 +26,6 @@ const classes = computed(() => cn(combobox().chipRemove(), props.className, attr
         : context?.clear()
     "
   >
-    <slot><X aria-hidden="true" /></slot>
+    <slot><X aria-hidden="true" class="size-3 shrink-0" /></slot>
   </button>
 </template>

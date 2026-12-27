@@ -21,8 +21,9 @@ mismatches.
   (Apache-2.0) with `@vitest/browser-playwright` supplies real-browser tests
   for layout, focus, pointer, keyboard, portal, scroll, and touch behavior.
 - CI installs Chromium explicitly, runs the browser suite, enforces coverage
-  thresholds, `knip`, and the 6-line/40-token `jscpd` gate. Playwright and
-  Vitest are development-only and do not enter the package tarball.
+  thresholds of 90% statements, 85% branches, 90% functions and 90% lines,
+  `knip`, and the 6-line/40-token `jscpd` gate. Playwright and Vitest are
+  development-only and do not enter the package tarball.
 - Static package/build checks run before and after build, including the strict
   consumer type compile and a root-import SSR smoke test.
 

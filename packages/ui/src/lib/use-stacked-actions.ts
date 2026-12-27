@@ -1,7 +1,15 @@
-import { onBeforeUnmount, shallowRef, watch, type Ref, type ShallowRef } from "vue";
+import {
+  onBeforeUnmount,
+  shallowRef,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+  type Ref,
+  type ShallowRef,
+} from "vue";
 
 import { laidOutChildren } from "./laid-out-children";
-import { ownerWindow } from "./owner-window";
+import { isHTMLElement, ownerWindow } from "./owner-window";
 
 /**
  * The commit button goes on top of the stack, Cancel under it. The markup
@@ -18,7 +26,7 @@ export const stackedActions = [
 ];
 
 function contentWidth(element: Element) {
-  const style = getComputedStyle(element);
+  const style = ownerWindow(element).getComputedStyle(element);
   return (
     element.getBoundingClientRect().width -
     (Number.parseFloat(style.paddingLeft) || 0) -
@@ -42,7 +50,7 @@ function rowOverflows(row: HTMLElement, frame: HTMLElement) {
   let end = Number.NEGATIVE_INFINITY;
   for (const child of laidOutChildren(row)) {
     const box = child.getBoundingClientRect();
-    const style = getComputedStyle(child);
+    const style = ownerWindow(child).getComputedStyle(child);
     start = Math.min(start, box.left - (Number.parseFloat(style.marginLeft) || 0));
     end = Math.max(end, box.right + (Number.parseFloat(style.marginRight) || 0));
   }
@@ -56,12 +64,13 @@ function rowOverflows(row: HTMLElement, frame: HTMLElement) {
  * buttons beside a note).
  */
 export function useStackedActions<T extends HTMLElement>(
-  options: { inParent?: boolean } = {},
+  options: { inParent?: MaybeRefOrGetter<boolean> } = {},
 ): { row: ShallowRef<T | null>; rowRef: (element: unknown) => void; stacked: Ref<boolean> } {
   const { inParent = false } = options;
+  const inParentNow = () => toValue(inParent);
   const row = shallowRef(null) as ShallowRef<T | null>;
   const rowRef = (element: unknown) => {
-    row.value = (element ?? null) as T | null;
+    row.value = isHTMLElement(element) ? (element as T) : null;
   };
   const stacked = ref(false);
   let stop: (() => void) | undefined;
@@ -69,10 +78,10 @@ export function useStackedActions<T extends HTMLElement>(
   const cleanup = () => stop?.();
 
   watch(
-    row,
-    (current) => {
+    [row, inParentNow],
+    ([current]) => {
       cleanup();
-      const frame = inParent ? current?.parentElement : current;
+      const frame = inParentNow() ? current?.parentElement : current;
       if (!current || !frame) return;
       const view = ownerWindow(current);
       if (typeof view.ResizeObserver === "undefined") return;
@@ -99,7 +108,7 @@ export function useStackedActions<T extends HTMLElement>(
       resize.observe(frame);
       resize.observe(current);
       for (const child of current.children) resize.observe(child);
-      const mutation = new MutationObserver(schedule);
+      const mutation = new view.MutationObserver(schedule);
       mutation.observe(current, { childList: true, characterData: true, subtree: true });
 
       const fonts = current.ownerDocument.fonts;

@@ -9,6 +9,7 @@ Thanks for helping build the Vue port of Raft.
 ```bash
 bun install
 bunx playwright install chromium # add --with-deps on a minimal Linux runner
+bun run fetch:upstream # locked upstream source and visual goldens
 bun run dev       # docs gallery at http://localhost:3000
 bun run verify    # the full gate
 ```
@@ -29,7 +30,7 @@ tooling/upstream   Sync, lockfile, drift report, parity manifest
 ## Porting a component
 
 1. After an upstream sync adds a `planned` component to
-   `tooling/upstream/component-manifest.json`, pick it. All 116 components in
+   `tooling/upstream/component-manifest.json`, pick it. All 118 components in
    the current snapshot are already ported.
 2. Read its upstream source and Markdown doc in the pinned snapshot under
    `tooling/upstream/.work/`.
@@ -50,19 +51,23 @@ tooling/upstream   Sync, lockfile, drift report, parity manifest
 bun run verify
 ```
 
-The chain is parity, upstream audit, docs links, the static audit, lockfile
-and audit-state checks, Biome, `vue-tsc`, API surface, props snapshot, Vitest,
-Chromium browser tests,
-production build, the built-entry SSR smoke test and consumer type checks. CI
-also enforces duplicate/unused-code
-checks, coverage and a dependency audit. Pull requests must be green.
+The chain is parity, upstream audit, behavior and recipe checks, docs links,
+static, lockfile and audit-state checks, Biome, `vue-tsc`, API surface, props
+snapshot, tooling tests, Vitest, Chromium browser tests, production build,
+the 38-image visual parity comparison, production build, tree-shaking, the
+built-entry SSR smoke test and consumer checks. CI also
+enforces duplicate/unused-code checks, coverage and a dependency audit. Pull
+requests must be green.
 
 The required browser suite runs in Chromium through Playwright; CI also runs
 Firefox and Safari/WebKit as additional evidence. CDP-only pointer and touch
 cases are skipped outside Chromium, while layout, focus and keyboard cases run
-on every engine. Accessibility intent follows the upstream design
-specifications, without a claim of full WCAG or assistive-technology
-certification.
+on every engine. `src/test/accessibility.browser.test.ts` runs axe-core WCAG
+A/AA rules over representative components and open overlay surfaces (dialog,
+dropdown menu, select listbox, popover), and asserts the 24px pointer target
+of compact controls. Automated scans are a regression net only: accessibility
+intent follows the upstream design specifications, without a claim of full
+WCAG or assistive-technology certification.
 
 Useful subsets:
 
@@ -74,6 +79,7 @@ cd packages/ui && bunx vitest run src/components/<name>
 bun run --cwd packages/ui test:browser
 bun run --cwd packages/ui test:browser:firefox
 bun run --cwd packages/ui test:browser:webkit
+bun run check:visual
 ```
 
 ## Upstream sync
@@ -108,7 +114,9 @@ the diff, port anything new, then commit. Never hand-edit synced files;
 - Vue template usage is invisible to Biome's script analysis, so `vue-tsc` is
   the source of truth for `.vue` unused/type-import rules.
 - Use `<script setup lang="ts">` with typed props and emits.
-- Prefer `defineModel` for `v-model`.
+- Keep `modelValue` / `update:modelValue` explicit for controlled parity
+  wrappers; use `defineModel` only when its local-state semantics match the
+  upstream contract.
 - Keep components token-driven and free of hard-coded colors.
 - Do not hand-edit generated files (`*.generated.ts`, `foundation.css`,
   `themes.css`, `upstream-styles.css`, `tokens.json`, `themes.json`,

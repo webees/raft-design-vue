@@ -264,7 +264,7 @@ onBeforeUnmount(() => {
         aria-hidden="true"
         data-slot="tab-drop-line"
         :class="styles.dropLine()"
-        :style="{ left: line }"
+        :style="{ left: `${line}px` }"
       />
     </div>
     <DropdownMenu v-if="fit.overflow">

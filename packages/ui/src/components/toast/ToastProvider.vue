@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ToastProvider } from "reka-ui";
-import type { GlobalToastManager } from "reka-ui";
+import type { GlobalToastManager as RekaGlobalToastManager } from "reka-ui";
 
 import {
   TOAST_COMMANDS_KEY,
@@ -13,6 +13,7 @@ import {
   setToastManagerActionTimeout,
   toast,
   toastCommands,
+  type ToastManager,
 } from "./toast";
 import {
   getSwipeDirection,
@@ -21,6 +22,7 @@ import {
   type ToastStrategy,
 } from "./toast-context";
 import { ToastPortal } from "./ToastPortal";
+import ToastLiveAnnouncer from "./ToastLiveAnnouncer.vue";
 import ToastViewport from "./ToastViewport.vue";
 import ToastDefaultList from "./ToastDefaultList.vue";
 
@@ -34,7 +36,7 @@ const props = withDefaults(
     swipeDirection?: "up" | "down" | "left" | "right";
     swipeThreshold?: number;
     limit?: number;
-    toastManager?: GlobalToastManager;
+    toastManager?: ToastManager;
     timeout?: number;
     actionTimeout?: number;
     portalContainer?: HTMLElement | string;
@@ -53,6 +55,7 @@ const props = withDefaults(
 );
 
 const manager = computed(() => props.toastManager ?? defaultToastManager);
+const rekaManager = computed(() => manager.value as unknown as RekaGlobalToastManager);
 const commands = computed(() =>
   manager.value === defaultToastManager ? toast : toastCommands(manager.value),
 );
@@ -107,9 +110,10 @@ onBeforeUnmount(() => {
     :swipe-direction="resolvedSwipeDirection"
     :swipe-threshold="swipeThreshold"
     :limit="limit"
-    :toast-manager="manager"
+    :toast-manager="rekaManager"
   >
     <slot />
+    <ToastLiveAnnouncer />
     <ToastPortal v-if="renderViewport" :to="portalContainer">
       <ToastViewport
         :placement="viewportPlacement"

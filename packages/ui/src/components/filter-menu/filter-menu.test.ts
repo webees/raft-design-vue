@@ -97,6 +97,30 @@ async function openMenu() {
   await nextTick();
 }
 
+const press = (target: EventTarget, key: string, init: KeyboardEventInit = {}) => {
+  target.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key,
+      ...init,
+    }),
+  );
+};
+
+const typeInto = async (input: HTMLInputElement, value: string) => {
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await flushPromises();
+  await nextTick();
+};
+
+const pointerMove = (target: Element, pointerType: string) => {
+  const event = new MouseEvent("pointermove", { bubbles: true });
+  Object.defineProperty(event, "pointerType", { value: pointerType });
+  target.dispatchEvent(event);
+};
+
 describe("FilterMenu", () => {
   it("opens the fields, opens a field's values, and reports a choice", async () => {
     const wrapper = mountMenu();
@@ -313,5 +337,250 @@ describe("FilterMenu", () => {
     );
     expect(document.activeElement).not.toBe(outerSearch);
     expect(document.querySelector('[data-slot="filter-menu-values-popup"]')).toBeNull();
+  });
+
+  it("navigates fields and search results with the keyboard", async () => {
+    const wrapper = mountMenu();
+    await openMenu();
+    const search = document.body.querySelector<HTMLInputElement>(
+      '[role="combobox"][aria-label="Filter"]',
+    )!;
+    expect(search.getAttribute("aria-activedescendant")).toMatch(/-row-0$/);
+
+    press(search, "Enter", { isComposing: true });
+    await flushPromises();
+    expect(document.querySelector('[data-slot="filter-menu-values"]')).toBeNull();
+
+    press(search, "ArrowDown");
+    await nextTick();
+    expect(search.getAttribute("aria-activedescendant")).toMatch(/-row-1$/);
+    press(search, "ArrowUp");
+    await nextTick();
+    expect(search.getAttribute("aria-activedescendant")).toMatch(/-row-0$/);
+
+    await typeInto(search, "done");
+    expect(document.querySelectorAll('[data-slot="filter-menu-option"]')).toHaveLength(1);
+    press(search, "Enter");
+    await flushPromises();
+    expect(wrapper.emitted("change")?.at(-1)).toEqual([{ status: ["done"] }]);
+
+    await typeInto(search, "missing");
+    expect(
+      document.body.querySelector('[data-slot="filter-menu-empty"]')?.textContent?.trim(),
+    ).toBe('No filter matches "missing"');
+    press(search, "ArrowDown");
+    press(search, "Enter");
+    await flushPromises();
+    expect(wrapper.emitted("change")?.at(-1)).toEqual([{ status: ["done"] }]);
+
+    await typeInto(search, "");
+    press(search, "Escape");
+    await flushPromises();
+    expect(document.querySelector('[data-slot="filter-menu-list"]')).toBeNull();
+  });
+
+  it("supports keyboard selection and back navigation in value panes", async () => {
+    const wrapper = mountMenu();
+    await openMenu();
+    const outerSearch = document.body.querySelector<HTMLInputElement>(
+      '[role="combobox"][aria-label="Filter"]',
+    )!;
+
+    press(outerSearch, "ArrowRight");
+    await flushPromises();
+    await nextTick();
+    const values = document.body.querySelector<HTMLElement>(
+      '[data-slot="filter-menu-values"] [role="listbox"]',
+    )!;
+    expect(values.getAttribute("aria-activedescendant")).toMatch(/-option-0$/);
+
+    press(values, "End");
+    await nextTick();
+    expect(values.getAttribute("aria-activedescendant")).toMatch(/-option-1$/);
+    press(values, "Home");
+    await nextTick();
+    expect(values.getAttribute("aria-activedescendant")).toMatch(/-option-0$/);
+    press(values, "ArrowDown");
+    await nextTick();
+    expect(values.getAttribute("aria-activedescendant")).toMatch(/-option-1$/);
+    press(values, "ArrowUp");
+    press(values, "ArrowDown");
+    press(values, " ");
+    await flushPromises();
+    expect(wrapper.emitted("change")?.at(-1)).toEqual([{ status: ["done"] }]);
+
+    press(values, "ArrowLeft");
+    await flushPromises();
+    await nextTick();
+    expect(document.querySelector('[data-slot="filter-menu-values"]')).toBeNull();
+    expect(document.activeElement).toBe(outerSearch);
+
+    press(outerSearch, "ArrowRight");
+    await flushPromises();
+    await nextTick();
+    const reopened = document.body.querySelector<HTMLElement>(
+      '[data-slot="filter-menu-values"] [role="listbox"]',
+    )!;
+    press(reopened, "Enter");
+    await flushPromises();
+    expect(wrapper.emitted("change")?.at(-1)).toEqual([{ status: ["done", "progress"] }]);
+    press(reopened, "Escape");
+    await flushPromises();
+    await nextTick();
+    expect(document.querySelector('[data-slot="filter-menu-values"]')).toBeNull();
+    expect(document.activeElement).toBe(outerSearch);
+  });
+
+  it("applies searchable values and empty states in the keyboard flow", async () => {
+    const wrapper = mountMenu({ fields: [FIELDS[1]] });
+    await openMenu();
+    const input = document.body.querySelector<HTMLInputElement>(
+      '[role="combobox"][aria-label="Search people"]',
+    )!;
+    press(input, "Home");
+    press(input, " ");
+    press(input, "ArrowDown");
+    await nextTick();
+    expect(input.getAttribute("aria-activedescendant")).toMatch(/-option-1$/);
+    press(input, "Enter");
+    await flushPromises();
+    expect(wrapper.emitted("change")?.at(-1)).toEqual([{ assignee: ["tenny"] }]);
+
+    await typeInto(input, "missing");
+    expect(
+      document.body.querySelector('[data-slot="filter-menu-empty"]')?.textContent?.trim(),
+    ).toBe("No people found");
+    press(input, "ArrowLeft");
+    press(input, "ArrowDown");
+    press(input, "Enter");
+    await flushPromises();
+    expect(document.querySelector('[data-slot="filter-menu-values"]')).toBeTruthy();
+
+    await typeInto(input, "");
+    press(input, "ArrowLeft");
+    press(input, "Escape");
+    await flushPromises();
+    expect(document.querySelector('[data-slot="filter-menu-values"]')).toBeNull();
+  });
+
+  it("opens field previews after a mouse hover and clears pending timers on leave", async () => {
+    mountMenu();
+    await openMenu();
+    const rows = [
+      ...document.body.querySelectorAll<HTMLElement>('[data-slot="filter-menu-field"]'),
+    ];
+
+    pointerMove(rows[0]!, "touch");
+    await new Promise((resolve) => setTimeout(resolve, 140));
+    expect(document.querySelector('[data-slot="filter-menu-values"]')).toBeNull();
+
+    pointerMove(rows[0]!, "mouse");
+    rows[0]!.dispatchEvent(new MouseEvent("pointerleave", { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 140));
+    expect(document.querySelector('[data-slot="filter-menu-values"]')).toBeNull();
+
+    pointerMove(rows[0]!, "mouse");
+    await new Promise((resolve) => setTimeout(resolve, 140));
+    await flushPromises();
+    expect(
+      document.body
+        .querySelector('[data-slot="filter-menu-values"] [role="listbox"]')
+        ?.getAttribute("aria-label"),
+    ).toBe("Status");
+
+    pointerMove(rows[1]!, "mouse");
+    await new Promise((resolve) => setTimeout(resolve, 140));
+    await flushPromises();
+    expect(
+      document.body.querySelector('[role="combobox"][aria-label="Search people"]'),
+    ).toBeTruthy();
+  });
+
+  it("operates the phone sheet, clear action, field drill-down and back button", async () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: true,
+        media: "",
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    const wrapper = mountMenu({
+      fields: [{ ...FIELDS[0], icon: "status-icon" }, FIELDS[1]],
+      value: { status: ["done"] },
+    });
+    button().click();
+    await flushPromises();
+    await nextTick();
+    expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
+    expect(
+      document.body.querySelector('[data-slot="filter-menu-sheet-field"]')?.textContent?.trim(),
+    ).toContain("Done");
+
+    const clearAll = [...document.body.querySelectorAll<HTMLButtonElement>("button")].find(
+      (element) => element.textContent?.trim() === "Clear all",
+    )!;
+    clearAll.click();
+    await flushPromises();
+    expect(wrapper.emitted("change")?.at(-1)).toEqual([{}]);
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-slot="filter-menu-sheet-field"][data-field="status"]',
+      )!
+      .click();
+    await flushPromises();
+    await nextTick();
+    const back = document.body.querySelector<HTMLButtonElement>(`[aria-label="${MESSAGES.back}"]`)!;
+    expect(back).toBeTruthy();
+    back.click();
+    await flushPromises();
+    await nextTick();
+    expect(document.querySelector('[data-slot="filter-menu-sheet-field"]')).toBeTruthy();
+
+    document.body
+      .querySelector<HTMLButtonElement>(
+        '[data-slot="filter-menu-sheet-field"][data-field="assignee"]',
+      )!
+      .click();
+    await flushPromises();
+    await nextTick();
+    const people = document.body.querySelector<HTMLInputElement>(
+      '[role="combobox"][aria-label="Search people"]',
+    )!;
+    await typeInto(people, "kirby");
+    press(people, "Enter");
+    await flushPromises();
+    expect(wrapper.emitted("change")?.at(-1)).toEqual([{ assignee: ["kirby"] }]);
+
+    const done = [...document.body.querySelectorAll<HTMLButtonElement>("button")].find(
+      (element) => element.textContent?.trim() === MESSAGES.done,
+    )!;
+    done.click();
+    await flushPromises();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it("opens a phone chip directly in its field sheet without a back button", async () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: true,
+        media: "",
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    mountMenu({ value: { status: ["done"] } });
+    const trigger = [...document.body.querySelectorAll<HTMLButtonElement>("button")].find(
+      (element) => element.textContent?.includes("Status: Done"),
+    )!;
+    trigger.click();
+    await flushPromises();
+    await nextTick();
+    expect(document.body.querySelector('[role="dialog"]')).toBeTruthy();
+    expect(document.body.querySelector(`[aria-label="${MESSAGES.back}"]`)).toBeNull();
+    expect(document.body.querySelector('[data-slot="filter-menu-values"]')).toBeTruthy();
   });
 });

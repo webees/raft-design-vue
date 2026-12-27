@@ -40,4 +40,24 @@ describe("focus target handlers", () => {
     blocked.onCloseAutoFocus(event);
     expect(event.defaultPrevented).toBe(true);
   });
+
+  it("restores the target if the closing focus scope reverts focus in the same event", async () => {
+    const previous = document.createElement("button");
+    const target = document.createElement("button");
+    document.body.append(previous, target);
+    previous.focus();
+    const { onCloseAutoFocus } = createFocusHandlers(
+      () => true,
+      () => target,
+    );
+    const event = new Event("close-auto-focus", { cancelable: true });
+
+    onCloseAutoFocus(event);
+    previous.focus();
+    await Promise.resolve();
+
+    expect(document.activeElement).toBe(target);
+    target.remove();
+    previous.remove();
+  });
 });

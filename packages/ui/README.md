@@ -36,7 +36,7 @@ Set `class="light"` or `class="dark"` plus an optional `data-theme`
 
 ## What is inside
 
-- 116 upstream component directories, 1116 exported types
+- 118 upstream component directories, 1142 exported types
 - Tailwind v4 foundation, ten themes, bundled Space Grotesk / Space Mono
 - Reka UI primitives with upstream recipe strings preserved
 - Strict TypeScript declarations, `skipLibCheck: false` compatible

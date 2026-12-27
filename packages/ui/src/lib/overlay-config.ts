@@ -12,7 +12,7 @@ export type OverlayConfig = boolean | OverlaySettings;
 export interface PortalConfig {
   className?: string;
   class?: string;
-  to?: string | HTMLElement;
+  to?: string | HTMLElement | null;
   disabled?: boolean;
   [key: string]: unknown;
 }
@@ -42,7 +42,7 @@ export function portalClassNames(portalProps: PortalConfig | undefined): string 
 }
 
 export function resolvePortalTarget(
-  direct?: string | HTMLElement,
+  direct?: string | HTMLElement | null,
   portalProps?: PortalConfig,
   fallback?: string,
 ): string | HTMLElement | undefined {

@@ -1,6 +1,7 @@
 import {
   computed,
   defineComponent,
+  h,
   onBeforeUnmount,
   provide,
   reactive,
@@ -8,6 +9,7 @@ import {
   watch,
   type PropType,
 } from "vue";
+import { ConfigProvider } from "reka-ui";
 
 import { installInputModality } from "../input-modality";
 import {
@@ -22,6 +24,8 @@ export interface ThemeProviderProps {
   mode?: ThemeMode;
   defaultMode?: ThemeMode;
   onModeChange?: (mode: ThemeMode) => void;
+  /** Text and interaction direction used by Reka primitives. */
+  dir?: "ltr" | "rtl";
   /** Persist an uncontrolled mode under this localStorage key. */
   storageKey?: string;
   /**
@@ -70,6 +74,7 @@ export const ThemeProvider = defineComponent({
       type: Function as PropType<(mode: ThemeMode) => void>,
       default: undefined,
     },
+    dir: { type: String as PropType<"ltr" | "rtl">, default: undefined },
     storageKey: { type: String, default: undefined },
     syncDom: { type: Boolean, default: true },
   },
@@ -138,6 +143,6 @@ export const ThemeProvider = defineComponent({
     });
     provide(THEME_STATE_KEY, state);
 
-    return () => slots.default?.();
+    return () => h(ConfigProvider, { dir: props.dir }, slots);
   },
 });

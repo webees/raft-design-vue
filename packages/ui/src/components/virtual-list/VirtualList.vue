@@ -239,7 +239,10 @@ function rebuildTree() {
 
 rebuildTree();
 
-watch(estimatedSize, rebuildTree);
+watch(estimatedSize, () => {
+  rebuildTree();
+  syncRange("estimate");
+});
 
 watch(
   () => props.sessionId,
@@ -274,6 +277,7 @@ watch(
       committedTree = tree.value;
       committedRange = { ...range.value };
       committedPrependIndexes = prependIndexes.value;
+      syncRange("items");
       return;
     }
     const listEl = rootEl.value;
@@ -305,6 +309,7 @@ watch(
     committedTree = tree.value;
     committedRange = { ...range.value };
     committedPrependIndexes = prependIndexes.value;
+    syncRange("items");
   },
   { flush: "pre" },
 );
@@ -1538,9 +1543,15 @@ defineExpose(api);
       <slot v-if="$slots.empty" name="empty" />
       <VNodeRenderer v-else-if="emptyNode !== undefined" :node="emptyNode" />
     </div>
-    <VNodeRenderer v-if="footerNode !== undefined" :node="footerNode" />
-    <slot v-else name="footer" />
+    <slot name="footer">
+      <VNodeRenderer v-if="footerNode !== undefined" :node="footerNode" />
+    </slot>
     <div v-if="paddingBottom" :style="{ paddingBottom: `${paddingBottom}px` }" />
-    <slot name="footer-after-bottom-padding">{{ footerAfterBottomPadding }}</slot>
+    <slot name="footer-after-bottom-padding">
+      <VNodeRenderer
+        v-if="footerAfterBottomPadding !== undefined"
+        :node="footerAfterBottomPadding"
+      />
+    </slot>
   </div>
 </template>

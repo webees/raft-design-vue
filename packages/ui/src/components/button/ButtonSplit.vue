@@ -7,14 +7,20 @@ defineOptions({ name: "RaftButtonSplit", inheritAttrs: false });
 
 const props = withDefaults(defineProps<{ disabled?: boolean }>(), { disabled: false });
 const attrs = useAttrs();
-const stickerParts = ref(0);
+let stickerCount = 0;
+const stickerParts = ref(false);
 const size = ref<ButtonSplitSize>("md");
+
+function setStickerCount(next: number) {
+  stickerCount = Math.max(0, next);
+  stickerParts.value = stickerCount > 0;
+}
 
 const context: ButtonSplitContextValue = {
   disabled: computed(() => props.disabled),
   registerStickerPart: () => {
-    stickerParts.value += 1;
-    return () => (stickerParts.value = Math.max(0, stickerParts.value - 1));
+    setStickerCount(stickerCount + 1);
+    return () => setStickerCount(stickerCount - 1);
   },
   setSize: (next) => (size.value = next),
 };
@@ -28,7 +34,7 @@ const rootClass = computed(() => cn(buttonSplit(), attrs.class as string | undef
     role="group"
     v-bind="{ ...attrs, class: undefined }"
     data-slot="button-split"
-    :data-sticker-edge="stickerParts > 0 ? '' : undefined"
+    :data-sticker-edge="stickerParts ? '' : undefined"
     :data-size="size"
     :class="rootClass"
   >

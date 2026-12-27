@@ -23,6 +23,11 @@ on every engine. Install another engine locally with
 behavior follows the [upstream accessibility specification](../../design/foundations/accessibility.md),
 without a claim of full WCAG or assistive-technology certification. Include
 browser, operating-system and assistive-technology versions in issue reports.
+The same browser run executes axe-core WCAG A/AA rule scans over representative
+components and open overlay surfaces (dialog, dropdown menu, select listbox,
+popover), and checks the 24px pointer target of compact controls; the scans are
+a regression net, not a certification. See [Accessibility](./accessibility.md)
+for the automated evidence, scan limits and what is not verified.
 
 ## Install
 
@@ -34,6 +39,10 @@ bun add @webees/raft-design-vue
 
 The package ships compiled ESM, Vue type declarations and the generated
 stylesheet. Consumers do not need Rslib, Reka UI or the auto-import plugin.
+
+For right-to-left layouts, set `dir="rtl"` on the document root and give the
+application-level `ThemeProvider` the same `dir` value so Reka primitives use
+the matching keyboard and popup orientation.
 
 ## Styles
 

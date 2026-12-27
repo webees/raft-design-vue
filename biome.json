@@ -46,7 +46,10 @@
     }
   },
   "json": { "formatter": { "enabled": true, "indentWidth": 2 } },
-  "css": { "formatter": { "enabled": true, "quoteStyle": "double" } },
+  "css": {
+    "formatter": { "enabled": true, "quoteStyle": "double" },
+    "parser": { "tailwindDirectives": true }
+  },
   "assist": { "actions": { "source": { "organizeImports": "off" } } },
   "linter": {
     "enabled": true,

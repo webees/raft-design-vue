@@ -39,7 +39,14 @@ export const recipePart = (
   dataSlot: string,
   style: (className?: string) => string,
   helperText?: string,
-) => createSlotPart({ name, tag, dataSlot, className: style, helperText });
+) =>
+  createSlotPart({
+    name,
+    tag,
+    dataSlot,
+    className: (className) => cn(style(className), className),
+    helperText,
+  });
 
 type SlotClass = (options?: { class?: string }) => string;
 type RecipeSlots = Record<string, unknown>;

@@ -18,30 +18,40 @@ export interface LabelValueParts {
   value: string;
 }
 
+type StyleProperty = "width" | "maxWidth" | "whiteSpace" | "flexWrap";
+
+function measureWithStyles(
+  elements: HTMLElement[],
+  overrides: Partial<Record<StyleProperty, string>>,
+): number[] {
+  const entries = Object.entries(overrides) as [StyleProperty, string][];
+  const saved = elements.map(({ style }) => entries.map(([property]) => style[property]));
+  try {
+    for (const { style } of elements) {
+      for (const [property, value] of entries) style[property] = value;
+    }
+    return elements.map((element) => element.getBoundingClientRect().width);
+  } finally {
+    elements.forEach(({ style }, index) => {
+      entries.forEach(([property], entryIndex) => {
+        style[property] = saved[index]![entryIndex]!;
+      });
+    });
+  }
+}
+
 /**
  * Reads every element's width with nothing wrapping inside it: all of them go
  * to one-line layout, are read in one pass and get their inline style back, so
  * the list is laid out once for the read, not once per element.
  */
 function oneLineWidths(elements: HTMLElement[]): number[] {
-  const saved = elements.map(
-    ({ style }) => [style.width, style.maxWidth, style.whiteSpace, style.flexWrap] as const,
-  );
-  for (const { style } of elements) {
-    style.width = "max-content";
-    style.maxWidth = "none";
-    style.whiteSpace = "nowrap";
-    style.flexWrap = "nowrap";
-  }
-  const widths = elements.map((element) => element.getBoundingClientRect().width);
-  elements.forEach(({ style }, index) => {
-    const [width, maxWidth, whiteSpace, flexWrap] = saved[index]!;
-    style.width = width;
-    style.maxWidth = maxWidth;
-    style.whiteSpace = whiteSpace;
-    style.flexWrap = flexWrap;
+  return measureWithStyles(elements, {
+    width: "max-content",
+    maxWidth: "none",
+    whiteSpace: "nowrap",
+    flexWrap: "nowrap",
   });
-  return widths;
 }
 
 /**
@@ -52,18 +62,10 @@ function oneLineWidths(elements: HTMLElement[]): number[] {
  * value's pieces are laid out no narrower than it.
  */
 function minContentWidths(elements: HTMLElement[]): number[] {
-  const saved = elements.map(({ style }) => [style.width, style.maxWidth] as const);
-  for (const { style } of elements) {
-    style.width = "min-content";
-    style.maxWidth = "none";
-  }
-  const widths = elements.map((element) => element.getBoundingClientRect().width);
-  elements.forEach(({ style }, index) => {
-    const [width, maxWidth] = saved[index]!;
-    style.width = width;
-    style.maxWidth = maxWidth;
+  return measureWithStyles(elements, {
+    width: "min-content",
+    maxWidth: "none",
   });
-  return widths;
 }
 
 /**

@@ -62,6 +62,141 @@ describe("DialogSheet", () => {
     wrapper.unmount();
   });
 
+  it("animates resize changes once, respects reduced motion and ending styles, and scrolls problems", async () => {
+    vi.useFakeTimers();
+    const callbacks: Array<() => void> = [];
+    class FakeResizeObserver {
+      constructor(callback: () => void) {
+        callbacks.push(callback);
+      }
+      observe() {}
+      disconnect() {}
+    }
+    const originalResize = window.ResizeObserver;
+    const originalMatchMedia = window.matchMedia;
+    let reducedMatches = false;
+    const media = {
+      get matches() {
+        return reducedMatches;
+      },
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    Object.defineProperty(window, "ResizeObserver", {
+      configurable: true,
+      value: FakeResizeObserver,
+    });
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: () => media,
+    });
+    const wrapper = mountSheet();
+    await nextTick();
+    await nextTick();
+    const popup = document.querySelector<HTMLElement>('[data-slot="dialog-content"]')!;
+    let box = { height: 100, width: 300 };
+    vi.spyOn(popup, "getBoundingClientRect").mockImplementation(() => box as DOMRect);
+    expect(callbacks.length).toBeGreaterThan(0);
+    const fire = () => {
+      for (const callback of callbacks) callback();
+    };
+    fire();
+    box = { height: 120, width: 300 };
+    fire();
+    expect(popup.style.getPropertyValue("--dialog-sheet-height")).toBe("120px");
+    fire();
+    box = { height: 140, width: 300 };
+    fire();
+    expect(popup.style.getPropertyValue("--dialog-sheet-height")).toBe("120px");
+    vi.advanceTimersByTime(260);
+    await nextTick();
+    expect(popup.style.getPropertyValue("--dialog-sheet-height")).toBe("");
+
+    box = { height: 160, width: 300 };
+    fire();
+    expect(popup.style.getPropertyValue("--dialog-sheet-height")).toBe("160px");
+    vi.advanceTimersByTime(260);
+    await nextTick();
+    expect(popup.style.getPropertyValue("--dialog-sheet-height")).toBe("");
+    reducedMatches = true;
+    box = { height: 170, width: 300 };
+    fire();
+    expect(popup.style.getPropertyValue("--dialog-sheet-height")).toBe("");
+    reducedMatches = false;
+    box = { height: 180, width: 320 };
+    fire();
+    expect(popup.style.getPropertyValue("--dialog-sheet-height")).toBe("");
+    popup.setAttribute("data-ending-style", "");
+    box = { height: 200, width: 320 };
+    fire();
+    expect(popup.style.getPropertyValue("--dialog-sheet-height")).toBe("");
+
+    wrapper.unmount();
+    Object.defineProperty(window, "ResizeObserver", {
+      configurable: true,
+      value: originalResize,
+    });
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: originalMatchMedia,
+    });
+    vi.useRealTimers();
+  });
+
+  it("scrolls newly inserted problems into view and ignores text nodes", async () => {
+    const wrapper = mountSheet();
+    await nextTick();
+    await nextTick();
+    const popup = document.querySelector<HTMLElement>('[data-slot="dialog-content"]')!;
+    let scrolled = 0;
+    const alert = document.createElement("div");
+    alert.setAttribute("role", "alert");
+    alert.scrollIntoView = vi.fn(() => {
+      scrolled += 1;
+    });
+    popup.append(alert);
+    await nextTick();
+    expect(scrolled).toBe(1);
+    const nested = document.createElement("div");
+    const banner = document.createElement("div");
+    banner.setAttribute("data-slot", "banner");
+    banner.setAttribute("data-status", "destructive");
+    banner.scrollIntoView = vi.fn(() => {
+      scrolled += 1;
+    });
+    nested.append(banner);
+    popup.append(nested);
+    await nextTick();
+    expect(scrolled).toBe(2);
+    popup.append("text");
+    await nextTick();
+    expect(scrolled).toBe(2);
+    wrapper.unmount();
+  });
+
+  it("renders desktop dialog content when sheet is undefined,", async () => {
+    const wrapper = mount(
+      {
+        components: { Dialog, DialogSheetContent, DialogHeader, DialogTitle, DialogBody },
+        template: `
+          <Dialog default-open>
+            <DialogSheetContent :sheet="false" placement="top">
+              <DialogHeader><DialogTitle>Title</DialogTitle></DialogHeader>
+              <DialogBody>Body</DialogBody>
+            </DialogSheetContent>
+          </Dialog>
+        `,
+      },
+      { attachTo: document.body },
+    );
+    await nextTick();
+    await nextTick();
+    const content = document.querySelector<HTMLElement>('[data-slot="dialog-content"]')!;
+    expect(content.hasAttribute("data-sheet")).toBe(false);
+    expect(content.getAttribute("data-placement")).toBe("top");
+    wrapper.unmount();
+  });
+
   it("puts the close first in the DOM, even when written last", async () => {
     const wrapper = mount(
       {

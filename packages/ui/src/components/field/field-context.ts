@@ -11,6 +11,12 @@ import {
   type MaybeRefOrGetter,
 } from "vue";
 
+import type { ClassValue } from "../../lib/cn";
+
+interface FieldAttrs extends Record<string, unknown> {
+  class?: ClassValue;
+}
+
 export interface FieldContext {
   controlId: string;
   descriptionId?: string;
@@ -21,6 +27,13 @@ export interface FieldContext {
   registerControlId?(id: string | undefined): void;
   registerDescriptionId?(id: string | undefined): void;
   registerErrorId?(id: string | undefined): void;
+}
+
+interface FieldRootContext {
+  disabled: { readonly value: boolean };
+  invalid: { readonly value: boolean };
+  validity: { readonly value: { readonly valid: boolean | null } };
+  errors: { readonly value: string[] };
 }
 
 const FIELD_CONTEXT: InjectionKey<FieldContext> = Symbol("raft-field");
@@ -34,9 +47,9 @@ export function useFieldContext(): FieldContext | undefined {
 }
 
 export function useFieldState(id: () => string | undefined) {
-  const attrs = useAttrs();
+  const attrs = useAttrs() as FieldAttrs;
   const context = useFieldContext();
-  const field = injectFieldRootContext(null);
+  const field = injectFieldRootContext(null) as FieldRootContext | null;
   const explicitId = computed(id);
   return { attrs, context, field, explicitId };
 }

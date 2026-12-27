@@ -11,6 +11,7 @@ import ComboboxInput from "../combobox/ComboboxInput.vue";
 import ComboboxItem from "../combobox/ComboboxItem.vue";
 import ComboboxItemIndicator from "../combobox/ComboboxItemIndicator.vue";
 import ComboboxList from "../combobox/ComboboxList.vue";
+import { isHTMLElement } from "../../lib/owner-window";
 import {
   ComboboxGroup,
   ComboboxGroupLabel,
@@ -71,7 +72,7 @@ const { rootRef, measureRef, fit } = useResponsiveTagCount(
   () => props.value.map(tagLabel).join("\u0000"),
 );
 const setMeasure = (element: unknown) => {
-  measureRef.value = element instanceof HTMLElement ? element : null;
+  measureRef.value = isHTMLElement(element) ? element : null;
 };
 const shown = computed(() =>
   responsive.value

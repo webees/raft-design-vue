@@ -89,7 +89,7 @@ export const messageItem = tv({
     ],
     edited: ["ms-1 whitespace-nowrap", "text-caption text-foreground-hint"],
     trailing: [
-      "absolute end-0 bottom-0 z-raised flex h-lh items-center",
+      "absolute inset-e-0 bottom-0 z-raised flex h-lh items-center",
       "select-none! **:select-none!",
     ],
     body: [

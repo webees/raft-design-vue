@@ -104,7 +104,7 @@ describe("PaneGrid", () => {
     const target = document.createElement("span");
     handle.append(target);
     target.addEventListener("keydown", (event) => {
-      group.vm.$emit("layout", [45, 40, 35]);
+      group.vm.$emit("layout", [360, 320, 280]);
       event.stopPropagation();
     });
     target.dispatchEvent(
@@ -114,7 +114,7 @@ describe("PaneGrid", () => {
     expect(onResize).toHaveBeenCalledWith({ conversation: 360, notes: 320, tasks: 280 });
 
     await Promise.resolve();
-    group.vm.$emit("layout", [37.5, 42.5, 40]);
+    group.vm.$emit("layout", [300, 340, 320]);
     expect(onResize).toHaveBeenCalledTimes(1);
   });
 

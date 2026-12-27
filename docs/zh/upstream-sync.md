@@ -5,7 +5,7 @@
 ## 锁定上游
 
 `tooling/upstream/upstream.lock.json` 记录本移植版本对照的确切提交，当前为
-`botiverse/raft-design@61476ba9`。每个同步文件还记录 SHA-256，可检测局部
+`botiverse/raft-design@828a97be`。每个同步文件还记录 SHA-256，可检测局部
 篡改。
 
 ## 同步范围
@@ -28,7 +28,7 @@
 bun run fetch:upstream   # 仅落盘锁定快照（CI 使用）
 bun run sync:upstream    # 拉取锁定提交（或最新）并更新同步输入
 bun run check:upstream   # 报告相对上游 main 的漂移
-bun run check:parity     # 组件覆盖：116 / 116（0 个计划中），无未登记目录
+bun run check:parity     # 组件覆盖：118 / 118（0 个计划中），无未登记目录
 bun run check:audit      # 对照快照审计 recipe、类名与 props
 ```
 
@@ -86,10 +86,10 @@ bun run check:audit      # 对照快照审计 recipe、类名与 props
   `ContextMenuPinnedFooter` 通过 `MenuPinnedFooter` 渲染。
 - 弹层锚点隐藏由 `usePopupPositioner` 自行写入 `data-anchor-hidden`，未使用
   Base UI 内部锚点追踪。
-- 上游 116 个组件目录已全部移植。最近完成的批次包括 `Quote`、
+- 上游 118 个组件目录已全部移植。最近完成的批次包括 `Quote`、
   `SiteDomain`、`Timecode`、`PageLoadingLine`、`Pane`、`PaneDropOverlay`、
   `Scrubber`、`VideoControls`、`Tab`、`TabBar`、`TagFilter`、`PanelStack`、
-  `PaneGrid` 与 `FilterMenu`。
+  `PaneGrid`、`FilterMenu`、`CornerTag`、`OriginBand` 与 `AvatarOrigin`。
 
 ## 为什么不直接跟踪 `main`
 

@@ -45,6 +45,7 @@ let frameView: ReturnType<typeof ownerWindow> | undefined;
 let observer: ResizeObserver | undefined;
 let mutations: MutationObserver | undefined;
 let observedDocument: Document | undefined;
+let observedWidth: number | undefined;
 let measuredKey = "";
 
 function requestMeasure() {
@@ -229,7 +230,12 @@ onMounted(() => {
   observedDocument = ownerDocument(element);
   const region = element.parentElement;
   if (typeof view.ResizeObserver !== "undefined") {
-    observer = new view.ResizeObserver(update);
+    observer = new view.ResizeObserver(() => {
+      const width = region?.getBoundingClientRect().width;
+      if (width === undefined || width === observedWidth) return;
+      observedWidth = width;
+      requestMeasure();
+    });
     if (region) observer.observe(region);
   }
   if (typeof view.MutationObserver !== "undefined") {

@@ -4,14 +4,13 @@ import {
   mergeProps,
   type Component,
   type ComponentObjectPropsOptions,
-  type ClassValue,
   type DefineComponent,
   type PropType,
   type VNodeChild,
 } from "vue";
 
 import { Primitive } from "reka-ui";
-import { cn } from "./cn";
+import { cn, type ClassValue } from "./cn";
 import { helperTextContent, helperTextSlot } from "./helper-text";
 
 export interface SlotComponentOptions<

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CSSProperties, StyleValue } from "vue";
 import { Primitive } from "reka-ui";
-import { avatarVariants } from "./avatar.variants";
+import { avatarVariants, type AvatarBadgePosition } from "./avatar.variants";
 import { PRESENCE_COLOR, type Presence } from "../../lib/presence";
 import { cn } from "../../lib/cn";
 import type { AvatarBadgeOffset } from "./avatar.types";
@@ -12,6 +12,7 @@ const props = withDefaults(
   defineProps<{
     presence?: Presence;
     offset?: AvatarBadgeOffset;
+    position?: AvatarBadgePosition;
     as?: string;
     asChild?: boolean;
   }>(),
@@ -20,10 +21,10 @@ const props = withDefaults(
 
 const attrs = useAttrs();
 const slots = useSlots();
-const styles = avatarVariants();
 const customRender = computed(() => Boolean(slots.default) || props.as !== "span" || props.asChild);
-const badgeClass = computed(() =>
-  styles.badge({
+const badgeClass = computed(() => {
+  const styles = avatarVariants({ position: props.position });
+  return styles.badge({
     className: customRender.value
       ? (attrs.class as string | undefined)
       : cn(
@@ -31,8 +32,8 @@ const badgeClass = computed(() =>
             className: [PRESENCE_COLOR[props.presence], attrs.class as string | undefined],
           }),
         ),
-  }),
-);
+  });
+});
 const toCssLength = (value: string | number) => (typeof value === "number" ? `${value}px` : value);
 const badgeStyle = computed<CSSProperties | undefined>(() =>
   props.offset

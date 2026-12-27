@@ -3,15 +3,21 @@ export type { ClassValue } from "./lib/cn";
 export { HelperTextContent, helperText, isHelperText } from "./lib/helper-text";
 export type {
   HelperTextAbout,
+  HelperText,
   HelperTextMeta,
   HelperTextRegister,
+  HelperTextSlotProps,
   HelperTextWhy,
 } from "./lib/helper-text";
 export {
   PortalContainerProvider,
+  usePortalContainer,
   useOverlayPortalNode,
   usePortalWindow,
 } from "./lib/portal-container";
+export type { PortalContainerProviderProps } from "./lib/portal-container";
+export { readOverflowEdge, useOverflowEdges } from "./lib/overflow-edges";
+export type { OverflowEdge, UseOverflowEdgesOptions } from "./lib/overflow-edges";
 export {
   OverlayLayer,
   OverlayLayerProvider,
@@ -170,3 +176,5 @@ export * from "./components/drag";
 export * from "./components/task-dnd";
 export * from "./components/composer";
 export * from "./components/filter-menu";
+export * from "./components/corner-tag";
+export * from "./components/origin-band";

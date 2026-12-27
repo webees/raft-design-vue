@@ -105,9 +105,17 @@ function flush(measurer: Measurer) {
   const { pending, targets } = measurer;
   const batch = Array.from(pending).filter((target) => targets.has(target));
   pending.clear();
-  const restores = batch.map((target) => target.isolate?.());
-  const results = batch.map((target) => target.read());
-  for (const restore of restores) restore?.();
+  const restores: (() => void)[] = [];
+  let results: Truncation[];
+  try {
+    for (const target of batch) {
+      const restore = target.isolate?.();
+      if (restore) restores.push(restore);
+    }
+    results = batch.map((target) => target.read());
+  } finally {
+    for (const restore of restores) restore();
+  }
   batch.forEach((target, index) => {
     if (targets.has(target)) target.commit(results[index]);
   });

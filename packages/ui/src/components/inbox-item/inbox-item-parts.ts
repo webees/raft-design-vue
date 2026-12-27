@@ -14,7 +14,7 @@ import {
 } from "vue";
 
 import { callHandlers } from "../../lib/call-handlers";
-import { isHTMLElement, ownerWindow } from "../../lib/owner-window";
+import { isElement, isHTMLElement, ownerWindow } from "../../lib/owner-window";
 import type { VariantProps } from "../../lib/tv";
 import { inboxItemDensityKey, inboxItemHeadingKey, inboxItemLineKey } from "./inbox-item-context";
 import { useInboxItemMarksRoom } from "./inbox-item-marks-room";
@@ -55,7 +55,7 @@ interface PartOptions {
 function openItemFrom(event: MouseEvent) {
   if (event.defaultPrevented) return;
   const current = event.currentTarget;
-  if (!(current instanceof Element)) return;
+  if (!isElement(current)) return;
   const trigger = current
     .closest("[data-slot=inbox-item]")
     ?.querySelector<HTMLElement>("[data-slot=inbox-item-open]");
