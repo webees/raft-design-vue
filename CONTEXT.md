@@ -12,17 +12,18 @@ direct/transitive and locked dependencies, rules, and generators.
 
 R04 (`audit-state evidence invalidation`) is in progress. Isolated and real-CLI
 coverage now proves upstream, dependency, generator, rules, missing-input, and
-task invalidation behavior. Schema 2 migration is complete: 1,578 files are
-recorded, 1,565 remain truthfully pending, and 13 files have been directly
-reviewed under the input-bound schema. The current batch fixes the cross-browser
-drawer focus race without weakening the browser assertion. R01-R03 and R05-R06
+task invalidation behavior. Schema 2 migration is complete: 1,579 files are
+recorded, 1,558 remain truthfully pending, and 21 files have been directly
+reviewed under the input-bound schema. Recent batches fix the cross-browser
+drawer focus race without weakening the browser assertion and preserve caller
+inline styles in the audited `meter` parts. R01-R03 and R05-R06
 remain queued behind the remaining per-file re-review; historical A-H records
 cannot close them.
 
 ## Blockers
 
 No implementation blocker remains for the R04 code path. A full green gate is
-blocked by the truthful migration of the production audit ledger: 1,565 files
+blocked by the truthful migration of the production audit ledger: 1,558 files
 need direct re-review before they may be marked reviewed again. Batch or
 mechanical signing is forbidden. Actual npm publication remains forbidden for
 this cycle.
@@ -30,7 +31,7 @@ this cycle.
 ## Last green gate
 
 There is no current full green gate because the audit ledger truthfully retains
-1,565 pending files. The latest scoped evidence for the drawer focus repair is:
+1,558 pending files. The latest scoped evidence is:
 
 - a deterministic WebKit counterexample used a five-second exit transition and
   failed against `9ebc067` because `finalFocus` waited for Presence unmount;
@@ -38,8 +39,11 @@ There is no current full green gate because the audit ledger truthfully retains
   scope is disabled on close, while retaining the unmount fallback;
 - browser tests pass in Chromium, Firefox, and WebKit; unit tests, package
   typecheck, Biome, duplicate detection, and unused-code checks pass;
-- the production audit state remains structurally valid with 1,578 files, 13
-  reviewed, and 1,565 pending.
+- the first repair reopened a real WebKit counterexample, kept the assertion
+  intact, and moved the ledger from 11 to 13 reviewed files;
+- the subsequent full `meter` review found dropped inline styles on
+  `MeterLabel` and `MeterValue`, added the failing assertion first, and now
+  records 1,579 files, 21 reviewed, and 1,558 pending.
 
 The following
 `742b796` record is historical evidence only and does not certify R04:
@@ -140,4 +144,4 @@ Current local evidence:
 - `bun run lint`: clean.
 - `bun run typecheck`: all workspaces passed.
 - `bun run audit:integrity`: structurally valid, explicitly not review completion.
-- `bun run --cwd tooling/quality check`: exits 1 with 1,565 pending.
+- `bun run --cwd tooling/quality check`: exits 1 with 1,558 pending.

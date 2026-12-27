@@ -45,7 +45,7 @@ const part = (name: string, slot: MeterSlot, tag: string, dataSlot: string) =>
               },
               attrs.style,
             ]
-          : undefined,
+          : attrs.style,
       );
       const generatedId = useId();
       const resolvedId = computed(() => (attrs.id as string | undefined) ?? generatedId);

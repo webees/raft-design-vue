@@ -108,10 +108,20 @@ describe("Meter", () => {
         default: () => [
           h(
             MeterLabel,
-            { id: "custom-label", role: "heading", "aria-hidden": "false" },
+            {
+              id: "custom-label",
+              role: "heading",
+              "aria-hidden": "false",
+              style: { color: "red" },
+            },
             () => "Usage",
           ),
-          h(MeterValue, { id: "custom-value", role: "note", "aria-hidden": "false" }),
+          h(MeterValue, {
+            id: "custom-value",
+            role: "note",
+            "aria-hidden": "false",
+            style: { opacity: "0.5" },
+          }),
           h(MeterTrack, null, {
             default: () => h(MeterIndicator, { id: "custom-indicator", role: "img" }),
           }),
@@ -124,12 +134,14 @@ describe("Meter", () => {
       role: "heading",
       "aria-hidden": "false",
     });
+    expect((label.element as HTMLElement).style.color).toBe("red");
     const value = wrapper.find("[data-slot='meter-value']");
     expect(value.attributes()).toMatchObject({
       id: "custom-value",
       role: "note",
       "aria-hidden": "false",
     });
+    expect((value.element as HTMLElement).style.opacity).toBe("0.5");
     const indicator = wrapper.find("[data-slot='meter-indicator']");
     expect(indicator.attributes()).toMatchObject({ id: "custom-indicator", role: "img" });
   });

@@ -1094,6 +1094,20 @@
       ]
     },
     {
+      "path": ".changeset/meter-style-forwarding.md",
+      "sha256": "32ba0b652acd0453c0f57fe88a4fb8f795367163f5b5feb769a8bc0fcafd470f",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": ".changeset/modular-tree-shaking.md",
       "sha256": "223952cc6b353e38d745b419b8ca912c41880a057babb5179642c80e1589089a",
       "status": "pending",
@@ -12192,100 +12206,135 @@
     {
       "path": "packages/ui/src/components/meter/index.ts",
       "sha256": "afd532e33cc3f2e344112eb83d380f561effa280a4a79759a706e47559040d8e",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4035c93726ec05f5cb0b6d05cc5446bdbd45013778d3ace31a4631e30e1e65c5",
+        "dependencies": "54813a27138d38c548639f7f40af7191651709584902ad6f4a186f0322419a63",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/meter/meter-context.ts",
       "sha256": "92f0e32fa396ab7e364cc29f1e2cb3d44e62b49688e1939dcbf968ab4fea134d",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4035c93726ec05f5cb0b6d05cc5446bdbd45013778d3ace31a4631e30e1e65c5",
+        "dependencies": "0061a9dee63bfc7598ff795a6344ba19fa754ee353cf734a7a650d8b51d31493",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/meter/meter.browser.test.ts",
       "sha256": "4547b25a4d9cc52250a8c4306413f8dba5244cdb4836a8f465849aeecaed1083",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4035c93726ec05f5cb0b6d05cc5446bdbd45013778d3ace31a4631e30e1e65c5",
+        "dependencies": "c55b45e9d10a1b2f9994c6157c6418bd7b60656c0c1d3deac155f8815f2eaf3a",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/meter/Meter.test.ts",
-      "sha256": "5db24e8b59ed826cc7741b99db445d34fd7a325fef89d70f2bc8f3924899bb5b",
-      "status": "pending",
+      "sha256": "70740cd1c556d252ead809391ac0f2005b994490ab524a80df63628d4a155b94",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4035c93726ec05f5cb0b6d05cc5446bdbd45013778d3ace31a4631e30e1e65c5",
+        "dependencies": "54813a27138d38c548639f7f40af7191651709584902ad6f4a186f0322419a63",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/meter/meter.variants.ts",
       "sha256": "7b650c5899a226f059b42bffa32bfa23e04465e59334444285ba3ea8cadd531c",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4035c93726ec05f5cb0b6d05cc5446bdbd45013778d3ace31a4631e30e1e65c5",
+        "dependencies": "882d47d014799fcb0c19dd3bf6c520af3f1b8cbf38e9dffe35e0f60a347e8cb9",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/meter/Meter.vue",
       "sha256": "a629e1658d478d012b6701e94063bcfea020778215d706aa65f789929c0a9c7a",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4035c93726ec05f5cb0b6d05cc5446bdbd45013778d3ace31a4631e30e1e65c5",
+        "dependencies": "7b3e8cda45785d5a3983995affc26de2b0c9ac8eaf9b85a45135cbc56ef344c2",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/meter/parts.ts",
-      "sha256": "2e39a3429f062597c5c1588a838573d61ddaec0eca3cf9a5244402eb32135938",
-      "status": "pending",
+      "sha256": "63c81edee2fc5db48c0bdb38d4699ace890c1f26ced3d55d6c31f7714002142d",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4035c93726ec05f5cb0b6d05cc5446bdbd45013778d3ace31a4631e30e1e65c5",
+        "dependencies": "c8d127b24b71a11fbc21bbe7a8c25bfbb718c6166cbe01cbe69e743559e3db06",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/mobile-nav/index.ts",
