@@ -1150,6 +1150,20 @@
       }
     },
     {
+      "path": ".changeset/panel-stack-nested-pages.md",
+      "sha256": "63bd09e326b1141f7864c7aa8581bb1aa746e260ef21d0e2875e77e9b14cb133",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full panel-stack source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": ".changeset/performance-baselines.md",
       "sha256": "7ceb32f799793fef2fb1918c29ba94f9767de4a5d915adadc3a64450c827658b",
       "status": "pending",
@@ -13279,63 +13293,83 @@
     {
       "path": "packages/ui/src/components/panel-stack/index.ts",
       "sha256": "f301ff79751a96fd736067a9ff0a016b78453ac9affbd4b4f88bba69acbbd3bf",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full panel-stack source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "fc6074d4eddab159211a7de9a8eecd87965f41cacad5768a37c8e4121f7dbfd0",
+        "dependencies": "2bfeeee2e7658d877854f62f376059491d12d1ff7ed4495fcbb32420ae483661",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/panel-stack/panel-stack-context.ts",
       "sha256": "88bcda734701c197f71188e6224b93e1905789576241d9cc333860b3cf2b6f65",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full panel-stack source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "fc6074d4eddab159211a7de9a8eecd87965f41cacad5768a37c8e4121f7dbfd0",
+        "dependencies": "a0011022908d59504d18b995966ca9b98d1218f9f2a7da9b94bdfaec8625f635",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/panel-stack/panel-stack.browser.test.ts",
       "sha256": "b4c1d8d015b6b9c77a4887f5027d699260ecd0228f2e9879df67d3a23626c719",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full panel-stack source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "fc6074d4eddab159211a7de9a8eecd87965f41cacad5768a37c8e4121f7dbfd0",
+        "dependencies": "693a2d21238ec8c42dfba1c4df12780bd16f05bf0b05718b3c51258c4ad62c26",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/panel-stack/panel-stack.recipe.ts",
       "sha256": "88d1ef26f6763821b26621629a566848596f3add299491cf4e29f61f6a8adc2a",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full panel-stack source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "fc6074d4eddab159211a7de9a8eecd87965f41cacad5768a37c8e4121f7dbfd0",
+        "dependencies": "4c7bc6dda37e5145eb685982f8a5a1b42a36e6bb47f81d51e6038e34fa3d63b0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/panel-stack/panel-stack.test.ts",
-      "sha256": "0cfb95b3e8400e6caf2c9a70fe6da276a968bdd034d345ea4e70c8f4671bae33",
-      "status": "pending",
+      "sha256": "e52bfb1e01702bb4dc4695b14ca012541be7d036e67a8a5b957024457dbdf375",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -13343,65 +13377,90 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full panel-stack source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "fc6074d4eddab159211a7de9a8eecd87965f41cacad5768a37c8e4121f7dbfd0",
+        "dependencies": "2bfeeee2e7658d877854f62f376059491d12d1ff7ed4495fcbb32420ae483661",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/panel-stack/panel-stack.ts",
-      "sha256": "3e5ad415a493170cbe49c5160ab5baa015eeda270a49f1f14ef236fb5438661c",
-      "status": "pending",
+      "sha256": "50603dcc9be53c5afd4ef9d85d16c90a9721006db8dd6b8e1c4b9b2498a7f4e6",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full panel-stack source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "fc6074d4eddab159211a7de9a8eecd87965f41cacad5768a37c8e4121f7dbfd0",
+        "dependencies": "608694c63f0b4f0b84562bcac1b3f0d78ca6e07884614b6a0708f776acaf61cd",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/panel-stack/PanelStack.ts",
-      "sha256": "2bad8c84aa4d545a2e67197e01b7c925485a1d13c279d70f1ae2acda9a77e4ff",
-      "status": "pending",
+      "sha256": "1ccba07be329e67ea7e6189891ca475430b156eb57ecce74e8180520615fb98f",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full panel-stack source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "fc6074d4eddab159211a7de9a8eecd87965f41cacad5768a37c8e4121f7dbfd0",
+        "dependencies": "fa9257ee5a7de31babe4c547f5da0875469e1f74008794a7fcbf5d3d4cb32b83",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/panel-stack/PanelStackBack.vue",
-      "sha256": "1a7dbdf37aee328d96870cdbb81d78f8c20a82fc0c0acdffb7c70d9381f4c30c",
-      "status": "pending",
+      "sha256": "5310b69271375f6b1b96ed820e169d2ec3ffabe47847a6b36b390eeda997b9bc",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full panel-stack source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "fc6074d4eddab159211a7de9a8eecd87965f41cacad5768a37c8e4121f7dbfd0",
+        "dependencies": "ff41cc4b08929f5097c5c611ddddcc7ce8fd916a376a2f9e577fdd8465e78ac6",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/panel-stack/PanelStackPage.vue",
-      "sha256": "10f5b08e16024e7c1b3f4469c0b96e973e6fa5bc7243234fe2bb730435c288ce",
-      "status": "pending",
+      "sha256": "f57a5bc3ba40729807e66227be807b7dce32f1f7578bfd09272f62d7567e9fc9",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full panel-stack source, tests, upstream and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "fc6074d4eddab159211a7de9a8eecd87965f41cacad5768a37c8e4121f7dbfd0",
+        "dependencies": "4148e12b6728db455e8cca5dd8bf22c2cf4e2594801afbf9a3c8fd9daf4af199",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/panel/index.ts",

@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { defineComponent, h, nextTick, reactive, ref, type PropType } from "vue";
+import { defineComponent, Fragment, h, nextTick, reactive, ref, type PropType } from "vue";
 
 import { PanelStack } from "./PanelStack";
 import PanelStackBack from "./PanelStackBack.vue";
@@ -110,6 +110,24 @@ const mountProfile = (initial: string[] = []) =>
   mount(Profile, { attachTo: document.body, props: { initial } });
 
 describe("PanelStack", () => {
+  test("collects pages through nested render arrays and fragments", () => {
+    mount(PanelStack, {
+      attachTo: document.body,
+      props: { stack: ["skills"], onStackChange: vi.fn() },
+      slots: {
+        default: () => [
+          h(PanelStackPage, { key: "root" }, { default: () => "Root" }),
+          h(Fragment, { key: "nested" }, [
+            [h(PanelStackPage, { key: "skills", value: "skills" }, { default: () => "Skills" })],
+          ]),
+        ],
+      },
+    });
+
+    expect(pages()).toHaveLength(2);
+    expect(current()?.textContent).toContain("Skills");
+  });
+
   test("shows the root alone, then a pushed page over it, the root kept and inert", async () => {
     mountProfile();
     expect(pages()).toHaveLength(1);

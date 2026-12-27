@@ -1,5 +1,7 @@
 import type { HTMLAttributes } from "vue";
 
+import { ownerWindow } from "../../lib/owner-window";
+
 type DataAttributes = Record<`data-${string}`, unknown>;
 
 /** What asked for the stack to change: the head's Back, or Escape. */
@@ -91,4 +93,3 @@ export function parsePanelStack(value: string | null | undefined): string[] {
       }
     });
 }
-import { ownerWindow } from "../../lib/owner-window";

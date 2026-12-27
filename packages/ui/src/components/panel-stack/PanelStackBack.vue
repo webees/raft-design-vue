@@ -7,13 +7,10 @@ import { usePanelStack } from "./panel-stack-context";
 
 defineOptions({ name: "RaftPanelStackBack", inheritAttrs: false });
 
-const props = withDefaults(
-  defineProps<{
-    className?: string;
-    "aria-label"?: string;
-  }>(),
-  {},
-);
+const props = defineProps<{
+  className?: string;
+  "aria-label"?: string;
+}>();
 const attrs = useAttrs();
 const context = usePanelStack();
 const bindings = computed(() => ({

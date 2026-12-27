@@ -39,13 +39,14 @@ type Entry = { key: string; depth: number; value: string | undefined; vnode: VNo
 type Exiting = Entry & { exiting: true };
 
 function collectPages(children: VNodeChild, pages = new Map<string | undefined, VNode>()) {
-  const list = Array.isArray(children) ? children : [children];
-  for (const child of list) {
-    if (!isVNode(child)) continue;
-    if (child.type === Fragment) collectPages(child.children as VNode[], pages);
-    else if (child.type === PanelStackPage) {
-      pages.set((child.props as { value?: string } | null)?.value, child);
-    }
+  if (Array.isArray(children)) {
+    for (const child of children) collectPages(child as VNodeChild, pages);
+    return pages;
+  }
+  if (!isVNode(children)) return pages;
+  if (children.type === Fragment) collectPages(children.children as VNodeChild, pages);
+  else if (children.type === PanelStackPage) {
+    pages.set((children.props as { value?: string } | null)?.value, children);
   }
   return pages;
 }

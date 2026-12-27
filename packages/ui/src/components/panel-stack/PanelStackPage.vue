@@ -7,7 +7,7 @@ import { panelStack } from "./panel-stack.recipe";
 
 defineOptions({ name: "RaftPanelStackPage", inheritAttrs: false });
 
-const props = withDefaults(defineProps<{ value?: string; className?: string }>(), {});
+const props = defineProps<{ value?: string; className?: string }>();
 const attrs = useAttrs();
 const slot = usePanelStackPageSlot();
 const pageRef = ref<HTMLDivElement | null>(null);
