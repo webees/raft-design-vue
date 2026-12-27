@@ -1,4 +1,4 @@
-import { Fragment, isVNode, type HTMLAttributes, type VNode } from "vue";
+import { Fragment, isVNode, type HTMLAttributes, type VNodeChild } from "vue";
 
 import { tabLabel, type TabBarDensity, type TabBarItem } from "./tab-bar-context";
 
@@ -66,18 +66,21 @@ export type TabGroup = "own" | "merged" | "squeezed";
 
 /** All tabs' lines, from the bar's children: every element with a string `value` and `title`, through fragments. */
 export function tabItems(
-  children: VNode[] | undefined,
+  children: VNodeChild,
   group: TabGroup = "own",
   items: TabBarItem[] = [],
 ): TabBarItem[] {
-  for (const child of children ?? []) {
-    if (!isVNode(child)) continue;
-    if (child.type === Fragment) {
-      tabItems(Array.isArray(child.children) ? (child.children as VNode[]) : [], group, items);
-      continue;
-    }
-    const props = (child.props ?? {}) as Record<string, unknown>;
-    if (typeof props.value !== "string" || typeof props.title !== "string") continue;
+  if (Array.isArray(children)) {
+    for (const child of children) tabItems(child as VNodeChild, group, items);
+    return items;
+  }
+  if (!isVNode(children)) return items;
+  if (children.type === Fragment) {
+    tabItems(children.children as VNodeChild, group, items);
+    return items;
+  }
+  const props = (children.props ?? {}) as Record<string, unknown>;
+  if (typeof props.value === "string" && typeof props.title === "string") {
     items.push({
       value: props.value,
       label: tabLabel({

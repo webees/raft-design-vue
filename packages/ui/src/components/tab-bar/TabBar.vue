@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ChevronDown, Maximize2, Minimize2, Plus } from "lucide-vue-next";
-import { isVNode, type Component } from "vue";
+import { Fragment, isVNode, type Component, type VNodeChild } from "vue";
 
+import { ownerWindow } from "../../lib/owner-window";
 import { Button } from "../button/index";
 import {
   DropdownMenu,
@@ -113,14 +114,18 @@ const itemAria = (item: TabBarItem) =>
     .filter(Boolean)
     .join(", ");
 
-const iconNode = (icon: unknown) => {
-  if (icon == null || icon === false) return null;
-  if (typeof icon === "string") return icon;
-  return isVNode(icon) ? icon : h(icon as Component);
+const iconNode = (icon: unknown): VNodeChild => {
+  if (Array.isArray(icon)) return h(Fragment, null, icon.map(iconNode));
+  if (icon == null || typeof icon === "boolean") return null;
+  if (isVNode(icon) || typeof icon === "string" || typeof icon === "number") {
+    return icon;
+  }
+  return h(icon as Component);
 };
 
 let overflowWidth = 0;
 let release: number | undefined;
+let releaseWindow: (Window & typeof globalThis) | undefined;
 const guard = createFitGuard();
 let observer: ResizeObserver | undefined;
 let fonts: FontFaceSet | undefined;
@@ -134,15 +139,17 @@ const refit = () => {
   const reserve =
     (overflowWidth || (compact.value ? OVERFLOW_ESTIMATE_COMPACT : OVERFLOW_ESTIMATE)) + BAR_GAP;
   const shown = fit.value.overflow;
-  const now = performance.now();
+  const view = ownerWindow(area);
+  const now = view.performance.now();
   let next = measureAndFit(area, reserve, shown, guard.holding(now));
   if (next.overflow !== shown && guard.change(now)) {
     // All tabs kept showing and hiding: the fit is chasing its own output.
     if (guard.tripped)
       console.warn(`TabBar "${props.label}": the fit kept changing; holding All tabs`);
     if (!next.overflow) next = measureAndFit(area, reserve, shown, true);
-    window.clearTimeout(release);
-    release = window.setTimeout(() => refit(), guard.windowMs + 50);
+    releaseWindow?.clearTimeout(release);
+    releaseWindow = view;
+    release = view.setTimeout(() => refit(), guard.windowMs + 50);
   }
   const current = fit.value;
   if (
@@ -201,8 +208,10 @@ const rootClass = computed(() => styles.root({ className: props.class }));
 onMounted(() => {
   refit();
   const area = areaRef.value;
-  if (!area || typeof ResizeObserver === "undefined") return;
-  observer = new ResizeObserver(() => refit());
+  if (!area) return;
+  const view = ownerWindow(area);
+  if (typeof view.ResizeObserver === "undefined") return;
+  observer = new view.ResizeObserver(() => refit());
   observer.observe(area);
   // Widths measured in a fallback font are stale once the web fonts load.
   fonts = area.ownerDocument.fonts;
@@ -221,7 +230,7 @@ watch(
 onBeforeUnmount(() => {
   observer?.disconnect();
   if (fonts && onFonts) fonts.removeEventListener?.("loadingdone", onFonts);
-  window.clearTimeout(release);
+  releaseWindow?.clearTimeout(release);
 });
 </script>
 

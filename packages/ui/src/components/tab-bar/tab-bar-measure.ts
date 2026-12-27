@@ -1,3 +1,4 @@
+import { ownerWindow } from "../../lib/owner-window";
 import { fitBar, tabCap, type FitTab } from "./fit-tabs";
 
 export type BarFit = {
@@ -20,7 +21,7 @@ function naturalWidth(slot: HTMLElement, cap: number) {
 
 /** An element's width with its margins (a divider's). */
 function outerWidth(element: HTMLElement) {
-  const style = getComputedStyle(element);
+  const style = ownerWindow(element).getComputedStyle(element);
   return (
     element.offsetWidth + (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0)
   );
@@ -38,7 +39,7 @@ export function measureAndFit(
   holdOverflow: boolean,
 ): BarFit {
   const list = area.querySelector<HTMLElement>("[role=tablist]");
-  const areaPadding = parseFloat(getComputedStyle(area).paddingLeft) || 0;
+  const areaPadding = parseFloat(ownerWindow(area).getComputedStyle(area).paddingLeft) || 0;
   const areaWidth = area.clientWidth - areaPadding;
   if (!list) return NO_FIT;
   const slots = [...list.querySelectorAll<HTMLElement>("[data-slot=tab]")];
@@ -58,7 +59,7 @@ export function measureAndFit(
   area.querySelectorAll<HTMLElement>("[data-tab-reference-place]").forEach((place) => {
     place.style.display = "";
   });
-  const listStyle = getComputedStyle(list);
+  const listStyle = ownerWindow(list).getComputedStyle(list);
   const gap = parseFloat(listStyle.columnGap) || 0;
   const padding =
     (parseFloat(listStyle.paddingLeft) || 0) + (parseFloat(listStyle.paddingRight) || 0);

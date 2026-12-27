@@ -1418,6 +1418,20 @@
       ]
     },
     {
+      "path": ".changeset/tab-bar-nested-vnode-icons.md",
+      "sha256": "60582a6217f6a72869df2532a7d4f269fc383e737bf3f4385c6a266d88c578bf",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": ".changeset/tag-filter-attrs-precedence.md",
       "sha256": "5288643410855eae9676b117be8ce4db8a06e0f528ab66dc120539ee5718669f",
       "status": "reviewed",
@@ -17131,49 +17145,64 @@
     {
       "path": "packages/ui/src/components/tab-bar/fit-tabs.ts",
       "sha256": "67764a2802ee13b797d77a0ee8f2a1449fb76e4409e7e637495be9b63b33be25",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab-bar/index.ts",
       "sha256": "7eb483de5cf08829beaedadbca8635aa5fce86df7d28d1650ca5d944fde2b01b",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
+        "dependencies": "ff85137d8ad30d20cd7ec174f9a72acaa0d5cdcdea02d8e1c0e2e8c93364ef54",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar-context.ts",
       "sha256": "80a7c39e2611d60d51057685ac2b6fb0fdf6bcfb18c8735e8117bf29435ffc62",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar-measure.test.ts",
-      "sha256": "9c0797af694d4842f1f1cc8c8e8708addd236edaf4fbaa3ebf9cb819cfe16f95",
-      "status": "pending",
+      "sha256": "911419925715144e5f244de4018e96ba8455af28b3a6cc4b425a06a79784a156",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17181,42 +17210,57 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
+        "dependencies": "0b51b5f7532eaae076477c260e55f02e135922474f35a430ec7c122d34cbeeea",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar-measure.ts",
-      "sha256": "b1b0ff1fcee022187f802aa3b156134dfa5aa24e74c0c6f269896e7ef89c370a",
-      "status": "pending",
+      "sha256": "efcc77d3272d426b19bfd257ffff0125c2940dab592f47d10a1c87bfd672d218",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
+        "dependencies": "d556ee6a91637de8e030c8be6a6935439a93be0497d8a6b29d4896c6b12b5736",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar-overflow.test.ts",
-      "sha256": "d16c9f8d43917f051c2272e8d522c8c2a81ef9cb4a2ef066e2691a6fba1178b6",
-      "status": "pending",
+      "sha256": "fb90f8946bddf147c0bcc38f52e773c721ae0831f61ea310ab520d4ea4e179fd",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
+        "dependencies": "02b8f6d667e6cb54d7f20b4dfe5678321514de820f584196626a9df68c8d1cdb",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar.browser.test.ts",
       "sha256": "9472e2266af8f9f8d88f6d66023b560672a1207204611ac17d29508a88740701",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17224,28 +17268,38 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
+        "dependencies": "2421f884a9227d7f09b0811bc09cd59f9422bad27f7c4f77251548f42aed259d",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar.recipe.ts",
       "sha256": "8422e2fb4ca622af83047fc0ff4a9439fc6ebdac2afda75567a2a817041b263b",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
+        "dependencies": "882d47d014799fcb0c19dd3bf6c520af3f1b8cbf38e9dffe35e0f60a347e8cb9",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar.test.ts",
-      "sha256": "11d500df5bbd8c6a3380b88453ede455916ec638024f43efca31e9731df06741",
-      "status": "pending",
+      "sha256": "40bfa9a063b76700b03c2b72586fddadc37add16a10f3544767e914a3684c528",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17253,28 +17307,38 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
+        "dependencies": "02b8f6d667e6cb54d7f20b4dfe5678321514de820f584196626a9df68c8d1cdb",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar.ts",
-      "sha256": "48009f60a6d71df051c916dd5b9c8b0ee919bd6f30d9f89e7c0e296296ec4f54",
-      "status": "pending",
+      "sha256": "2020c34602197d94e7b93f0d26ff217ee49dbadfe62003ae5f42af9145f4cacd",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
+        "dependencies": "b1c9ce62bb4ce3d9a33e85065408184de52327cfd27e687f1e3605d11d6eeaaf",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab-bar/TabBar.vue",
-      "sha256": "a5e813aec88294099569b33a00b7233cd42898d57052cdaffb678baae7947bf6",
-      "status": "pending",
+      "sha256": "a5dae4a2e5484172600a0a78771907b8c3c8cba3a5e6de22fc2586229413e039",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17282,23 +17346,33 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
+        "dependencies": "ba277a4dd8acbef2affa3d91128f34862eb313822cd78b5e54d52922ad8893f6",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab-bar/TabBarScope.vue",
       "sha256": "2ec08b0048fb5d2f1944d1cf31d1fe871d835866a36cf4628d4e9c282bfeb701",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
+        "dependencies": "b1c9ce62bb4ce3d9a33e85065408184de52327cfd27e687f1e3605d11d6eeaaf",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab/index.ts",

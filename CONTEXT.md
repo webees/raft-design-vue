@@ -13,7 +13,7 @@ direct/transitive and locked dependencies, rules, and generators.
 R04 (`audit-state evidence invalidation`) is in progress. Isolated and real-CLI
 coverage now proves upstream, dependency, generator, rules, missing-input, and
 task invalidation behavior. Schema 2 migration is complete: the ledger now
-records 1,584 files, with 1,512 truthfully pending and 72 directly
+records 1,585 files, with 1,500 truthfully pending and 85 directly
 reviewed under the input-bound schema. Recent batches fix the cross-browser
 drawer focus race without weakening the browser assertion, preserve caller
 inline styles in the audited `meter` parts, make `TagFilter` caller semantics
@@ -22,15 +22,18 @@ presence-unmount races. The `filter-menu` audit now fixes Escape layer
 handling, phone-sheet active-row semantics, and its open-state ARIA value, with
 failing regression tests and Chromium/Firefox/WebKit evidence. R01-R03 and
 `panel-stack` now collects nested render arrays and fragments like upstream,
-with a failing regression test and three-browser coverage. R01-R03 and R05-R06
+with a failing regression test and three-browser coverage. `tab-bar` now
+collects nested tab children, renders nested VNode icon arrays as fragments
+rather than component types, and uses the element owner window for styles,
+timers, and ResizeObserver. R01-R03 and R05-R06
 remain queued behind the remaining per-file re-review; historical A-H
 records cannot close them.
 
 ## Blockers
 
 No implementation blocker remains for the R04 code path. A full green gate is
-blocked by the truthful migration of the production audit ledger: 1,538 files
-need direct re-review before they may be marked reviewed again (now 1,512).
+blocked by the truthful migration of the production audit ledger: 1,500 files
+need direct re-review before they may be marked reviewed again.
 Batch or
 mechanical signing is forbidden. Actual npm publication remains forbidden for
 this cycle.
@@ -38,7 +41,7 @@ this cycle.
 ## Last green gate
 
 There is no current full green gate because the audit ledger truthfully retains
-1,512 pending files. The latest scoped evidence is:
+1,500 pending files. The latest scoped evidence is:
 
 - a deterministic WebKit counterexample used a five-second exit transition and
   failed against `9ebc067` because `finalFocus` waited for Presence unmount;
@@ -69,6 +72,11 @@ There is no current full green gate because the audit ledger truthfully retains
   Nested arrays and fragments now survive `PanelStack` page collection, with 15
   unit tests and the 2-test browser suite passing in Chromium, Firefox, and
   WebKit.
+- the current candidate records 1,585 files, 85 reviewed, and 1,500 pending.
+  `TabBar` now has 28 passing unit tests and its browser suite passes in
+  Chromium, Firefox, and WebKit. The overflow icon regression failed before
+  recursively rendering VNode arrays, and the foreign-window style regression
+  failed before measurement switched to `ownerWindow`.
 
 The following
 `742b796` record is historical evidence only and does not certify R04:
@@ -169,4 +177,4 @@ Current local evidence:
 - `bun run lint`: clean.
 - `bun run typecheck`: all workspaces passed.
 - `bun run audit:integrity`: structurally valid, explicitly not review completion.
-- `bun run --cwd tooling/quality check`: exits 1 with 1,512 pending.
+- `bun run --cwd tooling/quality check`: exits 1 with 1,500 pending.

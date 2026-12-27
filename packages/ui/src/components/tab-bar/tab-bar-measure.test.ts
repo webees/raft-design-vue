@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { measureAndFit, NO_FIT } from "./tab-bar-measure";
 
@@ -47,6 +47,27 @@ const truncate = (scrollWidth: number, clientWidth: number, nested = false) => {
 
 it("returns NO_FIT without a tablist", () => {
   expect(measureAndFit(document.createElement("div"), 20, true, true)).toBe(NO_FIT);
+});
+
+it("reads styles through the element owner window", () => {
+  const frame = document.createElement("iframe");
+  document.body.append(frame);
+  const foreignDocument = frame.contentDocument!;
+  const getComputedStyle = vi.spyOn(frame.contentWindow!, "getComputedStyle").mockReturnValue({
+    paddingLeft: "10px",
+    paddingRight: "10px",
+    columnGap: "4px",
+  } as CSSStyleDeclaration);
+  const area = foreignDocument.createElement("div");
+  size(area, { clientWidth: 120 });
+  const list = foreignDocument.createElement("div");
+  list.setAttribute("role", "tablist");
+  area.append(list);
+
+  expect(measureAndFit(area, 20, true, true)).toEqual(NO_FIT);
+  expect(getComputedStyle).toHaveBeenCalledWith(area);
+  expect(getComputedStyle).toHaveBeenCalledWith(list);
+  frame.remove();
 });
 
 it("measures merged, squeezed, pinned, title-only, extra, and reference slots", () => {

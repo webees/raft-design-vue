@@ -94,4 +94,30 @@ describe("TabBar All tabs", () => {
     expect(wrapper.find("[data-tab-overflow]").attributes("aria-label")).toContain("All tabs (1)");
     wrapper.unmount();
   });
+
+  it("renders nested VNode arrays in overflow tab icons", async () => {
+    const icon = [h("span", { "data-icon": "a" }, "A"), [[h("span", { "data-icon": "b" }, "B")]]];
+    const wrapper = mount(
+      defineComponent({
+        components: { TabBar, Tab, TooltipProvider },
+        setup: () => ({ icon }),
+        template: `
+          <TooltipProvider>
+            <TabBar label="Pane tabs" value="a" :on-value-change="() => {}">
+              <Tab value="a" title="Alpha" source="app" :icon="icon" />
+            </TabBar>
+          </TooltipProvider>
+        `,
+      }),
+      { attachTo: document.body },
+    );
+    await nextTick();
+    await wrapper.find("[data-tab-overflow]").trigger("keydown", { key: "Enter" });
+    await nextTick();
+    await nextTick();
+
+    const item = document.body.querySelector("[role=menu] [role=menuitemradio]");
+    expect(item?.querySelectorAll("[data-icon]")).toHaveLength(2);
+    wrapper.unmount();
+  });
 });

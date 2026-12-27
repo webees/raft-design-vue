@@ -88,7 +88,7 @@ describe("tab items", () => {
   it("collects each Tab's line through fragments, with its group", () => {
     const items = tabItems([
       tab("a", { title: "Alpha" }),
-      h(Fragment, null, [tab("b", { title: "Beta", unread: 2 })]),
+      [h(Fragment, null, [[tab("b", { title: "Beta", unread: 2 })]])] as unknown as VNode[],
     ]);
     expect(items.map((item) => [item.value, item.label, item.unread])).toEqual([
       ["a", "Alpha", undefined],
