@@ -6,6 +6,8 @@ import { dirname, join, resolve } from "node:path";
 
 const scriptPath = resolve(import.meta.dirname, "audit-state.ts");
 const reviewPath = "packages/ui/src/components/sample/Sample.vue";
+const untouchedPath = "packages/ui/src/components/untouched/Untouched.vue";
+const unmappedPath = "apps/docs/example.md";
 const dependencyPath = "packages/ui/src/lib/helper.ts";
 const generatorPath = "tooling/quality/helper-generator.ts";
 const commit = "a".repeat(40);
@@ -57,6 +59,11 @@ test("real CLI preserves pending migrations and invalidates on upstream changes"
             localPath: "packages/ui/src/components/sample",
             upstreamPath: "packages/ui/src/components/sample",
           },
+          untouched: {
+            status: "ported",
+            localPath: "packages/ui/src/components/untouched",
+            upstreamPath: "packages/ui/src/components/untouched",
+          },
         },
       }),
     );
@@ -65,6 +72,8 @@ test("real CLI preserves pending migrations and invalidates on upstream changes"
       reviewPath,
       '<script setup lang="ts">import { helper } from "../../lib/helper";</script>\n<template><div /></template>',
     );
+    writeFixtureFile(root, untouchedPath, "<template><div /></template>");
+    writeFixtureFile(root, unmappedPath, "# Example\n");
     writeFixtureFile(root, dependencyPath, "export const helper = 1;");
     writeFixtureFile(root, generatorPath, "export const generated = 1;");
     writeFixtureFile(
@@ -96,6 +105,16 @@ test("real CLI preserves pending migrations and invalidates on upstream changes"
       }),
     );
     writeFixtureFile(root, upstreamPath, "export const sample = 1;");
+    writeFixtureFile(
+      root,
+      `tooling/upstream/.work/raft-design-${commit}/packages/ui/src/components/untouched/Untouched.tsx`,
+      "export const untouched = 1;",
+    );
+    writeFixtureFile(
+      root,
+      `tooling/upstream/.work/raft-design-${commit}/design/example.md`,
+      "# Upstream",
+    );
     spawnSync("git", ["init", "-q"], { cwd: root, encoding: "utf8" });
 
     const firstUpdate = runCli(root, "--update");
@@ -108,9 +127,10 @@ test("real CLI preserves pending migrations and invalidates on upstream changes"
     ) as FixtureState;
     expect(state.schemaVersion).toBe(2);
     expect(state.tasks?.find((task) => task.id === "Q-fixture")?.status).toBe("pending");
-    expect(state.files[0]?.status).toBe("pending");
-    expect(state.files[0]?.legacyReview).toBeDefined();
-    expect(state.files[0]?.invalidationReasons).toContain(
+    const legacyFile = state.files.find((file) => file.path === reviewPath);
+    expect(legacyFile?.status).toBe("pending");
+    expect(legacyFile?.legacyReview).toBeDefined();
+    expect(legacyFile?.invalidationReasons).toContain(
       "Schema v1 reviewed record has only a review command string, not review provenance",
     );
 
@@ -129,6 +149,8 @@ test("real CLI preserves pending migrations and invalidates on upstream changes"
       "isolated fixture direct review",
       "--review",
       reviewPath,
+      untouchedPath,
+      unmappedPath,
       dependencyPath,
       generatorPath,
     );
@@ -144,6 +166,7 @@ test("real CLI preserves pending migrations and invalidates on upstream changes"
       readFileSync(join(root, "tooling/quality/audit-state.json"), "utf8"),
     ) as FixtureState;
     expect(state.files.find((file) => file.path === dependencyPath)?.status).toBe("pending");
+    expect(state.files.find((file) => file.path === untouchedPath)?.status).toBe("reviewed");
     expect(state.files.find((file) => file.path === reviewPath)?.invalidationReasons).toContain(
       "Direct, transitive, or locked dependencies changed",
     );
@@ -164,7 +187,7 @@ test("real CLI preserves pending migrations and invalidates on upstream changes"
     state = JSON.parse(
       readFileSync(join(root, "tooling/quality/audit-state.json"), "utf8"),
     ) as FixtureState;
-    for (const path of [reviewPath, dependencyPath, generatorPath]) {
+    for (const path of [reviewPath, untouchedPath, unmappedPath, dependencyPath, generatorPath]) {
       const file = state.files.find((candidate) => candidate.path === path);
       expect(file?.status).toBe("pending");
       expect(file?.invalidationReasons).toContain("Audit or source generators changed");
@@ -176,6 +199,8 @@ test("real CLI preserves pending migrations and invalidates on upstream changes"
       "isolated fixture direct review",
       "--review",
       reviewPath,
+      untouchedPath,
+      unmappedPath,
       dependencyPath,
       generatorPath,
     );
@@ -192,7 +217,9 @@ test("real CLI preserves pending migrations and invalidates on upstream changes"
       readFileSync(join(root, "tooling/quality/audit-state.json"), "utf8"),
     ) as FixtureState;
     expect(state.files.every((file) => file.status === "pending")).toBe(true);
-    expect(state.files[0]?.invalidationReasons).toContain("Audit rules version changed");
+    expect(state.files.find((file) => file.path === reviewPath)?.invalidationReasons).toContain(
+      "Audit rules version changed",
+    );
 
     const ruleReview = runCli(
       root,
@@ -200,6 +227,8 @@ test("real CLI preserves pending migrations and invalidates on upstream changes"
       "isolated fixture direct review",
       "--review",
       reviewPath,
+      untouchedPath,
+      unmappedPath,
       dependencyPath,
       generatorPath,
     );
@@ -212,14 +241,17 @@ test("real CLI preserves pending migrations and invalidates on upstream changes"
     state = JSON.parse(
       readFileSync(join(root, "tooling/quality/audit-state.json"), "utf8"),
     ) as FixtureState;
-    expect(state.files[0]?.status).toBe("pending");
-    expect(state.files[0]?.invalidationReasons).toContain("Relevant upstream inputs changed");
+    const changedUpstream = state.files.find((file) => file.path === reviewPath);
+    expect(changedUpstream?.status).toBe("pending");
+    expect(changedUpstream?.invalidationReasons).toContain("Relevant upstream inputs changed");
+    expect(state.files.find((file) => file.path === untouchedPath)?.status).toBe("reviewed");
+    expect(state.files.find((file) => file.path === unmappedPath)?.status).toBe("pending");
 
     expect(runCli(root, "--update").status).toBe(0);
     state = JSON.parse(
       readFileSync(join(root, "tooling/quality/audit-state.json"), "utf8"),
     ) as FixtureState;
-    expect(state.files[0]?.status).toBe("pending");
+    expect(state.files.find((file) => file.path === reviewPath)?.status).toBe("pending");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

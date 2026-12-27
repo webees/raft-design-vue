@@ -118,7 +118,7 @@ candidate acceptance.
 
 Current local evidence:
 
-- `bun test tooling/quality`: 28 passed, 0 failed, 114 expectations.
+- `bun test tooling/quality`: 28 passed, 0 failed, 121 expectations.
 - `bun run --cwd tooling/quality typecheck`: passed.
 - `bun run check:static`: 1,415 files clean.
 - `bun run check:docs-links`: 0 broken.

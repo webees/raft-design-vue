@@ -22763,7 +22763,7 @@
       "inputs": {
         "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
         "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
-        "dependencies": "5eba242f7d62fafd100d9ee2ac4cb845e5072fffa7d0a66db54eb9b0248959bd",
+        "dependencies": "699a8366b9e69020c701edff63988d270486f8ee70877e719c5a44739cfbb998",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
       }
     },
@@ -22863,7 +22863,7 @@
     },
     {
       "path": "tooling/quality/audit-state.integration.test.ts",
-      "sha256": "af391b9b638cdeee538cb641b8ee9695eba54b005b1b3bb199521e39c3f3e24e",
+      "sha256": "8d870697c513b8e3e81835cb6a25929b0e6876677df10ef838bbcc8e2d3cf29e",
       "status": "reviewed",
       "issues": [],
       "reviewedAt": "2026-12-27",
@@ -22871,7 +22871,7 @@
       "inputs": {
         "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
         "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
-        "dependencies": "a9e21799f92951dbf22b0b9aa6d736181e482ab812553209a04e18eecca636d6",
+        "dependencies": "bf497ab669613fae9ccf72ae95a50817fc10b1b3c9bd4bf1e4a613fbed66e1ae",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
       }
     },
