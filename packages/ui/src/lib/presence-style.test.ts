@@ -38,9 +38,12 @@ describe("usePresenceStyle", () => {
     expect(node.attributes("data-ending-style")).toBe("");
     expect(node.attributes("data-starting-style")).toBeUndefined();
 
+    const onAnimationEnd = vi.fn();
+    node.element.addEventListener("animationend", onAnimationEnd);
     vi.advanceTimersByTime(500);
     await nextTick();
     expect(node.attributes("data-ending-style")).toBeUndefined();
+    expect(onAnimationEnd).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
   });
 

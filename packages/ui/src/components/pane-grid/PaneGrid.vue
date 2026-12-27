@@ -44,9 +44,26 @@ const endPointerInteraction = (event: PointerEvent) => {
   pointerId = null;
   detachPointerListeners();
 };
-const onPointerDown = (event: PointerEvent) => {
+const startsOnHandleHitArea = (event: PointerEvent) => {
+  const root = rootEl.value;
+  if (!root) return false;
   const target = event.target as Element | null;
-  if (!target?.closest('[data-slot="resizable-handle"]') || pointerId !== null) return;
+  if (target?.closest('[data-slot="resizable-handle"]')) return true;
+  const margin = ownerWindow(root).matchMedia?.("(pointer:coarse)").matches ? 15 : 5;
+  return [...root.querySelectorAll<HTMLElement>('[data-slot="resizable-handle"]')].some(
+    (handle) => {
+      const rect = handle.getBoundingClientRect();
+      return (
+        event.clientX >= rect.left - margin &&
+        event.clientX <= rect.right + margin &&
+        event.clientY >= rect.top - margin &&
+        event.clientY <= rect.bottom + margin
+      );
+    },
+  );
+};
+const onPointerDown = (event: PointerEvent) => {
+  if (pointerId !== null || !startsOnHandleHitArea(event)) return;
   interacting = true;
   pointerId = event.pointerId;
   pointerWindow = ownerWindow(rootEl.value);

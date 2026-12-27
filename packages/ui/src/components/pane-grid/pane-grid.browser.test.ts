@@ -91,4 +91,88 @@ describe("PaneGrid keyboard resizing in a browser", () => {
         .getBoundingClientRect().width,
     ).toBeLessThan(before);
   });
+
+  it("reports pointer dragging that starts inside a handle hit margin", async () => {
+    const onResize = vi.fn();
+    const host = document.createElement("div");
+    host.style.cssText = "width:360px;height:320px;";
+    document.body.append(host);
+    mounted.push(
+      mount(PaneGrid, {
+        attachTo: host,
+        props: {
+          layoutKey: "hit-margin",
+          cells: [
+            { id: "conversation", size: 160, min: 80, content: "Conversation" },
+            { id: "notes", size: 120, min: 80, content: "Notes" },
+            { id: "tasks", size: 80, min: 40, content: "Tasks" },
+          ],
+          onResize,
+        },
+      }),
+    );
+
+    const handle = await vi.waitFor(() => {
+      const element = host.querySelector<HTMLElement>('[data-slot="resizable-handle"]');
+      expect(element).not.toBeNull();
+      expect(element!.getBoundingClientRect().width).toBeGreaterThan(0);
+      return element!;
+    });
+    const rect = handle.getBoundingClientRect();
+    const startX = rect.right + 2;
+    const startY = rect.top + rect.height / 2;
+    const target = document.elementFromPoint(startX, startY);
+    expect(target).not.toBeNull();
+    expect(handle.contains(target)).toBe(false);
+
+    target!.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        button: 0,
+        buttons: 1,
+        clientX: startX,
+        clientY: startY,
+        pointerId: 1,
+        pointerType: "mouse",
+      }),
+    );
+    target!.dispatchEvent(
+      new MouseEvent("mousedown", {
+        bubbles: true,
+        button: 0,
+        buttons: 1,
+        clientX: startX,
+        clientY: startY,
+      }),
+    );
+    await vi.waitFor(() =>
+      expect(handle.getAttribute("data-resize-handle-active")).toBe("pointer"),
+    );
+
+    document.body.dispatchEvent(
+      new MouseEvent("mousemove", {
+        bubbles: true,
+        buttons: 1,
+        clientX: startX - 40,
+        clientY: startY,
+      }),
+    );
+    window.dispatchEvent(
+      new MouseEvent("mouseup", {
+        bubbles: true,
+        button: 0,
+        clientX: startX - 40,
+        clientY: startY,
+      }),
+    );
+
+    await vi.waitFor(() => expect(onResize).toHaveBeenCalled());
+    expect(onResize.mock.calls.at(-1)?.[0]).toEqual(
+      expect.objectContaining({
+        conversation: expect.any(Number),
+        notes: expect.any(Number),
+        tasks: expect.any(Number),
+      }),
+    );
+  });
 });

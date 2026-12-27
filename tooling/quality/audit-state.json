@@ -1122,6 +1122,20 @@
       ]
     },
     {
+      "path": ".changeset/pane-grid-hit-margin.md",
+      "sha256": "511234b41663353525fb9b04713d36005f18c80b6da3911615c37ab5778a1123",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": ".changeset/performance-baselines.md",
       "sha256": "7ceb32f799793fef2fb1918c29ba94f9767de4a5d915adadc3a64450c827658b",
       "status": "pending",
@@ -1247,6 +1261,20 @@
       "invalidationReasons": [
         "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
       ]
+    },
+    {
+      "path": ".changeset/presence-style-fallback.md",
+      "sha256": "e73eb7c95f32d7047754a7010243f18765a3093886a05f8b1323b78d34e17dcd",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": ".changeset/quality-gates.md",
@@ -7560,7 +7588,7 @@
     {
       "path": "packages/ui/src/components/drawer/drawer.browser.test.ts",
       "sha256": "08e446ecab8da79ae604b3c672c2341abddf483e6d5ce730a293f2af6cf68034",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -7574,7 +7602,8 @@
         "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
         "dependencies": "96d50040c2243b4bd0b42499024c43b906d08dcbf6ba10c169e95a0328d576be",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/drawer/drawer.recipe.ts",
@@ -7663,7 +7692,7 @@
     {
       "path": "packages/ui/src/components/drawer/DrawerContent.vue",
       "sha256": "682622679982f4fad0a45075dd67661f8bc8d4862f982565e2b25492fca2c13f",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -7678,7 +7707,8 @@
         "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
         "dependencies": "2af6452fa621a94d1c8fe9989773a30638dca1d6d3e0a157a8e75f6653a1f859",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerOverlay.vue",
@@ -12949,21 +12979,26 @@
     {
       "path": "packages/ui/src/components/pane-grid/index.ts",
       "sha256": "3a877b55185d9f258b2c03e7cd56602a2e40bab6890edc90fd60625198d4f2dd",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "12d1dc3cb208fa88c1bd3cc46f78ed4b57e0d8fee09e456b4bfb8488ffff0785",
+        "dependencies": "35975ea577a2ace14a3f0baac1e571bec9464e529253b71741c910e03568905d",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/pane-grid/pane-grid.browser.test.ts",
-      "sha256": "675fd878691c3198f2027c42733e274d29424b86ab631acc73980d8e74795c67",
-      "status": "pending",
+      "sha256": "0550f3cef796478c9ced4437a764e58a8f185bc006a78674954b261eef1eac4e",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -12971,28 +13006,38 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "12d1dc3cb208fa88c1bd3cc46f78ed4b57e0d8fee09e456b4bfb8488ffff0785",
+        "dependencies": "a5b30c48bde41b3c5b5c6e1cf5759fb5615c86e08a812a9460967a1f53d59f25",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/pane-grid/pane-grid.recipe.ts",
       "sha256": "9a3d11ae9796b3048be96406322af79d8aa300c93a05dab6ee39d7296bedfb89",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "12d1dc3cb208fa88c1bd3cc46f78ed4b57e0d8fee09e456b4bfb8488ffff0785",
+        "dependencies": "882d47d014799fcb0c19dd3bf6c520af3f1b8cbf38e9dffe35e0f60a347e8cb9",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/pane-grid/pane-grid.test.ts",
       "sha256": "9513bd5f0e2aac856fbc751b926565c9d21c81255887eb27f90050d09df944df",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -13000,28 +13045,38 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "12d1dc3cb208fa88c1bd3cc46f78ed4b57e0d8fee09e456b4bfb8488ffff0785",
+        "dependencies": "35975ea577a2ace14a3f0baac1e571bec9464e529253b71741c910e03568905d",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/pane-grid/pane-grid.ts",
       "sha256": "6933ebb68d2a89ef54ea3f22150f6bedadc6d255fa127726f9839ed72745f576",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "12d1dc3cb208fa88c1bd3cc46f78ed4b57e0d8fee09e456b4bfb8488ffff0785",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/pane-grid/PaneGrid.vue",
-      "sha256": "975034ae86fe25b3bed9c64c414d6b5e793e4d7cc9f6e85db333f318634532a2",
-      "status": "pending",
+      "sha256": "23f4100d96cfccd534f6f683bdc0bc100cd1bff4e176f25fabfdd9856de7c11b",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -13029,9 +13084,14 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "12d1dc3cb208fa88c1bd3cc46f78ed4b57e0d8fee09e456b4bfb8488ffff0785",
+        "dependencies": "11f28d64af304be28f09f5a462c39e3ee6617c902892f5e41127245c548f0062",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/pane/index.ts",
@@ -21454,8 +21514,8 @@
     },
     {
       "path": "packages/ui/src/lib/presence-style.test.ts",
-      "sha256": "cb7f0b79ef16210c21c61d7a8e74e027645ed4f176410f3473052118557ca03e",
-      "status": "pending",
+      "sha256": "78765ac1b66b4c184701e66efffad4eab03fb19f86b4b143690dc846afe9ee1e",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -21463,23 +21523,33 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "6b5b6ba72aaa133793173d5f07164c94b8223c213f6151564df45b1bdc9360df",
+        "dependencies": "b6909d7d90e40e0af9972badbed051bcf1333af16afa416048c4f94b4a88f710",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/lib/presence-style.ts",
-      "sha256": "76965adba010db5a00dae5c84432c822475591e102b3f8e713e0bf435d8c5509",
-      "status": "pending",
+      "sha256": "f4f84552e6d5c505624b324be20882ec863e2548516898a0aed05f6d69743858",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-22"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "6b5b6ba72aaa133793173d5f07164c94b8223c213f6151564df45b1bdc9360df",
+        "dependencies": "608694c63f0b4f0b84562bcac1b3f0d78ca6e07884614b6a0708f776acaf61cd",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/lib/presence.ts",

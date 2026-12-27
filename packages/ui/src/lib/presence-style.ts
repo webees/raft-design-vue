@@ -94,7 +94,10 @@ export function usePresenceStyle(
       if (event.target === node) reset();
     };
     node.addEventListener("animationend", onEnd);
-    timer = view.setTimeout(reset, Math.max(length, fallbackMs) + 64);
+    timer = view.setTimeout(() => {
+      reset();
+      node?.dispatchEvent(new view.Event("animationend"));
+    }, Math.max(length, fallbackMs) + 64);
   };
 
   watch(
