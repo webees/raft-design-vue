@@ -11,9 +11,9 @@ const classes = computed(() => search().viewport({ class: props.class }));
 
 <template>
   <ScrollArea
-    v-bind="attrs"
-    overscroll="contain"
     data-slot="search-shell-viewport"
+    overscroll="contain"
+    v-bind="attrs"
     :class="classes"
   >
     <slot />

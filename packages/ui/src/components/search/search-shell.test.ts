@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { h } from "vue";
 
+import ScrollArea from "../scroll-area/ScrollArea.vue";
 import { SearchShellRoot, SearchShellViewport } from ".";
 
 afterEach(() => {
@@ -34,5 +35,21 @@ describe("SearchShell", () => {
     expect(wrapper.attributes("data-testid")).toBe("viewport");
     expect(wrapper.classes()).toContain("caller-viewport");
     expect(wrapper.text()).toBe("Matches");
+  });
+
+  it("lets caller attributes override shell defaults", () => {
+    const root = mount(SearchShellRoot, {
+      attrs: { "data-slot": "caller-shell" },
+      slots: { default: "Results" },
+    });
+    const viewport = mount(SearchShellViewport, {
+      attrs: { "data-slot": "caller-viewport", overscroll: "auto" },
+    });
+
+    expect(root.attributes("data-slot")).toBe("caller-shell");
+    expect(viewport.attributes("data-slot")).toBe("caller-viewport");
+    expect(viewport.findComponent(ScrollArea).props("overscroll")).toBe("auto");
+    root.unmount();
+    viewport.unmount();
   });
 });

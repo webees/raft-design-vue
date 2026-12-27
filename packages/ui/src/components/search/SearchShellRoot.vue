@@ -18,7 +18,7 @@ const classes = computed(() => search().frame({ class: props.class }));
 </script>
 
 <template>
-  <Panel v-bind="attrs" :as="as" :edge="edge" data-slot="search-shell-root" :class="classes">
+  <Panel :as="as" :edge="edge" data-slot="search-shell-root" v-bind="attrs" :class="classes">
     <slot />
   </Panel>
 </template>

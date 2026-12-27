@@ -1333,6 +1333,20 @@
       ]
     },
     {
+      "path": ".changeset/search-shell-overrides.md",
+      "sha256": "71b5f88560ff016a04b79b922a353405a3fae4263c502d031798c21401e9633e",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full SearchShell source and caller-precedence regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": ".changeset/sync-upstream-1aa91b8a.md",
       "sha256": "d73d260ed769f6133aac93bde14002cda17d293003844075072eef7b7c6499c7",
       "status": "pending",
@@ -15363,8 +15377,8 @@
     },
     {
       "path": "packages/ui/src/components/search/search-shell.test.ts",
-      "sha256": "551c18ebdb52573c486cf2c4840c76ea314092316d3bb17c2b99d9887d075736",
-      "status": "pending",
+      "sha256": "ad267a2de0205c1d668cfb1ea604c9dbf9ef0f6e1bd4d29fc84117dd68e39b7e",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -15372,9 +15386,14 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full SearchShell source and caller-precedence regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ebd75ac54342b55512da4aa9b74c53a08d5487aa553150174ee20500502eee45",
+        "dependencies": "532209d02e6c3311e776b3284a2566a690be398d151e7a79023243175252aa25",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/search/search-thread.recipe.ts",
@@ -15449,31 +15468,41 @@
     },
     {
       "path": "packages/ui/src/components/search/SearchShellRoot.vue",
-      "sha256": "594d4f9978caa2ebbb2028f603f9ef695b8639ce7f0b6eae04752b633d2741b5",
-      "status": "pending",
+      "sha256": "71f65113f0cb1e391c78173c7437d035849fc1fadfa0a7974cd2c2686892e36f",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-23"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full SearchShell source and caller-precedence regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ebd75ac54342b55512da4aa9b74c53a08d5487aa553150174ee20500502eee45",
+        "dependencies": "7ec7115b0be46fc23988581c86bd09129eccd1d1f157ee71b4860ab8a8e29dbf",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/search/SearchShellViewport.vue",
-      "sha256": "1d27aa4b2894662fc0747ff4fb0d2de4e262d8a262ccd153166851ffb7daab6d",
-      "status": "pending",
+      "sha256": "38b997918f478268d6164ee225510089a9c1bcd1960d025c10388f2f809927bc",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-23"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full SearchShell source and caller-precedence regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ebd75ac54342b55512da4aa9b74c53a08d5487aa553150174ee20500502eee45",
+        "dependencies": "bfe4bbc63aaff5d5a6259380b66fec92b5414703fcc5470900724c89ccba2f65",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/search/SearchTrigger.vue",
