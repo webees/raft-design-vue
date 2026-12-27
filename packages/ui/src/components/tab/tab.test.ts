@@ -75,6 +75,15 @@ describe("Tab", () => {
     wrapper.unmount();
   });
 
+  it("treats boolean icon values as empty without a component warning", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const wrapper = mountTab({ icon: true });
+    expect(wrapper.find("[data-tab-icon]").text()).toBe("");
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+    wrapper.unmount();
+  });
+
   it("uses a domain and dot for a site without a page title, and hides badges when pinned", () => {
     const wrapper = mountTab({
       source: "site",

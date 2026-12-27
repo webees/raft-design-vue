@@ -1432,6 +1432,20 @@
       }
     },
     {
+      "path": ".changeset/tab-render-node-semantics.md",
+      "sha256": "11d435ca6f46bad6c10c411b49defef58b46854f471e4539f1ec3b588db2b516",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab source, shared renderer, tests, upstream comparison, and browser-wrapper regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": ".changeset/tag-filter-attrs-precedence.md",
       "sha256": "5288643410855eae9676b117be8ce4db8a06e0f528ab66dc120539ee5718669f",
       "status": "reviewed",
@@ -17164,7 +17178,7 @@
     {
       "path": "packages/ui/src/components/tab-bar/index.ts",
       "sha256": "7eb483de5cf08829beaedadbca8635aa5fce86df7d28d1650ca5d944fde2b01b",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17178,7 +17192,8 @@
         "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
         "dependencies": "ff85137d8ad30d20cd7ec174f9a72acaa0d5cdcdea02d8e1c0e2e8c93364ef54",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar-context.ts",
@@ -17241,7 +17256,7 @@
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar-overflow.test.ts",
       "sha256": "fb90f8946bddf147c0bcc38f52e773c721ae0831f61ea310ab520d4ea4e179fd",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17255,12 +17270,13 @@
         "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
         "dependencies": "02b8f6d667e6cb54d7f20b4dfe5678321514de820f584196626a9df68c8d1cdb",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar.browser.test.ts",
       "sha256": "9472e2266af8f9f8d88f6d66023b560672a1207204611ac17d29508a88740701",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17275,7 +17291,8 @@
         "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
         "dependencies": "2421f884a9227d7f09b0811bc09cd59f9422bad27f7c4f77251548f42aed259d",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar.recipe.ts",
@@ -17299,7 +17316,7 @@
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar.test.ts",
       "sha256": "40bfa9a063b76700b03c2b72586fddadc37add16a10f3544767e914a3684c528",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17314,7 +17331,8 @@
         "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
         "dependencies": "02b8f6d667e6cb54d7f20b4dfe5678321514de820f584196626a9df68c8d1cdb",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tab-bar/tab-bar.ts",
@@ -17337,7 +17355,7 @@
     },
     {
       "path": "packages/ui/src/components/tab-bar/TabBar.vue",
-      "sha256": "a5dae4a2e5484172600a0a78771907b8c3c8cba3a5e6de22fc2586229413e039",
+      "sha256": "9e3739ed5379642bf798c918059336008ee9ca4734077dd835bd9749b2ba5843",
       "status": "reviewed",
       "issues": [],
       "legacyReview": {
@@ -17347,11 +17365,11 @@
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
       "reviewedAt": "2026-12-27",
-      "reviewedBy": "codex-goal-v4: full tab-bar source, tests, upstream comparison, and three-browser review",
+      "reviewedBy": "codex-goal-v4: full tab source, shared renderer, tests, upstream comparison, and browser-wrapper regression review",
       "inputs": {
         "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
         "upstream": "aca3369e4093c6b112868d8dbc57060e6628c361f4d2e4e0bb9c2b88f68e526e",
-        "dependencies": "ba277a4dd8acbef2affa3d91128f34862eb313822cd78b5e54d52922ad8893f6",
+        "dependencies": "00902d01f1ff949dd28529a0a5d433693b75eeaa57b66d28cc25b80636ee82b7",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
       }
     },
@@ -17377,49 +17395,64 @@
     {
       "path": "packages/ui/src/components/tab/index.ts",
       "sha256": "e3013d97e861b6bfe0d09b83de90cb0b9a22612a831becec5dedd72226fc655b",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-25"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab source, shared renderer, tests, upstream comparison, and browser-wrapper regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4c6508b882b4ac66bbaa4247db61c88e1d0db5bef3b5afcb17609c4514b213d6",
+        "dependencies": "333ea5649c4ed9c645a6feb637ab9a2e685ae7e66fc37d86dec01059932cc64c",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab/tab-utils.ts",
       "sha256": "d79e7beea1c2c175c3891b2b13d6a4c72b051883a259a2446908a7a04dd9edf8",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-25"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab source, shared renderer, tests, upstream comparison, and browser-wrapper regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4c6508b882b4ac66bbaa4247db61c88e1d0db5bef3b5afcb17609c4514b213d6",
+        "dependencies": "b736f42d202999b96a8c63bbf6b5d7a78e1101a9088fecba579457f0876d59fa",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab/tab.recipe.ts",
       "sha256": "55310f31c6303d0356d8a5b5b2cb18b996127a3414adc7cd3d4f97068f9833f9",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab source, shared renderer, tests, upstream comparison, and browser-wrapper regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4c6508b882b4ac66bbaa4247db61c88e1d0db5bef3b5afcb17609c4514b213d6",
+        "dependencies": "35aac00b1bc52afd68752ecddfa3bdf5d99b089b4ede5031c15707121c380822",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab/tab.test.ts",
-      "sha256": "8e405b7fa26a0014836c2a4b7259e9650a2e744ec0fe46201f0f82ebd4a4189e",
-      "status": "pending",
+      "sha256": "901839a528ed4b4dea2e090c408a9fd74fc58e71a61ac8da78a44797aafb9883",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17427,37 +17460,52 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab source, shared renderer, tests, upstream comparison, and browser-wrapper regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4c6508b882b4ac66bbaa4247db61c88e1d0db5bef3b5afcb17609c4514b213d6",
+        "dependencies": "333ea5649c4ed9c645a6feb637ab9a2e685ae7e66fc37d86dec01059932cc64c",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab/Tab.vue",
-      "sha256": "ac190350815f03e859026a5cd1b0a7849a5777e3206501d4f4facc4358006382",
-      "status": "pending",
+      "sha256": "d9f487e49322c37f86de5a784a6978acdbe91287af10b1a0b0ff2e52b8d9396f",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-25"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab source, shared renderer, tests, upstream comparison, and browser-wrapper regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4c6508b882b4ac66bbaa4247db61c88e1d0db5bef3b5afcb17609c4514b213d6",
+        "dependencies": "663afb8bae9f2c6b38a1617114283d9a77ddb1f1a1b7fd24f3da9bcb531449c8",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tab/TabMenuWrap.vue",
       "sha256": "3079941e0a073c5e375458b6cc4beae1fb958636a4136dbed324c7f5fda9374f",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab source, shared renderer, tests, upstream comparison, and browser-wrapper regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4c6508b882b4ac66bbaa4247db61c88e1d0db5bef3b5afcb17609c4514b213d6",
+        "dependencies": "75dbae552b4c9601ebefb8820d9d6ff79d86f5b8bd460c55a1e44a6f5b963f93",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/table/index.ts",
@@ -21824,6 +21872,34 @@
       "invalidationReasons": [
         "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
       ]
+    },
+    {
+      "path": "packages/ui/src/lib/render-vnode-child.test.ts",
+      "sha256": "fab6b7d6ef1deec83bfe9e0b9617e9152ead3ec51f67c9cdbadaf03b889f01dc",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab source, shared renderer, tests, upstream comparison, and browser-wrapper regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "6b5b6ba72aaa133793173d5f07164c94b8223c213f6151564df45b1bdc9360df",
+        "dependencies": "9177081f2b1a45333fd23583a9562e4c5b12baffb7b7785b3996442ca89f30d8",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
+      "path": "packages/ui/src/lib/render-vnode-child.ts",
+      "sha256": "45e93327e78b51f588c791603028e44e6c9b82c43ca708fb4d623efcecdf1dcd",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full tab source, shared renderer, tests, upstream comparison, and browser-wrapper regression review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "6b5b6ba72aaa133793173d5f07164c94b8223c213f6151564df45b1bdc9360df",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/lib/row-tone.ts",

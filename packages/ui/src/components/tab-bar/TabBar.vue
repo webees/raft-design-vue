@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ChevronDown, Maximize2, Minimize2, Plus } from "lucide-vue-next";
-import { Fragment, isVNode, type Component, type VNodeChild } from "vue";
 
 import { ownerWindow } from "../../lib/owner-window";
+import { renderVNodeChild } from "../../lib/render-vnode-child";
 import { Button } from "../button/index";
 import {
   DropdownMenu,
@@ -113,15 +113,6 @@ const itemAria = (item: TabBarItem) =>
   [item.label, item.unread ? m.value.unread(item.unread) : item.unreadDot ? m.value.unreadDot : ""]
     .filter(Boolean)
     .join(", ");
-
-const iconNode = (icon: unknown): VNodeChild => {
-  if (Array.isArray(icon)) return h(Fragment, null, icon.map(iconNode));
-  if (icon == null || typeof icon === "boolean") return null;
-  if (isVNode(icon) || typeof icon === "string" || typeof icon === "number") {
-    return icon;
-  }
-  return h(icon as Component);
-};
 
 let overflowWidth = 0;
 let release: number | undefined;
@@ -309,7 +300,7 @@ onBeforeUnmount(() => {
             <DropdownMenuSeparator v-if="entry.divider" data-tab-overflow-divider="" />
             <DropdownMenuRadioItem v-else :value="entry.item.value" :aria-label="itemAria(entry.item)">
               <span :class="styles.itemIcon()">
-                <component :is="() => iconNode(entry.item.icon)" />
+                <component :is="() => renderVNodeChild(entry.item.icon)" />
               </span>
               <span :class="styles.itemLabel()">{{ entry.item.label }}</span>
               <DropdownMenuItemCount v-if="entry.item.unread" aria-hidden="true" variant="accent">

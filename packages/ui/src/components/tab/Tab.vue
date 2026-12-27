@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { KeyRound, X } from "lucide-vue-next";
-import { isVNode, type Component, type VNodeChild } from "vue";
 
 import { TOUCH_DRAG_HOLD_MS, TOUCH_DRAG_TOLERANCE_PX } from "../../lib/drag-constants";
 import { useLocated } from "../../lib/located";
+import { ownerWindow } from "../../lib/owner-window";
+import { renderVNodeChild } from "../../lib/render-vnode-child";
 import { Badge } from "../badge/index";
 import { ContextMenuContent } from "../context-menu/index";
 import { SiteDomain } from "../site-domain/index";
@@ -102,7 +103,7 @@ const styles = computed(() =>
 );
 
 const openContextMenuAt = (element: HTMLElement, x: number, y: number) => {
-  const event = new MouseEvent("contextmenu", {
+  const event = new (ownerWindow(element).MouseEvent)("contextmenu", {
     bubbles: true,
     cancelable: true,
     clientX: x,
@@ -120,11 +121,12 @@ const openMenu = (fromKeyboard: boolean) => {
   const box = element.getBoundingClientRect();
   openContextMenuAt(element, box.left + 4, box.bottom - 2);
   if (!fromKeyboard) return;
-  requestAnimationFrame(() => {
+  const view = ownerWindow(element);
+  view.requestAnimationFrame(() => {
     const popup = element.ownerDocument.querySelector<HTMLElement>(
       "[data-slot=context-menu-content][data-open]",
     );
-    popup?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    popup?.dispatchEvent(new view.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
   });
 };
 
@@ -135,6 +137,7 @@ type TouchHold = {
   held: boolean;
   moved: boolean;
   timer: number;
+  view: Window & typeof globalThis;
 };
 
 /**
@@ -145,7 +148,7 @@ const useTouchHold = (open: () => void) => {
   let hold: TouchHold | null = null;
   let lastTouch = 0;
   const clear = () => {
-    if (hold) window.clearTimeout(hold.timer);
+    if (hold) hold.view.clearTimeout(hold.timer);
     hold = null;
   };
   const swallowContextMenu = (event: MouseEvent & { fromTab?: boolean }) => {
@@ -159,6 +162,7 @@ const useTouchHold = (open: () => void) => {
       clear();
       if (event.touches.length !== 1) return;
       const touch = event.touches[0]!;
+      const view = ownerWindow(slotRef.value);
       const current: TouchHold = {
         x: touch.clientX,
         y: touch.clientY,
@@ -166,8 +170,9 @@ const useTouchHold = (open: () => void) => {
         held: false,
         moved: false,
         timer: 0,
+        view,
       };
-      current.timer = window.setTimeout(() => {
+      current.timer = view.setTimeout(() => {
         if (hold === current) current.held = true;
       }, TOUCH_DRAG_HOLD_MS);
       hold = current;
@@ -284,13 +289,6 @@ const onAuxClick = (event: MouseEvent) => {
     props.onClose?.(props.value);
   }
 };
-
-const renderNode = (node: unknown): VNodeChild => {
-  if (node == null || node === false) return null;
-  if (typeof node === "string" || typeof node === "number") return node;
-  if (Array.isArray(node) || isVNode(node)) return node as VNodeChild;
-  return h(node as Component);
-};
 </script>
 
 <template>
@@ -328,7 +326,7 @@ const renderNode = (node: unknown): VNodeChild => {
       >
         <span v-if="!titleOnly" data-tab-icon="" :class="styles.icon()">
           <slot name="icon">
-            <component :is="() => renderNode(icon)" />
+            <component :is="() => renderVNodeChild(icon)" />
           </slot>
         </span>
         <TabsLabel v-if="!pinned" :class="styles.label()">
@@ -394,7 +392,7 @@ const renderNode = (node: unknown): VNodeChild => {
         :final-focus="finalFocus"
       >
         <slot name="menu">
-          <component :is="() => renderNode(menu)" />
+          <component :is="() => renderVNodeChild(menu)" />
         </slot>
       </ContextMenuContent>
     </template>
