@@ -90,4 +90,20 @@ describe("focus target handlers", () => {
       previous.remove();
     }
   });
+
+  it("leaves static final targets to the focus-scope primitive", () => {
+    const target = document.createElement("button");
+    document.body.append(target);
+    const { onCloseAutoFocus } = createFocusHandlers(
+      () => true,
+      () => target,
+      { functionOnlyClose: true },
+    );
+    const event = new Event("close-auto-focus", { cancelable: true });
+
+    onCloseAutoFocus(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    target.remove();
+  });
 });

@@ -35,6 +35,7 @@ export function createFocusHandlers(
   getFinal: () => FocusTarget,
   options: {
     functionOnlyOpen?: boolean;
+    functionOnlyClose?: boolean;
     onOpenAutoFocus?: (event: Event) => void;
     onCloseAutoFocus?: (event: Event) => void;
   } = {},
@@ -55,7 +56,10 @@ export function createFocusHandlers(
     },
     onCloseAutoFocus(event: Event) {
       options.onCloseAutoFocus?.(event);
-      if (!event.defaultPrevented) focusElement(event, resolveFocusTarget(getFinal()));
+      if (event.defaultPrevented) return;
+      const final = getFinal();
+      if (options.functionOnlyClose && typeof final !== "function") return;
+      focusElement(event, resolveFocusTarget(final));
     },
   };
 }
@@ -67,7 +71,7 @@ export function createPropFocusHandlers<
     onOpenAutoFocus?: (event: Event) => void;
     onCloseAutoFocus?: (event: Event) => void;
   },
->(props: Props, options: { functionOnlyOpen?: boolean } = {}) {
+>(props: Props, options: { functionOnlyOpen?: boolean; functionOnlyClose?: boolean } = {}) {
   return createFocusHandlers(
     () => props.initialFocus as FocusTarget,
     () => props.finalFocus as FocusTarget,

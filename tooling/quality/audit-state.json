@@ -891,7 +891,7 @@
     },
     {
       "path": ".changeset/cross-browser-focus-stability.md",
-      "sha256": "1884f3fe876f881c0f9c9cbb475f499608178d3b9c946d46c89f3ec85044cf59",
+      "sha256": "7936ce1bbea42c9590c48ad87308b5b8b1f269c232f48963bfdb95f0464bb989",
       "status": "reviewed",
       "issues": [],
       "reviewedAt": "2026-12-27",
@@ -1791,7 +1791,7 @@
     },
     {
       "path": "packages/ui/scripts/check-visual-parity.mjs",
-      "sha256": "26f20b1d76781bb0905d9d5a6ad2d0755fb264bffe48f243130e8e0d7cca5838",
+      "sha256": "206a77916d261ddc2471d0238eea743f85ad5bbb7e5c4bb0bbafd3dec608b55c",
       "status": "reviewed",
       "issues": [],
       "reviewedAt": "2026-12-27",
@@ -4266,10 +4266,11 @@
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerContent.vue",
-      "sha256": "f90ebbd72bca34291a84e6635c79260cf3b54943639c32684568abd82b5c71c7",
+      "sha256": "6406bc982c373592a5c11e996a1692071fcf0c4ac589b3693efc15cb32e688a3",
       "status": "reviewed",
       "issues": [],
-      "reviewedAt": "2026-12-24"
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerOverlay.vue",
@@ -10837,7 +10838,7 @@
     },
     {
       "path": "packages/ui/src/lib/focus-target.test.ts",
-      "sha256": "b3187f085f6cff407a0fbea20e9312652e4c64829d013c06c645e96c41943304",
+      "sha256": "dc52b526f129b283f3f0431ebab957d1332107f2194ece689154f8ee2ce60776",
       "status": "reviewed",
       "issues": [],
       "reviewedAt": "2026-12-27",
@@ -10845,7 +10846,7 @@
     },
     {
       "path": "packages/ui/src/lib/focus-target.ts",
-      "sha256": "e56d1eba8c1e30dfd5f2169f5b54f13c1b10c4c199ffb23f4b16b897cb1cfb90",
+      "sha256": "04a871884e2225a96113f558af80dee08e24f9497a99544a10551cca55497ca7",
       "status": "reviewed",
       "issues": [],
       "reviewedAt": "2026-12-27",

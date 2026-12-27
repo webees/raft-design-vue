@@ -88,6 +88,13 @@ const hasTouch = manifest.defaults.pointer.includes("touch");
 const channelTolerance = 24;
 const maxDiffRatio = 0.005;
 const maxBoundsDelta = 2;
+const chromiumArgs = [
+  "--force-color-profile=srgb",
+  "--font-render-hinting=none",
+  "--disable-lcd-text",
+  "--disable-skia-runtime-opts",
+  "--hide-scrollbars",
+];
 const fontNames = new Set([
   "SpaceGrotesk-Variable.woff2",
   "SpaceMono-Regular.woff2",
@@ -232,7 +239,7 @@ try {
     },
   });
   await builder.build();
-  browser = await chromium.launch();
+  browser = await chromium.launch({ args: chromiumArgs });
 
   for (const item of cases) {
     for (const theme of themes) {

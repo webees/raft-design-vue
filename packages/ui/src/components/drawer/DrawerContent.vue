@@ -62,7 +62,7 @@ const staticFocus = (value: FocusTarget | undefined) =>
 const { onOpenAutoFocus, onCloseAutoFocus } = createFocusHandlers(
   () => props.initialFocus,
   () => props.finalFocus,
-  { functionOnlyOpen: true },
+  { functionOnlyOpen: true, functionOnlyClose: true },
 );
 usePresenceStyle(() => root?.open.value ?? false, popup);
 provideDialogSheetReset();
