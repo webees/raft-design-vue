@@ -973,8 +973,8 @@
     },
     {
       "path": ".changeset/cross-browser-focus-stability.md",
-      "sha256": "543b42c8924b39c002ac5b9350a378609be00ea3dafc0862283ad35e97103c16",
-      "status": "pending",
+      "sha256": "c32653094b2984bd20363fc59e968a3e285bbf4c1a94b490ba77735b60b6f4f7",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -982,9 +982,14 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": ".changeset/edge-behavior-quality.md",
@@ -7526,17 +7531,22 @@
     },
     {
       "path": "packages/ui/src/components/drawer/drawer.browser.test.ts",
-      "sha256": "6e7421596e4115658270844b3250810069ed9774218f87b2c1d68242a861ab17",
-      "status": "pending",
+      "sha256": "08e446ecab8da79ae604b3c672c2341abddf483e6d5ce730a293f2af6cf68034",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "96d50040c2243b4bd0b42499024c43b906d08dcbf6ba10c169e95a0328d576be",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/drawer.recipe.ts",
@@ -7624,8 +7634,8 @@
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerContent.vue",
-      "sha256": "5b17249b54de1f32fb74338568f6f0a92e05b0ebf09469db5b68fe062e609add",
-      "status": "pending",
+      "sha256": "682622679982f4fad0a45075dd67661f8bc8d4862f982565e2b25492fca2c13f",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -7633,9 +7643,14 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "2af6452fa621a94d1c8fe9989773a30638dca1d6d3e0a157a8e75f6653a1f859",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerOverlay.vue",
@@ -20651,8 +20666,8 @@
     },
     {
       "path": "packages/ui/src/lib/focus-target.ts",
-      "sha256": "d9d389ef21eb2aba2c492b31230d3221f37ec1e7bb556de241084f9783e41d47",
-      "status": "pending",
+      "sha256": "80fc744896e9c4fbf25990ea6853fb97377bcd75ad06b5f1206f78d2c4baf1b9",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -20660,9 +20675,14 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "6b5b6ba72aaa133793173d5f07164c94b8223c213f6151564df45b1bdc9360df",
+        "dependencies": "5acbb842b955c46e0e2571df2ae03bdb1f6746b3f8576035a14b746db340f28b",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/lib/form-invalid.ts",
@@ -22756,7 +22776,7 @@
     {
       "path": "tooling/quality/audit-inputs.test.ts",
       "sha256": "eced50df4978fa627fc00aa3c6b1f76983439676a46771eca306d0c720066541",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "reviewedAt": "2026-12-27",
       "reviewedBy": "examples:goal-v4:direct-reading-and-test-validation",
@@ -22765,7 +22785,8 @@
         "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
         "dependencies": "699a8366b9e69020c701edff63988d270486f8ee70877e719c5a44739cfbb998",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "tooling/quality/audit-inputs.ts",
@@ -22864,7 +22885,7 @@
     {
       "path": "tooling/quality/audit-state.integration.test.ts",
       "sha256": "8d870697c513b8e3e81835cb6a25929b0e6876677df10ef838bbcc8e2d3cf29e",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "reviewedAt": "2026-12-27",
       "reviewedBy": "examples:goal-v4:direct-reading-and-test-validation",
@@ -22873,7 +22894,8 @@
         "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
         "dependencies": "bf497ab669613fae9ccf72ae95a50817fc10b1b3c9bd4bf1e4a613fbed66e1ae",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "tooling/quality/audit-state.ts",

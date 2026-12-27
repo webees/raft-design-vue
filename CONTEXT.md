@@ -13,22 +13,35 @@ direct/transitive and locked dependencies, rules, and generators.
 R04 (`audit-state evidence invalidation`) is in progress. Isolated and real-CLI
 coverage now proves upstream, dependency, generator, rules, missing-input, and
 task invalidation behavior. Schema 2 migration is complete: 1,578 files are
-recorded, 1,567 remain truthfully pending, and 11 files changed or directly
-reviewed in this batch are signed with input-bound evidence. R01-R03 and
-R05-R06 remain queued behind the remaining per-file re-review; historical A-H
-records cannot close them.
+recorded, 1,565 remain truthfully pending, and 13 files have been directly
+reviewed under the input-bound schema. The current batch fixes the cross-browser
+drawer focus race without weakening the browser assertion. R01-R03 and R05-R06
+remain queued behind the remaining per-file re-review; historical A-H records
+cannot close them.
 
 ## Blockers
 
 No implementation blocker remains for the R04 code path. A full green gate is
-blocked by the truthful migration of the production audit ledger: 1,567 files
+blocked by the truthful migration of the production audit ledger: 1,565 files
 need direct re-review before they may be marked reviewed again. Batch or
 mechanical signing is forbidden. Actual npm publication remains forbidden for
 this cycle.
 
 ## Last green gate
 
-There is no current green gate for the active candidate. The following
+There is no current full green gate because the audit ledger truthfully retains
+1,565 pending files. The latest scoped evidence for the drawer focus repair is:
+
+- a deterministic WebKit counterexample used a five-second exit transition and
+  failed against `9ebc067` because `finalFocus` waited for Presence unmount;
+- `DrawerContent` now resolves and applies explicit final focus after the focus
+  scope is disabled on close, while retaining the unmount fallback;
+- browser tests pass in Chromium, Firefox, and WebKit; unit tests, package
+  typecheck, Biome, duplicate detection, and unused-code checks pass;
+- the production audit state remains structurally valid with 1,578 files, 13
+  reviewed, and 1,565 pending.
+
+The following
 `742b796` record is historical evidence only and does not certify R04:
 
 The code candidate `742b796` passed local and remote acceptance on 2026-12-27
@@ -127,4 +140,4 @@ Current local evidence:
 - `bun run lint`: clean.
 - `bun run typecheck`: all workspaces passed.
 - `bun run audit:integrity`: structurally valid, explicitly not review completion.
-- `bun run --cwd tooling/quality check`: exits 1 with 1,567 pending.
+- `bun run --cwd tooling/quality check`: exits 1 with 1,565 pending.

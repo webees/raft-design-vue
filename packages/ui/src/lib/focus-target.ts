@@ -8,7 +8,7 @@ export type FocusTarget =
   | undefined
   | (() => boolean | HTMLElement | null | undefined);
 
-function resolveFocusTarget(value: FocusTarget): boolean | HTMLElement | undefined {
+export function resolveFocusTarget(value: FocusTarget): boolean | HTMLElement | undefined {
   const target = typeof value === "function" ? value() : value;
   return target ?? undefined;
 }
@@ -33,21 +33,29 @@ function invokeFocusHandler(handlers: unknown, event: Event): boolean {
   return cancelled;
 }
 
+function scheduleFocus(target: HTMLElement) {
+  const ownerDocument = target.ownerDocument;
+  const restoreFocus = () => {
+    if (target.isConnected && ownerDocument.activeElement !== target) target.focus();
+  };
+  restoreFocus();
+  const view = ownerDocument.defaultView;
+  view?.queueMicrotask(() => {
+    restoreFocus();
+    view.setTimeout(restoreFocus, 0);
+  });
+}
+
+export function focusResolvedTarget(target: boolean | HTMLElement | undefined) {
+  if (isHTMLElement(target)) scheduleFocus(target);
+}
+
 function focusElement(event: Event, target: boolean | HTMLElement | undefined) {
   if (target === false) {
     event.preventDefault();
   } else if (isHTMLElement(target)) {
     event.preventDefault();
-    const ownerDocument = target.ownerDocument;
-    const restoreFocus = () => {
-      if (target.isConnected && ownerDocument.activeElement !== target) target.focus();
-    };
-    restoreFocus();
-    const view = ownerDocument.defaultView;
-    view?.queueMicrotask(() => {
-      restoreFocus();
-      view.setTimeout(restoreFocus, 0);
-    });
+    scheduleFocus(target);
   }
 }
 

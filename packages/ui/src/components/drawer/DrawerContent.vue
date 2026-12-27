@@ -4,7 +4,13 @@ import { DrawerContent, DrawerViewport, injectDrawerRootContext } from "reka-ui"
 import { omitAttrs } from "../../lib/attrs";
 import { callHandlers } from "../../lib/call-handlers";
 import { cn } from "../../lib/cn";
-import { createFocusHandlers, type FocusTarget } from "../../lib/focus-target";
+import {
+  createFocusHandlers,
+  focusResolvedTarget,
+  resolveFocusTarget,
+  type FocusTarget,
+} from "../../lib/focus-target";
+import { isHTMLElement } from "../../lib/owner-window";
 import { usePresenceStyle } from "../../lib/presence-style";
 import { useDrawerConfig, useDrawerRecipe } from "./drawer-context";
 import { provideDialogSheetReset } from "../dialog/dialog-sheet-context";
@@ -60,15 +66,49 @@ const showSwipeHandle = computed(() => config.hasSnapPoints || config.swipeDirec
 const surface = ref<HTMLElement | null>(null);
 const popup = ref<Element | null>(null);
 const root = injectDrawerRootContext(null);
+let wasOpen = false;
+let closeGeneration = 0;
+let closeFinalFocus: boolean | HTMLElement | undefined;
+let closeFocusResolved = false;
+let closeFocusHandled = false;
 const staticFocus = (value: FocusTarget | undefined) =>
   typeof value === "function" ? false : value;
 const { onOpenAutoFocus, onCloseAutoFocus } = createFocusHandlers(
   () => props.initialFocus,
-  () => props.finalFocus,
+  () => (closeFocusResolved ? closeFinalFocus : props.finalFocus),
   {
     functionOnlyOpen: true,
-    onCloseAutoFocus: (event) => callHandlers(attrs.onCloseAutoFocus, event),
+    onCloseAutoFocus: (event) => {
+      callHandlers(attrs.onCloseAutoFocus, event);
+      if (closeFocusHandled) event.preventDefault();
+    },
   },
+);
+watch(
+  () => root?.open.value ?? false,
+  (open) => {
+    if (open) {
+      wasOpen = true;
+      closeGeneration += 1;
+      closeFinalFocus = undefined;
+      closeFocusResolved = false;
+      closeFocusHandled = false;
+      return;
+    }
+    if (!wasOpen) return;
+    wasOpen = false;
+    const resolved = resolveFocusTarget(props.finalFocus);
+    closeFinalFocus = resolved;
+    closeFocusResolved = true;
+    if (resolved !== false && !isHTMLElement(resolved)) return;
+    closeFocusHandled = true;
+    const generation = ++closeGeneration;
+    void nextTick(() => {
+      if (generation !== closeGeneration || (root?.open.value ?? false)) return;
+      focusResolvedTarget(resolved);
+    });
+  },
+  { immediate: true, flush: "post" },
 );
 usePresenceStyle(() => root?.open.value ?? false, popup);
 provideDialogSheetReset();

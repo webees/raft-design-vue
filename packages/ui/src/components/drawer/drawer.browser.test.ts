@@ -152,9 +152,12 @@ describe("Drawer in a browser", () => {
       document.body.querySelector<HTMLButtonElement>("[data-slot=drawer-trigger]")!,
     );
     await vi.waitFor(() => expect(document.activeElement).toBe(initial.value));
+    expect(popup()).not.toBeNull();
+    popup()?.style.setProperty("transition-duration", "5s");
 
     await userEvent.keyboard("{Escape}");
     await vi.waitFor(() => expect(document.activeElement).toBe(final.value));
+    expect(popup()).not.toBeNull();
   });
 
   it("omits the scrim in non-modal mode", async () => {
