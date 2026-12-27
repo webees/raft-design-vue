@@ -3441,10 +3441,10 @@
     },
     {
       "path": "packages/ui/src/components/context-menu/context-menu-composition.test.ts",
-      "sha256": "871fcd03045e67f3a6a78c2d00dbbb6d8eccc37729f7313ac6b6dff11aa31a46",
+      "sha256": "68f5969dec84b80ce7e090fd1020b832d398d2df630e222eb6b1c2da44a0e577",
       "status": "reviewed",
       "issues": [],
-      "reviewedAt": "2026-12-26",
+      "reviewedAt": "2026-12-27",
       "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
     },
     {

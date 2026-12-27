@@ -79,6 +79,7 @@ describe("ContextMenu composition", () => {
     expect(subcontent?.querySelector("[data-testid=nested]")).not.toBeNull();
 
     wrapper.unmount();
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
 
   it("renders a static pinned footer with a separator", () => {
