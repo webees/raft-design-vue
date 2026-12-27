@@ -26,6 +26,7 @@ Not affiliated with Botiverse.
 | [ADR 0005](./adr/0005-browser-static-quality.md) | Why Biome, Vitest, and Chromium evidence are required           |
 | [ADR 0006](./adr/0006-changesets-npm-provenance.md) | Why Changesets keeps a narrowly scoped npm publish exception   |
 | [ADR 0007](./adr/0007-library-scope.md) | Why the library stays free of app-level frameworks            |
+| [ADR 0008](./adr/0008-evidence-bound-audit-state.md) | Why audit review is bound to effective inputs and provenance |
 
 ## Project facts
 

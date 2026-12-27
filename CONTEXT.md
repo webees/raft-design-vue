@@ -2,34 +2,34 @@
 
 ## Current phase
 
-Continuous quality hardening after synchronizing upstream
-`botiverse/raft-design@828a97be`. The port covers 118/118 component directories,
-and release, licensing, Bun-only tooling, modular ESM tree-shaking, SSR,
-documentation, cross-browser, RTL and keyboard evidence remain green. The
-90/85/90/90 coverage target is now enforced and passes with margin. Automated
-accessibility now runs an axe-core WCAG A/AA suite on Chromium, Firefox and
-WebKit (representative controls in light and dark mode, dialog, dropdown menu,
-select listbox, popover, 24px pointer target) plus token contrast checks in
-both color modes. Environment tests now cover RTL logical overflow, a visible
-forced-colors focus indicator, 200% zoom with long content and Toast live
-regions. Manual screen-reader and real-device coverage is still not verified.
+Goal v4 is active at upstream `botiverse/raft-design@828a97be`. R04 was reopened
+after an independent audit found that file review state was bound only to the
+local SHA and could survive an unrelated upstream commit transition. The new
+model binds reviewed evidence to the local hash, relevant upstream scope,
+direct/transitive and locked dependencies, rules, and generators.
 
 ## Queue head
 
-All implementation queues A-H are empty. `audit-state.json` records every audit
-dimension with scope, method, evidence, untested areas, reopen conditions and
-file hashes (13 covered, 2 partial with explicit environment limits). The two
-partial dimensions are accessibility and cross-browser/mobile: automated
-Chromium, Firefox, WebKit and axe-core evidence is green, while manual
-screen-reader and real-device behavior remain outside this environment.
+R04 (`audit-state evidence invalidation`) is in progress. Isolated and real-CLI
+coverage now proves upstream, dependency, generator, rules, missing-input, and
+task invalidation behavior. Schema 2 migration is complete: 1,578 files are
+recorded, 1,567 remain truthfully pending, and 11 files changed or directly
+reviewed in this batch are signed with input-bound evidence. R01-R03 and
+R05-R06 remain queued behind the remaining per-file re-review; historical A-H
+records cannot close them.
 
 ## Blockers
 
-No implementation blocker remains. Actual npm publication is intentionally
-forbidden for this cycle; only isolated versioning and publish dry-runs are in
-scope.
+No implementation blocker remains for the R04 code path. A full green gate is
+blocked by the truthful migration of the production audit ledger: 1,567 files
+need direct re-review before they may be marked reviewed again. Batch or
+mechanical signing is forbidden. Actual npm publication remains forbidden for
+this cycle.
 
 ## Last green gate
+
+There is no current green gate for the active candidate. The following
+`742b796` record is historical evidence only and does not certify R04:
 
 The code candidate `742b796` passed local and remote acceptance on 2026-12-27
 with no Node entry in local `PATH`:
@@ -98,14 +98,33 @@ with no Node entry in local `PATH`:
 
 ## Next action
 
-No functional task remains. This bookkeeping-only ledger commit must pass the
-same local and remote gates; if it does, close the cycle. Any subsequent source
-or test change reopens the affected task, review hashes and verification stages.
+Continue directly with the R04 production migration and per-file review. Do not
+mark a file reviewed without reading its current content and recording a real
+reviewer/source. Preserve legacy metadata under `legacyReview` and keep pending
+reasons. The first checks are:
 
 ```bash
 export PATH="$HOME/.bun/bin:/usr/bin:/bin" &&
   cd /Users/x/Desktop/__GITHUB__/webees@raft-design-vue &&
-  bun run verify
+  bun test tooling/quality/audit-state-lib.test.ts \
+    tooling/quality/audit-inputs.test.ts \
+    tooling/quality/audit-state-io.test.ts \
+    tooling/quality/audit-state.integration.test.ts
 ```
 
-Then confirm PR #59's `verify`, Firefox and WebKit jobs for the ledger commit.
+Only after the production ledger has evidence-backed reviewed entries may the
+full `bun run verify` and PR #59 Chromium, Firefox, and WebKit checks be used as
+candidate acceptance.
+
+Current local evidence:
+
+- `bun test tooling/quality`: 28 passed, 0 failed, 114 expectations.
+- `bun run --cwd tooling/quality typecheck`: passed.
+- `bun run check:static`: 1,415 files clean.
+- `bun run check:docs-links`: 0 broken.
+- `bun run check:duplicates`: 0 clones.
+- `bun run check:unused`: clean.
+- `bun run lint`: clean.
+- `bun run typecheck`: all workspaces passed.
+- `bun run audit:integrity`: structurally valid, explicitly not review completion.
+- `bun run --cwd tooling/quality check`: exits 1 with 1,567 pending.

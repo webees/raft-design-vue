@@ -82,6 +82,29 @@ bun run --cwd packages/ui test:browser:webkit
 bun run check:visual
 ```
 
+## File audit state
+
+`tooling/quality/audit-state.json` binds each reviewed file to its local hash
+and to four additional inputs: the relevant upstream scope, direct and
+transitive local dependencies plus the locked dependency set, the audit rules,
+and source/audit generators. `bun run --cwd tooling/quality update` reconciles
+those inputs and reopens affected tasks; it never silently signs off a pending
+file.
+
+Review only an exact file that you actually inspected and provide provenance:
+
+```bash
+bun run --cwd tooling/quality audit-state.ts \
+  --reviewed-by "<identity and review source>" \
+  --review path/to/file
+```
+
+The CLI rejects wildcards, stale snapshots, missing actors, review-command
+strings, and inputs changed before signing. Schema v1 entries are migrated as pending with their original
+status retained under `legacyReview`; date-only metadata or a historical
+command string is not accepted as proof of review. `integrity` checks structural
+integrity only and never substitutes for the full `check` gate.
+
 ## Upstream sync
 
 ```bash

@@ -26,6 +26,7 @@
 | [ADR 0005](./adr/0005-browser-static-quality.md) | 为什么必须使用 Biome、Vitest 与 Chromium 证据      |
 | [ADR 0006](./adr/0006-changesets-npm-provenance.md) | 为什么 Changesets 保留最小范围的 npm 发布例外     |
 | [ADR 0007](./adr/0007-library-scope.md) | 为什么组件库不捆绑应用层框架                      |
+| [ADR 0008](./adr/0008-evidence-bound-audit-state.md) | 为什么审计结论必须绑定实际输入和来源             |
 
 ## 项目事实
 

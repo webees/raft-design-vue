@@ -72,6 +72,25 @@ bun run --cwd packages/ui test:browser:webkit
 bun run check:visual
 ```
 
+## 文件审计台账
+
+`tooling/quality/audit-state.json` 把每个已审文件绑定到本地哈希与四类附加输入：
+相关上游范围、直接/传递本地依赖及锁定依赖集合、审计规则、源码与审计生成器。
+`bun run --cwd tooling/quality update` 只负责对账并重新打开受影响任务，不会自动
+把 pending 文件签收为已审。
+
+只对实际检查过的精确文件执行审查，并明确提供来源：
+
+```bash
+bun run --cwd tooling/quality audit-state.ts \
+  --reviewed-by "<身份与审查来源>" \
+  --review path/to/file
+```
+
+CLI 会拒绝通配符、过期上游快照、缺失审查者、审查命令字符串，以及签名前发生变化的输入。schema
+v1 记录会迁为 pending，并把旧状态保存在 `legacyReview` 中；仅凭日期或历史命令
+字符串不能作为审查证明。`integrity` 只检查结构完整性，不能替代完整的 `check`。
+
 ## 上游同步
 
 ```bash
