@@ -6,6 +6,11 @@ import { h } from "vue";
 import FitToolbar from "../fit-toolbar/FitToolbar.vue";
 import TooltipProvider from "../tooltip/TooltipProvider.vue";
 import ComboboxTagFilter from "./ComboboxTagFilter.vue";
+import TagFilter from "./TagFilter.vue";
+import TagFilterClear from "./TagFilterClear.vue";
+import TagFilterMore from "./TagFilterMore.vue";
+import TagFilterTag from "./TagFilterTag.vue";
+import TagFilterTrigger from "./TagFilterTrigger.vue";
 import { fitTagCount, TRIGGER_ICON } from "./tag-filter";
 
 afterEach(() => {
@@ -370,5 +375,79 @@ describe("ComboboxTagFilter in a FitToolbar", () => {
         .querySelector('[data-slot="tag-filter-trigger"]')
         ?.querySelector(':scope > [data-testid="assignee-icon"]'),
     ).toBeTruthy();
+  });
+});
+
+describe("TagFilter caller attributes", () => {
+  it("lets callers override the group semantics", () => {
+    const wrapper = mount(TagFilter, {
+      props: { name: "Assignee" },
+      attrs: {
+        role: "region",
+        "aria-label": "Custom assignee",
+        "data-slot": "custom-filter",
+        "data-has-value": "custom-value",
+        "data-active": "custom-active",
+        "data-wrap": "custom-wrap",
+      },
+    });
+    const node = wrapper.element as HTMLElement;
+    expect(node.getAttribute("role")).toBe("region");
+    expect(node.getAttribute("aria-label")).toBe("Custom assignee");
+    expect(node.getAttribute("data-slot")).toBe("custom-filter");
+    expect(node.getAttribute("data-has-value")).toBe("custom-value");
+    expect(node.getAttribute("data-active")).toBe("custom-active");
+    expect(node.getAttribute("data-wrap")).toBe("custom-wrap");
+  });
+
+  it("lets callers override the trigger semantics", () => {
+    const wrapper = mount(TagFilterTrigger, {
+      attrs: {
+        role: "option",
+        "aria-label": "Custom trigger",
+        "aria-haspopup": "dialog",
+        "aria-expanded": "true",
+        title: "Custom title",
+        "data-slot": "custom-trigger",
+        "data-has-value": "custom-value",
+      },
+    });
+    const node = wrapper.element as HTMLElement;
+    expect(node.getAttribute("role")).toBe("option");
+    expect(node.getAttribute("aria-label")).toBe("Custom trigger");
+    expect(node.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(node.getAttribute("aria-expanded")).toBe("true");
+    expect(node.getAttribute("title")).toBe("Custom title");
+    expect(node.getAttribute("data-slot")).toBe("custom-trigger");
+    expect(node.getAttribute("data-has-value")).toBe("custom-value");
+  });
+
+  it("lets callers override the more, clear, and tag semantics", () => {
+    const more = mount(TagFilterMore, {
+      props: { count: 3 },
+      attrs: { "aria-hidden": "false", "data-slot": "custom-more", title: "More" },
+    });
+    expect((more.element as HTMLElement).getAttribute("aria-hidden")).toBe("false");
+    expect((more.element as HTMLElement).getAttribute("data-slot")).toBe("custom-more");
+    expect((more.element as HTMLElement).getAttribute("title")).toBe("More");
+
+    const clear = mount(TagFilterClear, {
+      attrs: {
+        "aria-label": "Custom clear",
+        "data-slot": "custom-clear",
+        tabindex: "5",
+      },
+    });
+    expect((clear.element as HTMLElement).getAttribute("aria-label")).toBe("Custom clear");
+    expect((clear.element as HTMLElement).getAttribute("data-slot")).toBe("custom-clear");
+    expect((clear.element as HTMLElement).getAttribute("tabindex")).toBe("5");
+
+    const tag = mount(TagFilterTag, {
+      props: { removeLabel: "Remove Kirby" },
+      attrs: { "data-slot": "custom-tag", title: "Custom tag" },
+      slots: { default: () => "Kirby" },
+    });
+    expect((tag.element as HTMLElement).getAttribute("data-slot")).toBe("custom-tag");
+    expect((tag.element as HTMLElement).getAttribute("title")).toBe("Custom tag");
   });
 });

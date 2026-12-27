@@ -17,11 +17,11 @@ const classes = computed(() => cn("min-w-14", props.className, attrs.class as st
 
 <template>
   <ComboboxChip
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="tag-filter-tag"
     size="sm"
     :value="props.value"
     :title="props.title"
+    v-bind="{ ...attrs, class: undefined }"
     :class="classes"
   >
     <span class="min-w-0 truncate"><slot /></span>

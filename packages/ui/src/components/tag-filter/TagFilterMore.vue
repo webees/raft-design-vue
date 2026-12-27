@@ -17,9 +17,9 @@ const classes = computed(() =>
 
 <template>
   <span
-    v-bind="{ ...attrs, class: undefined }"
     aria-hidden="true"
     data-slot="tag-filter-more"
+    v-bind="{ ...attrs, class: undefined }"
     :class="classes"
     @click="context?.triggerRef.value?.click()"
   >

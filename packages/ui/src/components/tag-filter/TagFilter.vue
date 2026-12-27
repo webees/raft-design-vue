@@ -32,13 +32,13 @@ const classes = computed(() =>
 
 <template>
   <div
-    v-bind="{ ...attrs, class: undefined }"
     role="group"
     :aria-label="name"
     data-slot="tag-filter"
     :data-has-value="hasValue ? '' : undefined"
     :data-active="hasValue ? '' : undefined"
     :data-wrap="wrap ? '' : undefined"
+    v-bind="{ ...attrs, class: undefined }"
     :class="classes"
   >
     <slot />

@@ -39,7 +39,6 @@ const classes = computed(() =>
 <template>
   <PickerTriggerButton
     :ref="setTrigger"
-    v-bind="{ ...attrs, class: undefined }"
     :disabled="disabled"
     :has-value="hasValue"
     role="combobox"
@@ -49,6 +48,7 @@ const classes = computed(() =>
     :title="hasValue ? props.valueLabel : undefined"
     :data-popup-open="open ? '' : undefined"
     data-slot="tag-filter-trigger"
+    v-bind="{ ...attrs, class: undefined }"
     :class="classes"
     @click="toggle"
     @keydown.down.prevent="combobox?.setOpen(true)"

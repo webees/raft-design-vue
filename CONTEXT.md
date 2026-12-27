@@ -12,18 +12,18 @@ direct/transitive and locked dependencies, rules, and generators.
 
 R04 (`audit-state evidence invalidation`) is in progress. Isolated and real-CLI
 coverage now proves upstream, dependency, generator, rules, missing-input, and
-task invalidation behavior. Schema 2 migration is complete: 1,579 files are
-recorded, 1,558 remain truthfully pending, and 21 files have been directly
+task invalidation behavior. Schema 2 migration is complete: 1,580 files are
+recorded, 1,544 remain truthfully pending, and 36 files have been directly
 reviewed under the input-bound schema. Recent batches fix the cross-browser
-drawer focus race without weakening the browser assertion and preserve caller
-inline styles in the audited `meter` parts. R01-R03 and R05-R06
-remain queued behind the remaining per-file re-review; historical A-H records
-cannot close them.
+drawer focus race without weakening the browser assertion, preserve caller
+inline styles in the audited `meter` parts, and make `TagFilter` caller
+semantics override recipe defaults. R01-R03 and R05-R06 remain queued behind
+the remaining per-file re-review; historical A-H records cannot close them.
 
 ## Blockers
 
 No implementation blocker remains for the R04 code path. A full green gate is
-blocked by the truthful migration of the production audit ledger: 1,558 files
+blocked by the truthful migration of the production audit ledger: 1,544 files
 need direct re-review before they may be marked reviewed again. Batch or
 mechanical signing is forbidden. Actual npm publication remains forbidden for
 this cycle.
@@ -31,7 +31,7 @@ this cycle.
 ## Last green gate
 
 There is no current full green gate because the audit ledger truthfully retains
-1,558 pending files. The latest scoped evidence is:
+1,544 pending files. The latest scoped evidence is:
 
 - a deterministic WebKit counterexample used a five-second exit transition and
   failed against `9ebc067` because `finalFocus` waited for Presence unmount;
@@ -44,6 +44,9 @@ There is no current full green gate because the audit ledger truthfully retains
 - the subsequent full `meter` review found dropped inline styles on
   `MeterLabel` and `MeterValue`, added the failing assertion first, and now
   records 1,579 files, 21 reviewed, and 1,558 pending.
+- the current candidate has 1,580 recorded files, 36 reviewed, and 1,544
+  pending. Three new `TagFilter` counterexamples failed before the attribute
+  precedence repair and all 29 tag-filter unit tests pass after it.
 
 The following
 `742b796` record is historical evidence only and does not certify R04:
@@ -144,4 +147,4 @@ Current local evidence:
 - `bun run lint`: clean.
 - `bun run typecheck`: all workspaces passed.
 - `bun run audit:integrity`: structurally valid, explicitly not review completion.
-- `bun run --cwd tooling/quality check`: exits 1 with 1,558 pending.
+- `bun run --cwd tooling/quality check`: exits 1 with 1,544 pending.

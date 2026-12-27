@@ -224,6 +224,7 @@ const triggerContent = () => [
             <TagFilterTrigger
               :value-label="valueLabel"
               :title="nameGone ? undefined : valueLabel"
+              data-slot="tag-filter-trigger"
               :data-testid="props.testId ? `${props.testId}-trigger` : undefined"
             >
               <component :is="triggerContent" />
@@ -234,6 +235,7 @@ const triggerContent = () => [
         <TagFilterTrigger
           v-else
           :value-label="valueLabel"
+          data-slot="tag-filter-trigger"
           :data-testid="props.testId ? `${props.testId}-trigger` : undefined"
         >
           <component :is="triggerContent" />

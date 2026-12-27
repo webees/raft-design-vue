@@ -22,10 +22,10 @@ const classes = computed(() =>
 
 <template>
   <ComboboxClear
+    data-slot="tag-filter-clear"
+    :tabindex="inFitToolbar ? undefined : 0"
     v-bind="{ ...attrs, class: undefined, 'aria-label': undefined }"
     :label="label"
-    :tabindex="inFitToolbar ? undefined : 0"
-    data-slot="tag-filter-clear"
     :class="classes"
     @click="context?.refocusTrigger()"
   >
