@@ -59,7 +59,7 @@ describe("ButtonSplit", () => {
 
     loading.value = true;
     await nextTick();
-    expect(main.attributes("data-split-sticker")).toBeUndefined();
+    expect(main.attributes("data-split-sticker")).toBe("");
     expect(group.attributes("data-sticker-edge")).toBe("");
 
     disabled.value = true;
@@ -67,8 +67,8 @@ describe("ButtonSplit", () => {
     expect(main.attributes("disabled")).toBeDefined();
     expect(menu.attributes("disabled")).toBeDefined();
     expect(group.attributes("data-sticker-edge")).toBeUndefined();
-    expect(main.attributes("data-split-sticker")).toBeUndefined();
-    expect(menu.attributes("data-split-sticker")).toBeUndefined();
+    expect(main.attributes("data-split-sticker")).toBe("");
+    expect(menu.attributes("data-split-sticker")).toBe("");
   });
 
   it("supports standalone menu parts with default injected context", () => {
@@ -81,5 +81,25 @@ describe("ButtonSplit", () => {
     expect(wrapper.classes()).toContain("caller-menu");
     expect(wrapper.attributes("data-split-part")).toBe("menu");
     expect(wrapper.find("svg").exists()).toBe(true);
+  });
+
+  it("forwards Button props through split parts", () => {
+    const wrapper = mount(ButtonSplitMenu, {
+      props: {
+        type: "submit",
+        loading: true,
+        loadingLabel: "Opening menu",
+      },
+      slots: {
+        default: () => "More",
+      },
+    });
+
+    expect(wrapper.element.tagName).toBe("BUTTON");
+    expect(wrapper.attributes("type")).toBe("submit");
+    expect(
+      wrapper.get('[data-slot="button-loading-indicator"]').get('[aria-label="Opening menu"]')
+        .element,
+    ).toBeInstanceOf(HTMLElement);
   });
 });

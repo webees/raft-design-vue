@@ -12,15 +12,21 @@ const splitPart = (name: string, part: "main" | "menu") =>
     inheritAttrs: false,
     props: BUTTON_SPLIT_PART_PROPS,
     setup(props, { attrs, slots }) {
-      const { isDisabled, isSticker } = useButtonSplitPart(props, part === "main");
+      const { isDisabled, isStickerVariant } = useButtonSplitPart(props, part === "main");
       return () =>
         h(
           Button,
           mergeProps(
             { ...attrs, class: undefined },
             {
+              as: props.as,
+              asChild: props.asChild,
+              nativeButton: props.nativeButton,
+              focusableWhenDisabled: props.focusableWhenDisabled,
+              type: props.type,
+              loadingLabel: props.loadingLabel,
               "data-split-part": part,
-              "data-split-sticker": isSticker.value ? "" : undefined,
+              "data-split-sticker": isStickerVariant.value ? "" : undefined,
               variant: props.variant,
               size: props.size,
               disabled: isDisabled.value,

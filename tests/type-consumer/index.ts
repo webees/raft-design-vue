@@ -8,6 +8,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   Button,
+  ButtonSplit,
+  ButtonSplitMain,
+  ButtonSplitMenu,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -33,6 +36,9 @@ import {
   useOverlayPortalNode,
   usePortalContainer,
   type ButtonSize,
+  type ButtonSplitMainProps,
+  type ButtonSplitMenuProps,
+  type ButtonSplitProps,
   type ButtonVariant,
   type HelperText,
   type HelperTextSlotProps,
@@ -64,6 +70,9 @@ void variant;
 void size;
 void invalidSize;
 void Button;
+void ButtonSplit;
+void ButtonSplitMain;
+void ButtonSplitMenu;
 void Dialog;
 void DialogContent;
 void DialogDescription;
@@ -138,3 +147,24 @@ void SheetPopupBoundary;
 void invalidPortalRef;
 void invalidOverlayRef;
 void wipOnlyTypeLeakCheck;
+
+const splitProps: Partial<ButtonSplitProps> = { disabled: false };
+const splitMainProps: ButtonSplitMainProps = {
+  as: "a",
+  asChild: true,
+  nativeButton: false,
+  focusableWhenDisabled: true,
+  type: "submit",
+  loadingLabel: "Preparing",
+  variant: "primary",
+  size: "lg",
+};
+const splitMenuProps: ButtonSplitMenuProps = {
+  asChild: true,
+  type: "button",
+  variant: "warning",
+};
+
+void splitProps;
+void splitMainProps;
+void splitMenuProps;

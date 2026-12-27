@@ -10,57 +10,50 @@ direct/transitive and locked dependencies, rules, and generators.
 
 ## Queue head
 
-R04 (`audit-state evidence invalidation`) is in progress. Isolated and real-CLI
-coverage now proves upstream, dependency, generator, rules, missing-input, and
-task invalidation behavior. Schema 2 migration is complete: the ledger now
-records 1,596 files, with 1,494 truthfully pending and 102 directly
-reviewed under the input-bound schema. The current batch repairs the core
-Button `asChild` path: the caller element becomes the real root while the
-loading and content wrappers remain inside it, and non-native controls reuse
-the shared keyboard and `aria-disabled` state. The current unit suite passes
-220 files / 1,319 tests; the Chromium browser suite passes 45 files / 189
-tests; the Button browser file also passes in Chromium, Firefox, and WebKit.
-Recent batches preserve Drawer caller attributes and `asChild` accessible
-labels across Drawer and Dialog close controls and fix the cross-browser
-drawer focus race without weakening the browser assertion, preserve caller
-inline styles in the audited `meter` parts, make `TagFilter` caller semantics
-override recipe defaults, and remove the remaining PaneGrid pointer and
-presence-unmount races. The `filter-menu` audit now fixes Escape layer
-handling, phone-sheet active-row semantics, and its open-state ARIA value, with
-failing regression tests and Chromium/Firefox/WebKit evidence.
-`panel-stack` now collects nested render arrays and fragments like upstream,
-with a failing regression test and three-browser coverage. `tab-bar` now
-collects nested tab children, renders nested VNode icon arrays as fragments
-rather than component types, and uses the element owner window for styles,
-timers, and ResizeObserver.
-`Tab` now shares that renderer, treats boolean renderables as empty, and keeps
-event, timer, and animation-frame construction in the owning window. R01-R03
-and R05-R06 remain queued behind the remaining per-file re-review; historical A-H
-records cannot close them.
+R04 tooling behavior is verified by 28 passing quality tests, including the
+real CLI migration and upstream-change counterexample. The real ledger remains
+truthfully red: schema v1 reviewed records still lack provenance, and unread
+files remain pending.
+
+The current batch completes the ButtonSplit audit against upstream: the
+sticker marker now follows the variant independently of disabled/loading, both
+parts expose and forward the Button-only props, and real-browser geometry,
+divider, hover, keyboard, and Chromium-only touch behavior has coverage.
+
+Validation: unit 220 files / 1,320 tests; Chromium browser 46 files / 196 tests;
+targeted Firefox and WebKit each 6 passed with the Chromium-only touch case
+skipped; typecheck, lint, recipes, API, props, consumer types, duplicate and
+unused checks pass. Eleven exact files were reviewed and signed. The ledger now
+records 1,598 files and 1,485 pending; `check:audit-state` continues to report
+the remaining schema v1 provenance gaps for 21 legacy records plus pending
+files.
+
+R01-R03 and R05-R06 remain queued behind the remaining per-file review;
+historical A-H records cannot close them.
 
 ## Blockers
 
 No implementation blocker remains for the R04 code path. A full green gate is
-blocked by the truthful migration of the production audit ledger: 1,494 files
-need direct re-review before they may be marked reviewed again. Batch or
+blocked by the production audit ledger: 1,485 pending entries and 21 legacy
+schema v1 review records still require direct evidence-backed review. Batch or
 mechanical signing is forbidden. Actual npm publication remains forbidden for
 this cycle.
 
 ## Last green gate
 
 There is no current full green gate because the audit ledger truthfully retains
-1,494 pending files. The latest scoped evidence is:
+1,485 pending files. The latest scoped evidence is:
 
-- the current candidate records 1,596 files, 102 reviewed, and 1,494 pending.
-  `Button` now renders the caller element as its actual root in the `asChild`
-  path and keeps the loading/content span inside that root. It reuses shared
-  button interaction state for role, keyboard activation, type inference, and
-  `aria-disabled`; loading plus disabled still produces the native `disabled`
-  state. The core button interaction, Button unit, and Button three-browser
-  suites pass, while the full unit suite passes 220 files / 1,319 tests and
-  the full Chromium suite passes 45 files / 189 tests. The full `verify`
-  command reaches the intentional `check:audit-state` red gate; all remaining
-  verification commands pass when run directly.
+- the current candidate records 1,598 files, 1,485 pending, and 113 entries
+  marked reviewed, of which the 11 new ButtonSplit entries have complete
+  provenance. `ButtonSplit` keeps the sticker marker tied to the variant,
+  forwards Button-only props through both parts, and has unit plus real-browser
+  shape, divider, hover, keyboard, and touch coverage. A prior batch keeps
+  `Button asChild` on the caller's actual root. The full unit suite passes
+  220 files / 1,320 tests and the full Chromium suite passes 46 files / 196
+  tests. The full `verify` command reaches the intentional
+  `check:audit-state` red gate; all remaining verification commands pass
+  when run directly.
 
 - the prior Drawer candidate records 1,592 files, 103 reviewed, and 1,489 pending.
   Drawer actions, body, overlay, and close preserve caller `data-slot` and
@@ -154,14 +147,15 @@ with no Node entry in local `PATH`:
 - generated artifacts are idempotent: parity keeps `generatedAt` when the
   component map is unchanged, and repeated generate:props, parity --write,
   build:tokens and build:themes runs left all eight hashes unchanged.
-- latest coverage is 94.19 / 85.73 / 92.24 / 95.92 (statements / branches /
-  functions / lines), from 16,036/17,025 statements, 9,105/10,620 branches,
-  4,149/4,498 functions and 14,177/14,780 lines, with the 90 / 85 / 90 / 90
+- latest coverage is 94.15 / 85.72 / 92.20 / 95.90 (statements / branches /
+  functions / lines), from 16,110/17,110 statements, 9,146/10,669 branches,
+  4,165/4,517 functions and 14,245/14,854 lines, with the 90 / 85 / 90 / 90
   floor enforced; the repeated determinism evidence is recorded by Q-020.
-- Vitest 219 files / 1,298 tests; Chromium 44 files / 185 tests; visual parity
+- Vitest 220 files / 1,320 tests; Chromium 46 files / 196 tests; visual parity
   19 cases x 2 themes = 38/38 screenshots matched. The complete Firefox and
-  WebKit advisory suites each passed 40 files / 154 tests with 4 CDP-only files
-  and 31 tests skipped explicitly. SSR consumer and consumer types passed.
+  WebKit advisory suites last passed 40 files / 154 tests; the current
+  ButtonSplit browser file separately passed six tests in each engine with its
+  Chromium-only touch case skipped. SSR consumer and consumer types passed.
 - axe-core 4.14.1 (dev dependency only) powers a 7-test accessibility browser
   suite that passed on Chromium, Firefox and WebKit; `token-contrast.test.ts`
   (6 tests) checks 4.5:1 text and 6.8:1 sticker-ink contrast from tokens.json
@@ -199,13 +193,15 @@ with no Node entry in local `PATH`:
 
 ## Next action
 
-Continue directly with the R04 production migration and per-file review. Do not
-mark a file reviewed without reading its current content and recording a real
+Continue directly with the highest-risk pending component review. Do not mark a
+file reviewed without reading its current content and recording a real
 reviewer/source. Preserve legacy metadata under `legacyReview` and keep pending
-reasons. The next batch should choose the highest-risk pending component
-directory, compare it with the locked upstream source, add a failing regression
-test before each behavior repair, run affected unit and three-browser suites,
-then sign only the exact files actually reviewed. The ledger integrity check is:
+reasons. The next batch should compare the selected component with the locked
+upstream source, add a failing regression test before each behavior repair,
+run affected unit and three-browser suites, then sign only the exact files
+actually reviewed. The current ButtonSplit evidence is in
+`packages/ui/src/components/button/button-split.browser.test.ts`. The ledger
+integrity check is:
 
 ```bash
 export PATH="$HOME/.bun/bin:/usr/bin:/bin" &&
@@ -231,4 +227,5 @@ Current local evidence:
 - `bun run lint`: clean.
 - `bun run typecheck`: all workspaces passed.
 - `bun run audit:integrity`: structurally valid, explicitly not review completion.
-- `bun run --cwd tooling/quality check`: exits 1 with 1,494 pending.
+- `bun run --cwd tooling/quality check`: exits 1 with 1,485 pending and legacy
+  schema v1 provenance errors.

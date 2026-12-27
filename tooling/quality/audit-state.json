@@ -957,6 +957,20 @@
       }
     },
     {
+      "path": ".changeset/button-split-sticker-parity.md",
+      "sha256": "15c02cf3f6486fd83a60cc2d6046dd65d6c611182787581e4049628900fbcea7",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "full ButtonSplit source/upstream review; unit and Chromium/Firefox/WebKit browser verification",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": ".changeset/config.json",
       "sha256": "f184136bf442b9eca3e027774d8924520573a2b3c9dac0480faadad517729bea",
       "status": "pending",
@@ -4396,35 +4410,59 @@
     {
       "path": "packages/ui/src/components/button/button-split-context.ts",
       "sha256": "cba3d61baae58e2c2de11b85e85168316029dc4579e242990ae876e7bb3161af",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-22"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "full ButtonSplit source/upstream review; unit and Chromium/Firefox/WebKit browser verification",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "8fa1a13ae727987847b6b984c4fc170365b8f8a0f8a895ea34771208b80f2b05",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
+      "path": "packages/ui/src/components/button/button-split.browser.test.ts",
+      "sha256": "318c523eb43d42408bb38563d2ded2a44933f2d2ea3f456c1358092f711bbaab",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "full ButtonSplit source/upstream review; unit and Chromium/Firefox/WebKit browser verification",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "62c578ba9d690f3c7b78569856162b0f0ec5c4a4f6f5119b9759d506bb2a69ff",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/button/button-split.recipe.ts",
       "sha256": "65ac37d2174c024baadce9dfd211372f13dd819e65b5b308d6dca0575a661740",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-22"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "full ButtonSplit source/upstream review; unit and Chromium/Firefox/WebKit browser verification",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "882d47d014799fcb0c19dd3bf6c520af3f1b8cbf38e9dffe35e0f60a347e8cb9",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/button/button-split.test.ts",
-      "sha256": "d154058a0ee3ef5559724c0625329335c7eae049727526871d479129775f4c98",
-      "status": "pending",
+      "sha256": "c7a74443ffd9e9c3dc4cb549f7d1945eeb8541f9d9da2b2bd32fe40d88c8a8d4",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -4432,9 +4470,14 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "full ButtonSplit source/upstream review; unit and Chromium/Firefox/WebKit browser verification",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/button/button.browser.test.ts",
@@ -4472,7 +4515,7 @@
     {
       "path": "packages/ui/src/components/button/button.variants.ts",
       "sha256": "9525e8e9cc4747c077094491b889808a20075d3f6bb3877a8fe3d966e022f7ba",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -4480,9 +4523,14 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "full ButtonSplit source/upstream review; unit and Chromium/Firefox/WebKit browser verification",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "9c237ec5b7c80168745df1cb8c32d322f0debf9811ce8bb53579ad61aab2cce0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/button/Button.vue",
@@ -4534,7 +4582,7 @@
     {
       "path": "packages/ui/src/components/button/ButtonSplit.vue",
       "sha256": "b07ea4d4c5710ea07b61666effa13e67dd2141365fb09904653318bfdbf7e59a",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -4542,9 +4590,14 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "full ButtonSplit source/upstream review; unit and Chromium/Firefox/WebKit browser verification",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "3357645d8068b9d1ab5c64ccc1bc1577077cd6fa8a467bbb216a8296b08066ed",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/button/close-button-props.ts",
@@ -4563,35 +4616,45 @@
     {
       "path": "packages/ui/src/components/button/index.ts",
       "sha256": "1ad5dd1bcdf61472dc888357914df2be559ebdd0e2b19f243c463324a373a958",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-22"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "full ButtonSplit source/upstream review; unit and Chromium/Firefox/WebKit browser verification",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "1e37a05fd605e34d29914236af2d123313cde3ea0c25b6523933d5317cb2ff7b",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/button/parts.ts",
-      "sha256": "3943dae8173a24d476f52f42ccb3be35e900894cf11a5c49fab7cdebfe638f27",
-      "status": "pending",
+      "sha256": "88a9ee8f9f80416d37a56272ada3ae941472b2acaedcf48e1d1ba24844eaeb59",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-22"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "full ButtonSplit source/upstream review; unit and Chromium/Firefox/WebKit browser verification",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "4c753ed01c40954ce8230083c1f2401dcff357b9332d6405047488a52fd891d7",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/button/use-button-split-part.ts",
-      "sha256": "81f2dc5e319e779742e9df80ce063ba6da0a54ebae166a731bed7f21da336432",
-      "status": "pending",
+      "sha256": "7d81ead41261556666d2aac6400299c2080858e444347a59c1a35b13d4010878",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -4599,9 +4662,14 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "full ButtonSplit source/upstream review; unit and Chromium/Firefox/WebKit browser verification",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "3357645d8068b9d1ab5c64ccc1bc1577077cd6fa8a467bbb216a8296b08066ed",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/card/card-context.ts",
@@ -23521,8 +23589,8 @@
     },
     {
       "path": "tests/type-consumer/index.ts",
-      "sha256": "80ffe00824ab038d757193d1aa3676c15393190dfe855c588eb5ce2e9ccb5dab",
-      "status": "pending",
+      "sha256": "26329fcaa0b83b7842a26fe7c1923f863e2c0df40cba0223138607788ea0df2d",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -23530,9 +23598,14 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "full ButtonSplit source/upstream review; unit and Chromium/Firefox/WebKit browser verification",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "tests/type-consumer/tsconfig.json",
