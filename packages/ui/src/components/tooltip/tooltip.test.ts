@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCommentVNode, defineComponent, Fragment, h } from "vue";
 import Tooltip from "./Tooltip.vue";
+import TooltipArrow from "./TooltipArrow.vue";
 import TooltipContent from "./TooltipContent.vue";
 import TooltipProvider from "./TooltipProvider.vue";
 import TooltipTrigger from "./TooltipTrigger.vue";
@@ -46,6 +47,9 @@ describe("Tooltip", () => {
     expect(content).not.toBeNull();
     expect(content?.textContent).toContain("Bold text");
     expect(content?.getAttribute("data-side")).toBe("top");
+    const arrowPath = content?.querySelector("[data-slot=tooltip-arrow] path");
+    expect(arrowPath?.getAttribute("d")).toBe("M1 0H11L6 5.25Z");
+    expect(arrowPath?.getAttribute("class")).toContain("fill-layer-hud");
     wrapper.unmount();
   });
 
@@ -56,6 +60,38 @@ describe("Tooltip", () => {
 
     const body = document.body.querySelector("[data-slot=tooltip-body]");
     expect(body?.querySelector("[data-slot=kbd]")?.textContent).toBe("⌘S");
+    wrapper.unmount();
+  });
+
+  it("lets callers override content and arrow attributes", async () => {
+    const wrapper = mountOpenTooltip(
+      () => [
+        h(TooltipArrow, { "data-slot": "caller-arrow", "data-source": "slot", width: 20 }),
+        "Tip",
+      ],
+      { arrow: false },
+      { "data-slot": "caller-content", style: "color: red" },
+    );
+    await nextTick();
+    await nextTick();
+
+    const content = document.body.querySelector("[data-slot=caller-content]");
+    const arrow = document.body.querySelector("[data-slot=caller-arrow]");
+    expect(content?.getAttribute("style")).toContain("color: red");
+    expect(arrow?.getAttribute("width")).toBe("20");
+    expect(arrow?.getAttribute("data-source")).toBe("slot");
+    wrapper.unmount();
+  });
+
+  it("accepts kebab-case body class attributes without leaking them", async () => {
+    const wrapper = mountOpenTooltip(() => "Tip", {}, { "body-class": "caller-body" });
+    await nextTick();
+    await nextTick();
+
+    const content = document.body.querySelector("[data-slot=tooltip-content]");
+    const body = document.body.querySelector("[data-slot=tooltip-body]");
+    expect(body?.classList.contains("caller-body")).toBe(true);
+    expect(content?.hasAttribute("body-class")).toBe(false);
     wrapper.unmount();
   });
 

@@ -1474,6 +1474,20 @@
       }
     },
     {
+      "path": ".changeset/tooltip-arrow-and-overrides.md",
+      "sha256": "fe27d57eaa1d8c605a4e3a96892f0f52ccb479b9d6c6a020ecf723d582aa787c",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full TooltipArrow and TooltipContent review with upstream SVG comparison and caller-attribute regressions",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": ".changeset/visual-parity-harness.md",
       "sha256": "e291f39f69491076a7037eb201f1b7359b4290ba8efaba6cd6630a9776216b86",
       "status": "pending",
@@ -8904,7 +8918,7 @@
     {
       "path": "packages/ui/src/components/filter-menu/filter-menu.browser.test.ts",
       "sha256": "60d7c8d50b1f8898fe4aa2bf4b41e018ccfebe7e7b35e33e8566fd99a84be014",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -8919,7 +8933,8 @@
         "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
         "dependencies": "f178eee82827cc00b9245c99e67c10b75885bff928de63af36386b766612fe2a",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/filter-menu/filter-menu.recipe.ts",
@@ -8943,7 +8958,7 @@
     {
       "path": "packages/ui/src/components/filter-menu/filter-menu.test.ts",
       "sha256": "da978a73cc230520d09c22af6f7525143fb8fb1d7bbafed16912b9e069e5c538",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -8958,7 +8973,8 @@
         "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
         "dependencies": "80bea06164bd7b3ffb48c226c74cc3f05ce34d7c7f2fc8ad20f302929b40af2c",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/filter-menu/filter-menu.ts",
@@ -9042,7 +9058,7 @@
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuButton.vue",
       "sha256": "bfb5b3473f2b00bcd1c84caca6dd4add39a4c29248ff39bcea7b6044f3d8f13d",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -9057,12 +9073,13 @@
         "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
         "dependencies": "e5a5c083334338febacdf75e62be00915e41b16cf0a6aa5e07ff5f7c5b3ce091",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuButtonTrigger.vue",
       "sha256": "3aadeb505099cfd54d48ad616a15d3bc5bd0894d59266db6749f689dc7a33db2",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -9076,7 +9093,8 @@
         "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
         "dependencies": "454e74442a7b4033f447e467f79dbbadc5e76b52c9172d16e67c87090b52fd4e",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuChips.vue",
@@ -9195,7 +9213,7 @@
     {
       "path": "packages/ui/src/components/filter-menu/index.ts",
       "sha256": "06f113b4cb9704b8909c4dadb6d09127f3abc0673ba77bad8588e468383f6d75",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -9209,7 +9227,8 @@
         "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
         "dependencies": "80bea06164bd7b3ffb48c226c74cc3f05ce34d7c7f2fc8ad20f302929b40af2c",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/fit-toolbar/fit-toolbar-context.ts",
@@ -17952,7 +17971,7 @@
     {
       "path": "packages/ui/src/components/tag-filter/ComboboxTagFilter.vue",
       "sha256": "b0c1649673be0b8145d8649217139ca5d40914552efbaffc76e4d03008e9cc69",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17967,12 +17986,13 @@
         "upstream": "8b6d3f95e0ac208ae555ab8241e8e6a7a4dd786df1745aaf154a52baa35d5bcd",
         "dependencies": "b37cacefdb2eb77c75ba3cf53aebdd456f30f3b84195de460dd1ba2feb86d371",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tag-filter/index.ts",
       "sha256": "edc1ca708f5e67329916c598ad9b4c62f8db130ce7ca35af753489ffcf7148f7",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -17986,7 +18006,8 @@
         "upstream": "8b6d3f95e0ac208ae555ab8241e8e6a7a4dd786df1745aaf154a52baa35d5bcd",
         "dependencies": "931dd4839b54d67bd538e32c2d61ce3c3c0207dcc5e8f55f51d085a21a933de6",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tag-filter/tag-filter-context.ts",
@@ -18010,7 +18031,7 @@
     {
       "path": "packages/ui/src/components/tag-filter/tag-filter.browser.test.ts",
       "sha256": "66b328b19fa4d5ad7cb189aaf7ecb9d595614457414f939da198ec2fab1694eb",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -18024,7 +18045,8 @@
         "upstream": "8b6d3f95e0ac208ae555ab8241e8e6a7a4dd786df1745aaf154a52baa35d5bcd",
         "dependencies": "8d3b7ab9aedd38bea6c34a832fb1bd70ccc04e3b17edfec0b1023489f3cb5612",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tag-filter/tag-filter.recipe.ts",
@@ -18048,7 +18070,7 @@
     {
       "path": "packages/ui/src/components/tag-filter/tag-filter.test.ts",
       "sha256": "ce34241d8e3afa4b421ee8c39c4cd0a210686e507800116c1c854fced5ce5ddd",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -18062,7 +18084,8 @@
         "upstream": "8b6d3f95e0ac208ae555ab8241e8e6a7a4dd786df1745aaf154a52baa35d5bcd",
         "dependencies": "12cf72189d618b6e17fa4f51d4432d87e5852094b2e6347c3826725165894acf",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/tag-filter/tag-filter.ts",
@@ -20036,8 +20059,8 @@
     },
     {
       "path": "packages/ui/src/components/tooltip/tooltip.test.ts",
-      "sha256": "f74bd12fb8b654e85f3f667971395da4a4999c285b1c72e95e09100038da0835",
-      "status": "pending",
+      "sha256": "d7a4772238f1339996bcbd6855c2b249bd17e1c73d3341563fcd0ddeef96955e",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -20045,9 +20068,14 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full TooltipArrow and TooltipContent review with upstream SVG comparison and caller-attribute regressions",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "9f5157cd7a543cccb29b708d1c670039856b74d8e4eeb481684eb86dac497457",
+        "dependencies": "95285593b8e1acb963f9a33277fca2dd0b974c2fd977465c3021fa6924b274ac",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tooltip/tooltip.variants.ts",
@@ -20079,31 +20107,41 @@
     },
     {
       "path": "packages/ui/src/components/tooltip/TooltipArrow.vue",
-      "sha256": "c8def09b60b3a856cbc6f1688d7d4575b9e40c137a5ad21488f422063c3b9478",
-      "status": "pending",
+      "sha256": "c1790c0ffd3a877be8c9e717817777bb2348603c11200725e6de7f0dd8933b02",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-23"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full TooltipArrow and TooltipContent review with upstream SVG comparison and caller-attribute regressions",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "9f5157cd7a543cccb29b708d1c670039856b74d8e4eeb481684eb86dac497457",
+        "dependencies": "5cbfbb9c86c84636a3010adba4c4521d7252d12944b2893a3ebcbee2d63cb66f",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tooltip/TooltipContent.vue",
-      "sha256": "f17c3275536a8cd70b1b9e78356f76b1704c7916b638d7346ea7794f2f002eb6",
-      "status": "pending",
+      "sha256": "1950ad11efcae2c6e3e440d7aca9bec1f11a702ed667e8a0d5e89569d5636f52",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "codex-goal-v4: full TooltipArrow and TooltipContent review with upstream SVG comparison and caller-attribute regressions",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "9f5157cd7a543cccb29b708d1c670039856b74d8e4eeb481684eb86dac497457",
+        "dependencies": "9a965d8e7233a5da83f7bdb93e1e4fbd1cdfb85d8455eb6c186667e39bd7d9ad",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/tooltip/TooltipPortal.ts",

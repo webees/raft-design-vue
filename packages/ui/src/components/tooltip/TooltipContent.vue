@@ -97,12 +97,17 @@ const contentClass = computed(() =>
 const bodyClass = computed(() =>
   tooltip().body({
     hasLeadingIcon: hasLeadingIcon.value,
-    class: attrs.bodyClass as string | undefined,
+    class: (attrs.bodyClass ?? attrs["body-class"]) as string | undefined,
   }),
 );
 const bodyIconClass = tooltip().bodyIcon();
 const bodyTextClass = tooltip().bodyText();
-const contentAttrs = computed(() => omitAttrs(attrs, "class", "bodyClass"));
+const contentAttrs = computed(() =>
+  omitAttrs(attrs, "class", "bodyClass", "body-class", "data-slot"),
+);
+const contentSlot = computed(() =>
+  typeof attrs["data-slot"] === "string" ? attrs["data-slot"] : "tooltip-content",
+);
 </script>
 
 <template>
@@ -112,7 +117,7 @@ const contentAttrs = computed(() => omitAttrs(attrs, "class", "bodyClass"));
       v-bind="{ ...contentAttrs, ...bindings }"
       :reference="anchor ?? undefined"
       :force-mount="forceMount"
-      data-slot="tooltip-content"
+      :data-slot="contentSlot"
       :class="contentClass"
       style="
         --available-width: var(--reka-popper-available-width);
