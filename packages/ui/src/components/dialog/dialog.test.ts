@@ -11,6 +11,7 @@ import DialogHeader from "./DialogHeader.vue";
 import DialogSheetContent from "./DialogSheetContent.vue";
 import DialogTitle from "./DialogTitle.vue";
 import { Button } from "../button";
+import { helperText } from "../../lib/helper-text";
 
 const components = {
   Dialog,
@@ -27,6 +28,11 @@ const components = {
   DialogTitle,
   Button,
 };
+
+const closeDialogDescription = helperText("Close the dialog.", {
+  why: "recovery",
+  about: "closing the dialog",
+});
 
 describe("Dialog", () => {
   afterEach(() => {
@@ -232,6 +238,35 @@ describe("Dialog", () => {
     expect(close?.className).toContain("-my-1.5");
     expect(close?.className).toContain("md:pointer-fine:size-(--bar-button-size)");
     expect(close?.getAttribute("aria-label")).toBe("Close");
+    wrapper.unmount();
+  });
+
+  it("forwards ariaLabel through an asChild close action", async () => {
+    const wrapper = mount(
+      {
+        components,
+        data: () => ({ closeDialogDescription }),
+        template: `
+          <Dialog default-open>
+            <DialogContent>
+              <DialogTitle>Close me</DialogTitle>
+              <DialogDescription>
+                <component :is="closeDialogDescription" />
+              </DialogDescription>
+              <DialogClose as-child aria-label="Dismiss dialog">
+                <Button class="caller-close">Close</Button>
+              </DialogClose>
+            </DialogContent>
+          </Dialog>
+        `,
+      },
+      { attachTo: document.body },
+    );
+    await nextTick();
+    await nextTick();
+
+    const close = document.body.querySelector("button.caller-close");
+    expect(close?.getAttribute("aria-label")).toBe("Dismiss dialog");
     wrapper.unmount();
   });
 

@@ -992,6 +992,20 @@
       }
     },
     {
+      "path": ".changeset/drawer-attribute-overrides.md",
+      "sha256": "06de3285e471df2127cf41289b1ad2b230f41649acc624f1b369f0e9a5898ce2",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "33e1105e3bc92e4733aa154464e8430e5bebb244eb674e9d61291ed5e8cec05f",
+        "dependencies": "60875266d3254b96dcb19b57d217e0a6f670d0ce7990986ec218fca5d501a4d0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": ".changeset/edge-behavior-quality.md",
       "sha256": "df954f81caa3c061760201beb8d962e950a364324a6d0e10c19e80effffc2252",
       "status": "pending",
@@ -4467,6 +4481,20 @@
       ]
     },
     {
+      "path": "packages/ui/src/components/button/close-button-props.ts",
+      "sha256": "747afb07d2907160dee9a3b2310f8687ca152461fdf15cfffef14722948e4b37",
+      "status": "reviewed",
+      "issues": [],
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "b3e0734a7d31f9b4cb7d2040495ce53e38c77a5841586b2a877ca41b9f19a1d1",
+        "dependencies": "2ecb396a3f5da93656ebb24e49339f2366ecc66c65981955a82b350a33147652",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
+    },
+    {
       "path": "packages/ui/src/components/button/index.ts",
       "sha256": "1ad5dd1bcdf61472dc888357914df2be559ebdd0e2b19f243c463324a373a958",
       "status": "pending",
@@ -6940,8 +6968,8 @@
     },
     {
       "path": "packages/ui/src/components/dialog/dialog.test.ts",
-      "sha256": "36858d7739f699f8992abc43116e8ad43279e7b608ec9abdde1e77e26a001b84",
-      "status": "pending",
+      "sha256": "ec4b5bbae1503b8787f7a58b43c987d02aa54b6a04e7c34d25483c9248df4d2e",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -6949,9 +6977,14 @@
         "reviewedAt": "2026-12-27",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ac799ee005b5415e926444f492e33b84559106cd83a0a9e2dd9ef9d20c733ec1",
+        "dependencies": "317d71d789f106b82aeefc59693b419411065c675906b47981510f0d1699c30d",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/dialog/dialog.variants.ts",
@@ -7012,17 +7045,22 @@
     },
     {
       "path": "packages/ui/src/components/dialog/DialogClose.vue",
-      "sha256": "c62a1694fc2518f42f7edf522379f4d69ccddec61fa4823774e4c64499d51ea6",
-      "status": "pending",
+      "sha256": "19bca7e2334b4273a1d42759cf00ab8bd692f682e888f40c79dc9caf1ba0624b",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "ac799ee005b5415e926444f492e33b84559106cd83a0a9e2dd9ef9d20c733ec1",
+        "dependencies": "6e97dac3668ed0c0bf7cc2345fb9d8ae329f3840f21d5cd4bc91e5948e9bc554",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/dialog/DialogCommit.vue",
@@ -7657,7 +7695,7 @@
     {
       "path": "packages/ui/src/components/drawer/drawer-context.ts",
       "sha256": "8fdee19ac7582be571ce8bd002e640cab7d82dd00c7e51c8afc25ae1d9861084",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -7665,14 +7703,19 @@
         "reviewedAt": "2026-12-26",
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has only a review command string, not review provenance"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "22998294cf270c02482fd5942ee60700faa48140306362f7d90e14207fade406",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/drawer.browser.test.ts",
       "sha256": "08e446ecab8da79ae604b3c672c2341abddf483e6d5ce730a293f2af6cf68034",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -7680,103 +7723,132 @@
         "reviewedAt": "2026-12-24"
       },
       "reviewedAt": "2026-12-27",
-      "reviewedBy": "codex-goal-v4",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
       "inputs": {
         "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
         "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
-        "dependencies": "96d50040c2243b4bd0b42499024c43b906d08dcbf6ba10c169e95a0328d576be",
+        "dependencies": "1c873f5f515d1c802d5aa90d865590110b8dae4f6974806b2e848290b8afbff3",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      },
-      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/drawer.recipe.ts",
       "sha256": "7e44677d7879ec1a0f683826b75e0b54858f1e8af322b90fab5d12f4b667dded",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "4c7bc6dda37e5145eb685982f8a5a1b42a36e6bb47f81d51e6038e34fa3d63b0",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/drawer.test.ts",
-      "sha256": "ac79d962551ae4c7f9596a3abb69b2f7854961f239c707bcf4c4810f9d459ca6",
-      "status": "pending",
+      "sha256": "e7b69b8753336e281e4b8a6902ed5bd905bbdd65fcbd0de48a6557862cffa3f5",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "8e99c03f5d00b6307a1041c122522924fd4262d38a278ca7645843bb2253a7dd",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/Drawer.vue",
       "sha256": "e4dc56e3ddf81acd2e9d18b89f380892c13fa6b725a851ea44dbed84cf92d570",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "b40fd1d3da2e832168a0167a39b635fbe3df31234559f0d8dd164bf218da7b61",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerActions.vue",
-      "sha256": "f4cfcfbdc75d96eba0764e865d22537c4f3fafdcc81069df9df84ce96db21cac",
-      "status": "pending",
+      "sha256": "9a4b4380b8549cc9d4582833c4ce473048d1655d6bb0fc58fc61b289bbf876c7",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "c0756c8d301367b213565ecc90b6a69a03049d1c977698ef952e72d36e24e41f",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerBody.vue",
-      "sha256": "0726372c97ab15169023e723421ae231d5c4806f9aca31322fc0aa7734b26b4c",
-      "status": "pending",
+      "sha256": "88c598372156c7f527f2cb538e6cca905d79a65bbcd5fc751ff6adc0db3d9d47",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "3522f0045c9122ba15b0f73ec35c3664dbfd896ec3dc114c4e1825474aff040b",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerClose.vue",
-      "sha256": "deaaac8a0b5ad9ebb0a6380e84df22b205c1304d2cf508fa0b1fa89641663ed6",
-      "status": "pending",
+      "sha256": "35b458ca95336498859b1a73990176cb970748dd6dbe63b0e3849bbfb1114fa0",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "fbbe6f44eeb3798e980721295039efaae5ef5e75142b79241822e085b9210cca",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerContent.vue",
       "sha256": "682622679982f4fad0a45075dd67661f8bc8d4862f982565e2b25492fca2c13f",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -7785,70 +7857,89 @@
         "reviewedBy": "bun run --cwd tooling/quality audit-state.ts --review"
       },
       "reviewedAt": "2026-12-27",
-      "reviewedBy": "codex-goal-v4",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
       "inputs": {
         "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
         "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
-        "dependencies": "2af6452fa621a94d1c8fe9989773a30638dca1d6d3e0a157a8e75f6653a1f859",
+        "dependencies": "1798ce82b5ecedd509a3c6dda2de823ec166339dbbfe521b368740ffcb66d000",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      },
-      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerOverlay.vue",
-      "sha256": "44725ada5fb623b2fdfd67ba9bdc125ac7dc6f0cc9ce2da522370bd82c73a650",
-      "status": "pending",
+      "sha256": "5fe0c40b3d13fb0ce50b9dc05b63e29c18c5e973d92825105dd008dc2b3749a1",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "978d1eb4511e5158abc1513cc104c0b76c11b563035495696b8b2813c20c7d52",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerPortal.ts",
       "sha256": "0620a25079dd665b576fedd919a6e233c2828367e94d6ed8c8ebc3acff5647b0",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "6dd2ecbe14faddeb6e5085d92e47120383d25b0be02caba470a32f829af65780",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/index.ts",
       "sha256": "ff3bac1fbf524c85f4ddddb8d87ad40764cdb1f44f314badb0d18bbd2f00d46e",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "8e99c03f5d00b6307a1041c122522924fd4262d38a278ca7645843bb2253a7dd",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/drawer/parts.ts",
       "sha256": "60a12f2a3d9b2cc05207e8285870f09b59244aee72928bbbb194a99362f968de",
-      "status": "pending",
+      "status": "reviewed",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
         "status": "reviewed",
         "reviewedAt": "2026-12-24"
       },
-      "invalidationReasons": [
-        "Schema v1 reviewed record has no reviewer provenance or input-bound evidence"
-      ]
+      "reviewedAt": "2026-12-27",
+      "reviewedBy": "goal-v4:drawer-source-upstream-unit-and-three-browser-review",
+      "inputs": {
+        "rules": "e0ba92f1144fc8865fd438cb4516f65a91cdeaa66404bbe625f32686bbeda901",
+        "upstream": "4203a5a39e317ac0a310dbc4db17d8afd5792e7c2cda050f8b2c02e063e9fa88",
+        "dependencies": "690f607363f71c03feba72425f0850306c03a07b26955ccad60a3c236c8ffdae",
+        "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
+      }
     },
     {
       "path": "packages/ui/src/components/dropdown-menu/attrs.test.ts",
@@ -9018,7 +9109,7 @@
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenu.vue",
       "sha256": "d653ace48d0631249806e74b4939d8429822e2e7cd990d8aa47ac689645ad54a",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -9033,7 +9124,8 @@
         "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
         "dependencies": "5189289eda4750edd020f9058cb9c7c8e171a346269d6015363db1a78a70de75",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterMenuAppliedChip.vue",
@@ -9175,7 +9267,7 @@
     {
       "path": "packages/ui/src/components/filter-menu/FilterSheet.vue",
       "sha256": "62bf3536c80713253afc4cbaf0273e5ec1e472e249b530445917718413baf31b",
-      "status": "reviewed",
+      "status": "pending",
       "issues": [],
       "legacyReview": {
         "schemaVersion": 1,
@@ -9189,7 +9281,8 @@
         "upstream": "ee4a647236754112ff804067b5d9c48c8be04e886c5d7e6734bcbf8f02214746",
         "dependencies": "bb13edf9a1f9b6774d1541cb2fa131c2c3bb95c5adeac7f431878637cf9187af",
         "generators": "69a8b4c1415a844f24cbd6660f31f3f2fa84fcc67dbb98f085b7664569004b61"
-      }
+      },
+      "invalidationReasons": ["Direct, transitive, or locked dependencies changed"]
     },
     {
       "path": "packages/ui/src/components/filter-menu/FilterValuePane.vue",

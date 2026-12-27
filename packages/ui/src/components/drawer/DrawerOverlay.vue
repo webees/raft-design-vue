@@ -21,10 +21,10 @@ usePresenceStyle(() => root?.open.value ?? false, overlay);
 <template>
   <DrawerOverlay
     ref="overlay"
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="drawer-overlay"
     :data-nested="nested ? '' : undefined"
     :force-mount="nested"
+    v-bind="{ ...attrs, class: undefined }"
     :class="classes"
   >
     <slot />

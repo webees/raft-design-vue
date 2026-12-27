@@ -13,8 +13,11 @@ direct/transitive and locked dependencies, rules, and generators.
 R04 (`audit-state evidence invalidation`) is in progress. Isolated and real-CLI
 coverage now proves upstream, dependency, generator, rules, missing-input, and
 task invalidation behavior. Schema 2 migration is complete: the ledger now
-records 1,590 files, with 1,502 truthfully pending and 88 directly
-reviewed under the input-bound schema. Recent batches fix the cross-browser
+records 1,592 files, with 1,489 truthfully pending and 103 directly
+reviewed under the input-bound schema. The current batch preserves Drawer
+caller attributes and `asChild` accessible labels across Drawer and Dialog
+close controls; 220 unit files / 1,316 tests and 44 Chromium browser files /
+186 tests pass. Recent batches fix the cross-browser
 drawer focus race without weakening the browser assertion, preserve caller
 inline styles in the audited `meter` parts, make `TagFilter` caller semantics
 override recipe defaults, and remove the remaining PaneGrid pointer and
@@ -34,16 +37,30 @@ records cannot close them.
 ## Blockers
 
 No implementation blocker remains for the R04 code path. A full green gate is
-blocked by the truthful migration of the production audit ledger: 1,502 files
-need direct re-review before they may be marked reviewed again.
-Batch or
+blocked by the truthful migration of the production audit ledger: 1,489 files
+need direct re-review before they may be marked reviewed again. Batch or
 mechanical signing is forbidden. Actual npm publication remains forbidden for
 this cycle.
 
 ## Last green gate
 
 There is no current full green gate because the audit ledger truthfully retains
-1,502 pending files. The latest scoped evidence is:
+1,489 pending files. The latest scoped evidence is:
+
+- the current candidate records 1,592 files, 103 reviewed, and 1,489 pending.
+  Drawer actions, body, overlay, and close preserve caller `data-slot` and
+  other attributes; `DrawerClose` forwards `ariaLabel` through `asChild`
+  without forcing a default label, and `DialogClose` retains the same
+  accessible-label forwarding. The new shared close-props type removes the
+  duplicate that would otherwise fail the zero-clone gate. The five touched
+  source/test groups and their exact upstream comparisons are signed in the
+  ledger. The Drawer and Dialog browser suites pass in Chromium, Firefox, and
+  WebKit (6 tests per engine); the full Chromium suite passes 44 files / 186
+  tests, and the complete unit suite passes 220 files / 1,316 tests. The full
+  `verify` command stops at the intentional `check:audit-state` red gate; every
+  remaining command after that gate passes when run directly, including
+  tooling tests, visual parity, build, first-paint measurement, tree-shaking,
+  SSR, consumer types, package consumer, and all-workspace typecheck.
 
 - a deterministic WebKit counterexample used a five-second exit transition and
   failed against `9ebc067` because `finalFocus` waited for Presence unmount;
@@ -170,7 +187,10 @@ with no Node entry in local `PATH`:
 Continue directly with the R04 production migration and per-file review. Do not
 mark a file reviewed without reading its current content and recording a real
 reviewer/source. Preserve legacy metadata under `legacyReview` and keep pending
-reasons. The first checks are:
+reasons. The next batch should choose the highest-risk pending component
+directory, compare it with the locked upstream source, add a failing regression
+test before each behavior repair, run affected unit and three-browser suites,
+then sign only the exact files actually reviewed. The ledger integrity check is:
 
 ```bash
 export PATH="$HOME/.bun/bin:/usr/bin:/bin" &&
@@ -196,4 +216,4 @@ Current local evidence:
 - `bun run lint`: clean.
 - `bun run typecheck`: all workspaces passed.
 - `bun run audit:integrity`: structurally valid, explicitly not review completion.
-- `bun run --cwd tooling/quality check`: exits 1 with 1,502 pending.
+- `bun run --cwd tooling/quality check`: exits 1 with 1,489 pending.

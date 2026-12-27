@@ -5,6 +5,8 @@ import Drawer from "./Drawer.vue";
 import DrawerBody from "./DrawerBody.vue";
 import DrawerClose from "./DrawerClose.vue";
 import DrawerContent from "./DrawerContent.vue";
+import DrawerActions from "./DrawerActions.vue";
+import DrawerOverlay from "./DrawerOverlay.vue";
 import { DrawerTitle } from "./parts";
 
 function mountClose(props: Record<string, unknown> = {}) {
@@ -32,6 +34,80 @@ describe("DrawerClose", () => {
     const wrapper = mountClose({ size: "icon-sm" });
 
     expect(wrapper.get("button").classes()).toContain("size-row-action");
+  });
+
+  it("keeps caller class and slot overrides on the asChild branch", () => {
+    const wrapper = mount(Drawer, {
+      props: { open: true },
+      slots: {
+        default: () =>
+          h(
+            DrawerClose,
+            {
+              asChild: true,
+              ariaLabel: "Dismiss",
+              class: "caller-close",
+              "data-slot": "caller-close-slot",
+            },
+            { default: () => h("span", "Close") },
+          ),
+      },
+    });
+    const close = wrapper.get("[data-slot=caller-close-slot]");
+    expect(close.classes()).toContain("caller-close");
+    expect(close.attributes("aria-label")).toBe("Dismiss");
+    wrapper.unmount();
+  });
+});
+
+describe("Drawer attribute overrides", () => {
+  it("preserves caller slots and stacked state on DrawerActions", () => {
+    const wrapper = mount(Drawer, {
+      props: { open: true, swipeDirection: "left" },
+      slots: {
+        default: () =>
+          h(DrawerActions, {
+            "data-slot": "caller-actions",
+            "data-stacked": "caller-stacked",
+          }),
+      },
+    });
+    const actions = wrapper.get("[data-slot=caller-actions]");
+    expect(actions.attributes("data-stacked")).toBe("caller-stacked");
+    wrapper.unmount();
+  });
+
+  it("preserves caller slots and body hooks on DrawerBody", () => {
+    const wrapper = mount(Drawer, {
+      props: { open: true },
+      slots: {
+        default: () =>
+          h(DrawerBody, {
+            "data-slot": "caller-body",
+            "data-body-hook": "yes",
+          }),
+      },
+    });
+    const body = wrapper.get("[data-slot=caller-body]");
+    expect(body.attributes("data-body-hook")).toBe("yes");
+    wrapper.unmount();
+  });
+
+  it("preserves caller slots on DrawerOverlay", async () => {
+    const wrapper = mount(Drawer, {
+      props: { open: true },
+      slots: {
+        default: () => [
+          h(DrawerOverlay, { "data-slot": "caller-overlay" }),
+          h(DrawerContent, null, { default: () => h(DrawerTitle, null, () => "Details") }),
+        ],
+      },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await nextTick();
+    expect(document.querySelector("[data-slot=caller-overlay]")).not.toBeNull();
+    wrapper.unmount();
   });
 });
 

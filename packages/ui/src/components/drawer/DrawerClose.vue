@@ -2,21 +2,15 @@
 import { DrawerClose } from "reka-ui";
 
 import { Button } from "../button";
-import type { ButtonSize, ButtonVariant } from "../button/button.variants";
+import type { CloseButtonProps } from "../button/close-button-props";
 import { useDrawerRecipe } from "./drawer-context";
 
 defineOptions({ name: "RaftDrawerClose", inheritAttrs: false });
 
-const props = withDefaults(
-  defineProps<{
-    class?: string;
-    variant?: ButtonVariant;
-    size?: ButtonSize;
-    ariaLabel?: string;
-    asChild?: boolean;
-  }>(),
-  { variant: "ghost", ariaLabel: "Close", asChild: false },
-);
+const props = withDefaults(defineProps<CloseButtonProps & { class?: string }>(), {
+  variant: "ghost",
+  asChild: false,
+});
 
 const attrs = useAttrs();
 const variants = useDrawerRecipe();
@@ -26,21 +20,28 @@ const closeIconClass = computed(() => variants.value.closeIcon());
 </script>
 
 <template>
-  <DrawerClose v-if="asChild" v-bind="attrs" as-child data-slot="drawer-close">
+  <DrawerClose
+    v-if="asChild"
+    as-child
+    data-slot="drawer-close"
+    :aria-label="ariaLabel"
+    v-bind="attrs"
+    :class="props.class"
+  >
     <slot />
   </DrawerClose>
   <DrawerClose
     v-else
     v-bind="attrs"
     as-child
-    data-slot="drawer-close"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'drawer-close'"
     :class="closeClass"
   >
     <Button
       :variant="variant"
       :size="size ?? 'icon-lg'"
       :class="closeButtonClass"
-      :aria-label="ariaLabel"
+      :aria-label="ariaLabel ?? 'Close'"
     >
       <slot>
         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" :class="closeIconClass">

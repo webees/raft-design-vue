@@ -4,23 +4,18 @@ import { X } from "lucide-vue-next";
 
 import { cn } from "../../lib/cn";
 import { Button } from "../button";
+import type { CloseButtonProps } from "../button/close-button-props";
 import PanelAction from "../panel/PanelAction.vue";
 import { barButtonDesktop } from "../../lib/head-edges";
 import { useInDialogSheetHead } from "./dialog-sheet-context";
 import { dialog } from "./dialog.variants";
-import type { ButtonSize, ButtonVariant } from "../button/button.variants";
 
 defineOptions({ name: "RaftDialogClose", inheritAttrs: false });
 
-const props = withDefaults(
-  defineProps<{
-    variant?: ButtonVariant;
-    size?: ButtonSize;
-    ariaLabel?: string;
-    asChild?: boolean;
-  }>(),
-  { variant: "ghost", asChild: false },
-);
+const props = withDefaults(defineProps<CloseButtonProps>(), {
+  variant: "ghost",
+  asChild: false,
+});
 
 const attrs = useAttrs();
 const inSheetHead = useInDialogSheetHead();
@@ -33,7 +28,7 @@ const closeClass = computed(() =>
 </script>
 
 <template>
-  <DialogClose v-if="asChild" as-child v-bind="attrs">
+  <DialogClose v-if="asChild" as-child :aria-label="props.ariaLabel" v-bind="attrs">
     <slot />
   </DialogClose>
   <DialogClose
