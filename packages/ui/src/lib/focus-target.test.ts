@@ -91,19 +91,47 @@ describe("focus target handlers", () => {
     }
   });
 
-  it("leaves static final targets to the focus-scope primitive", () => {
+  it("restores an explicit target after the focus scope already prevented close", async () => {
+    const previous = document.createElement("button");
     const target = document.createElement("button");
-    document.body.append(target);
+    document.body.append(previous, target);
+    previous.focus();
     const { onCloseAutoFocus } = createFocusHandlers(
       () => true,
       () => target,
-      { functionOnlyClose: true },
     );
     const event = new Event("close-auto-focus", { cancelable: true });
+    event.preventDefault();
+
+    onCloseAutoFocus(event);
+    previous.focus();
+
+    await Promise.resolve();
+
+    expect(document.activeElement).toBe(target);
+    target.remove();
+    previous.remove();
+  });
+
+  it("still lets a close handler cancel an already-prevented event", () => {
+    const previous = document.createElement("button");
+    const target = document.createElement("button");
+    document.body.append(previous, target);
+    previous.focus();
+    const { onCloseAutoFocus } = createFocusHandlers(
+      () => true,
+      () => target,
+      {
+        onCloseAutoFocus: (event) => event.preventDefault(),
+      },
+    );
+    const event = new Event("close-auto-focus", { cancelable: true });
+    event.preventDefault();
 
     onCloseAutoFocus(event);
 
-    expect(event.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(previous);
     target.remove();
+    previous.remove();
   });
 });

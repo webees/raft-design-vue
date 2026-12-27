@@ -891,7 +891,7 @@
     },
     {
       "path": ".changeset/cross-browser-focus-stability.md",
-      "sha256": "7936ce1bbea42c9590c48ad87308b5b8b1f269c232f48963bfdb95f0464bb989",
+      "sha256": "543b42c8924b39c002ac5b9350a378609be00ea3dafc0862283ad35e97103c16",
       "status": "reviewed",
       "issues": [],
       "reviewedAt": "2026-12-27",
@@ -4266,7 +4266,7 @@
     },
     {
       "path": "packages/ui/src/components/drawer/DrawerContent.vue",
-      "sha256": "6406bc982c373592a5c11e996a1692071fcf0c4ac589b3693efc15cb32e688a3",
+      "sha256": "5b17249b54de1f32fb74338568f6f0a92e05b0ebf09469db5b68fe062e609add",
       "status": "reviewed",
       "issues": [],
       "reviewedAt": "2026-12-27",
@@ -10838,7 +10838,7 @@
     },
     {
       "path": "packages/ui/src/lib/focus-target.test.ts",
-      "sha256": "dc52b526f129b283f3f0431ebab957d1332107f2194ece689154f8ee2ce60776",
+      "sha256": "ae3c8aa128fcf95ea89df698de06e39c28dc06a27843c25646deeab9e3ea2b21",
       "status": "reviewed",
       "issues": [],
       "reviewedAt": "2026-12-27",
@@ -10846,7 +10846,7 @@
     },
     {
       "path": "packages/ui/src/lib/focus-target.ts",
-      "sha256": "04a871884e2225a96113f558af80dee08e24f9497a99544a10551cca55497ca7",
+      "sha256": "d9d389ef21eb2aba2c492b31230d3221f37ec1e7bb556de241084f9783e41d47",
       "status": "reviewed",
       "issues": [],
       "reviewedAt": "2026-12-27",

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { DrawerContent, DrawerViewport, injectDrawerRootContext } from "reka-ui";
 
+import { omitAttrs } from "../../lib/attrs";
+import { callHandlers } from "../../lib/call-handlers";
 import { cn } from "../../lib/cn";
 import { createFocusHandlers, type FocusTarget } from "../../lib/focus-target";
 import { usePresenceStyle } from "../../lib/presence-style";
@@ -35,6 +37,7 @@ const props = withDefaults(
 );
 
 const attrs = useAttrs();
+const contentAttrs = computed(() => omitAttrs(attrs, "onCloseAutoFocus"));
 const portalClass = computed(() => cn(props.portalProps?.className, props.portalProps?.class));
 const portalAttrs = computed(() => {
   const {
@@ -62,7 +65,10 @@ const staticFocus = (value: FocusTarget | undefined) =>
 const { onOpenAutoFocus, onCloseAutoFocus } = createFocusHandlers(
   () => props.initialFocus,
   () => props.finalFocus,
-  { functionOnlyOpen: true, functionOnlyClose: true },
+  {
+    functionOnlyOpen: true,
+    onCloseAutoFocus: (event) => callHandlers(attrs.onCloseAutoFocus, event),
+  },
 );
 usePresenceStyle(() => root?.open.value ?? false, popup);
 provideDialogSheetReset();
@@ -84,7 +90,7 @@ providePopupSheet({
     <DrawerViewport data-slot="drawer-viewport" :class="viewportClass">
       <DrawerContent
         ref="popup"
-        v-bind="attrs"
+        v-bind="contentAttrs"
         :initial-focus="staticFocus(props.initialFocus)"
         :final-focus="staticFocus(props.finalFocus)"
         :data-slot="(attrs['data-slot'] as string | undefined) ?? 'drawer-popup'"

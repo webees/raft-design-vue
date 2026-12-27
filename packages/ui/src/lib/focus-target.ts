@@ -1,4 +1,5 @@
 import { isHTMLElement } from "./owner-window";
+import { callHandlers } from "./call-handlers";
 
 export type FocusTarget =
   | boolean
@@ -10,6 +11,26 @@ export type FocusTarget =
 function resolveFocusTarget(value: FocusTarget): boolean | HTMLElement | undefined {
   const target = typeof value === "function" ? value() : value;
   return target ?? undefined;
+}
+
+function invokeFocusHandler(handlers: unknown, event: Event): boolean {
+  let cancelled = false;
+  const preventDefault = event.preventDefault;
+  const original = Object.getOwnPropertyDescriptor(event, "preventDefault");
+  Object.defineProperty(event, "preventDefault", {
+    configurable: true,
+    value(this: Event) {
+      cancelled = true;
+      preventDefault.call(this);
+    },
+  });
+  try {
+    callHandlers(handlers, event);
+  } finally {
+    if (original) Object.defineProperty(event, "preventDefault", original);
+    else Reflect.deleteProperty(event, "preventDefault");
+  }
+  return cancelled;
 }
 
 function focusElement(event: Event, target: boolean | HTMLElement | undefined) {
@@ -35,7 +56,6 @@ export function createFocusHandlers(
   getFinal: () => FocusTarget,
   options: {
     functionOnlyOpen?: boolean;
-    functionOnlyClose?: boolean;
     onOpenAutoFocus?: (event: Event) => void;
     onCloseAutoFocus?: (event: Event) => void;
   } = {},
@@ -55,11 +75,8 @@ export function createFocusHandlers(
       focusElement(event, resolveFocusTarget(initial));
     },
     onCloseAutoFocus(event: Event) {
-      options.onCloseAutoFocus?.(event);
-      if (event.defaultPrevented) return;
-      const final = getFinal();
-      if (options.functionOnlyClose && typeof final !== "function") return;
-      focusElement(event, resolveFocusTarget(final));
+      if (invokeFocusHandler(options.onCloseAutoFocus, event)) return;
+      focusElement(event, resolveFocusTarget(getFinal()));
     },
   };
 }
@@ -71,7 +88,7 @@ export function createPropFocusHandlers<
     onOpenAutoFocus?: (event: Event) => void;
     onCloseAutoFocus?: (event: Event) => void;
   },
->(props: Props, options: { functionOnlyOpen?: boolean; functionOnlyClose?: boolean } = {}) {
+>(props: Props, options: { functionOnlyOpen?: boolean } = {}) {
   return createFocusHandlers(
     () => props.initialFocus as FocusTarget,
     () => props.finalFocus as FocusTarget,
