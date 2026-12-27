@@ -10,14 +10,7 @@
     "E": [],
     "F": [],
     "G": [],
-    "H": [
-      {
-        "id": "remote-candidate",
-        "reason": "PR #59 currently points to bd9440976c086642cfdad101dc0bc52f0504b566, whose Chromium and WebKit jobs failed. The locally validated working tree fixes and passes both engines but remains intentionally uncommitted, so remote GitHub CI and release checks cannot verify this exact candidate.",
-        "requiredInput": "Explicit authorization to commit and push feat/upstream-parity-quality-hardening.",
-        "recoveryCommand": "git status --short --branch && git push origin HEAD && gh run list --branch feat/upstream-parity-quality-hardening --limit 10"
-      }
-    ]
+    "H": []
   },
   "dimensions": [
     {
@@ -51,7 +44,7 @@
       "scope": "Controlled state, events, slots, attrs, focus, keyboard and pointer behavior across the Vue port.",
       "method": "Unit tests, real-browser tests, cross-engine browser tests and targeted mutation-style tooling tests.",
       "evidence": [
-        "The complete unit suite passes 218 files / 1,290 tests.",
+        "The complete unit suite passes 219 files / 1,298 tests.",
         "Chromium browser tests pass 44 files / 185 tests; Firefox and WebKit each pass 154 tests with documented CDP-only skips."
       ],
       "untested": ["Behavior unique to a future upstream release."],
@@ -118,7 +111,7 @@
       "method": "Minified Rsbuild consumers, direct published-CSS measurement, size budgets and repeated browser performance evidence.",
       "evidence": [
         "Three headless Chromium loads measured the built docs entry at 4,236,163 bytes raw / 1,192,324 bytes gzip, with FCP and LCP p50 at 164 ms and load p50 at 486.7 ms; the environment-specific evidence is in docs/evidence/performance/2026-12-27-docs-first-paint.json.",
-        "TextSans, Button and FilterMenu remain below their individual gzip budgets; all exports are 271.4 kB gzip against 420 kB.",
+        "TextSans, Button and FilterMenu remain below their individual gzip budgets; all exports are 271.6 kB gzip against 420 kB.",
         "Published styles.css is 65.6 kB gzip against 80 kB; the measured performance evidence is stored under docs/evidence/performance.",
         "Three consecutive focused benchmark runs kept observed maxima at 17.1 ms interaction p95, 19.4 ms virtual-list mount p95, 2.6 ms scroll p95, 54 live rows, zero dropped frames and zero long tasks."
       ],
@@ -131,7 +124,7 @@
       "scope": "Quality tools, mutation-style negative fixtures, failure exit codes and browser-test independence.",
       "method": "Bun tooling tests, targeted malformed inputs and clean repeat runs.",
       "evidence": [
-        "The 37 tooling tests cover parity, audit, behavior, recipe, API, docs, locking and audit-state failure paths.",
+        "The 38 tooling tests cover parity, audit, behavior, recipe, API, docs, locking and audit-state failure paths.",
         "Browser engines run serially to avoid port and resource contention."
       ],
       "untested": ["Platforms without the supported Bun and Playwright matrix."],
@@ -158,7 +151,7 @@
       "method": "No-Node isolated PATH verification, generated-file checks and idempotency tests.",
       "evidence": [
         "The full verify chain passes with Bun 1.4.4 and no Node executable visible in PATH.",
-        "check:props reports 936 types up to date; check:static reports 1,409 files clean."
+        "check:props reports 936 types up to date; check:static reports 1,412 files clean."
       ],
       "untested": ["Future upstream toolchain changes."],
       "reopenWhen": "Package scripts, shebangs, generators, lock normalization or CI tool installation changes."
@@ -177,18 +170,16 @@
     },
     {
       "id": "ci-release",
-      "status": "partial",
+      "status": "covered",
       "scope": "GitHub workflows, versioning, provenance, package rehearsal and remote checks for the exact candidate.",
       "method": "Pinned workflow review, isolated no-Node release rehearsal, dry-run publishing and local package consumption.",
       "evidence": [
-        "A clean isolated working-tree copy rehearsed 0.1.12 to 0.2.0 with 33 changesets, then passed audit-state and full verify with no Node.",
-        "The packed artifact passes Vue consumer, CSS, SSR and hydration checks."
+        "PR #59 CI run 52091040547 passed verify, browser-matrix (firefox) and browser-matrix (webkit) on code candidate 742b796.",
+        "A clean isolated snapshot of that candidate in a no-Node PATH rehearsed 0.1.12 -> 0.2.0 with 34 changesets; after fetching the ignored locked upstream snapshot it passed check:audit-state and the full verify chain.",
+        "The packed artifact passes Vue 3.5.0 / 3.5.24 / 3.5.45 consumer typechecks, CSS, SSR and hydration checks."
       ],
-      "untested": [
-        "GitHub-hosted Chromium, Firefox and WebKit jobs for the current uncommitted candidate.",
-        "An actual registry publish, which is intentionally outside this cycle."
-      ],
-      "reopenWhen": "A workflow, release tool, changeset or package artifact changes, or commit/push authorization is granted."
+      "untested": ["An actual registry publish, which is intentionally outside this cycle."],
+      "reopenWhen": "A workflow, release tool, changeset, package artifact or candidate code commit changes."
     },
     {
       "id": "bilingual-documentation",
@@ -208,7 +199,7 @@
       "scope": "Task, file-hash, queue, dimension, waiver and release-metadata state used by the continuous goal.",
       "method": "Schema validation, exact-file review, hash reconciliation, integrity checks and isolated release rehearsal.",
       "evidence": [
-        "check:audit-state reports 1,559/1,559 files reviewed with zero pending and passes integrity mode.",
+        "check:audit-state reports 1,572/1,572 files reviewed with zero pending and passes integrity mode.",
         "The release rehearsal consumed changesets, removed the deleted files and passed audit-state before the full gate."
       ],
       "untested": ["Concurrent writers outside the repository's serialized workflow."],
@@ -417,7 +408,7 @@
       "evidence": [
         "Node-free verify passed end to end: parity, audit, docs links, static audit, locked registry, Biome, all typechecks, API/props checks, unit/browser tests, library/docs builds, and consumer types.",
         "Coverage, duplicate, unused-code, dependency-audit, frozen-install, and publish dry-run checks passed; Node remains only in the documented npm provenance release path.",
-        "Latest coverage thresholds are 75/60/74/77 and passed at 75.19/60.37/75.02/77.60."
+        "At the time of this task, coverage thresholds were 75/60/74/77 and passed at 75.19/60.37/75.02/77.60; Q-020 and Q-028 supersede that floor."
       ],
       "next": "Revalidate whenever package scripts, workflow actions, or release tooling change."
     },
@@ -432,8 +423,8 @@
       "status": "done",
       "evidence": [
         "Documentation now distinguishes stable contracts from volatile measurements and points to reproducible commands.",
-        "Latest measured commands: verify exit 0; coverage 75.19% statements, 60.37% branches, 75.02% functions, 77.60% lines; jscpd 0 clones; knip clean; dependency audit clean.",
-        "Coverage thresholds are 75/60/74/77 for statements/branches/functions/lines."
+        "At the time of this task, measured commands reported verify exit 0, coverage 75.19% statements, 60.37% branches, 75.02% functions, 77.60% lines, jscpd 0 clones, knip clean and a clean dependency audit.",
+        "The coverage floor enforced at the time of this task was 75/60/74/77; Q-020 and Q-028 supersede it with 90/85/90/90."
       ],
       "next": "Do not hand-maintain volatile counts without a measured timestamp and command."
     },
@@ -662,9 +653,9 @@
       "status": "done",
       "evidence": [
         "The shared audit state writer formats JSON through the repository Biome binary and has a regression test that checks the written state parses and passes biome format.",
-        "A clean isolated snapshot of the current working tree with no Node in PATH ran release:version (0.1.12 -> 0.2.0, 33 changesets) and reported 1538/1538 files reviewed with 0 pending.",
+        "A clean isolated snapshot of candidate 742b796 in a no-Node PATH ran release:version (0.1.12 -> 0.2.0, 34 changesets), fetched the ignored locked upstream snapshot, and reported 1538/1538 files reviewed with 0 pending after the changesets were consumed.",
         "The rehearsal preserved all eight A-H queues, all 15 audit dimensions and the external queue-H blocker while refreshing file hashes.",
-        "The rehearsal then passed the complete verify chain, including parity 118/118, 219 unit files / 1,295 tests, 44 Chromium browser files / 185 tests, first-paint and tree-shaking budgets, visual parity and package consumer checks.",
+        "The same rehearsal then passed the complete verify chain, including parity 118/118, the unit and Chromium browser suites, first-paint and tree-shaking budgets, visual parity and package consumer checks.",
         "The main workspace verify, coverage, duplicate, unused, audit-state, dependency audit, Firefox, WebKit and publish dry-run checks passed after the change."
       ],
       "next": "None for this blocker; rerun the isolated rehearsal whenever release tooling or audit state writers change."
@@ -1399,7 +1390,7 @@
     },
     {
       "path": "docs/en/parity.md",
-      "sha256": "3838685dd26590ca33b798177bacc6e94c099f760f1ce29793364cf376c19948",
+      "sha256": "b7606c77abe42838be7237eb8dae1eb8ebaa184afaae33c965c719200ff27583",
       "status": "reviewed",
       "issues": [],
       "reviewedAt": "2026-12-27",
@@ -1623,7 +1614,7 @@
     },
     {
       "path": "docs/zh/parity.md",
-      "sha256": "62ed489c8c5620b09e007f95b162e3daa8feff9736500fa69d975b21f773d46e",
+      "sha256": "f091b7ffa53f05a2ade1226c73a719a0af515d62d2ddef48a6cf6fb94e0f6757",
       "status": "reviewed",
       "issues": [],
       "reviewedAt": "2026-12-27",

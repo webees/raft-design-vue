@@ -67,7 +67,10 @@ golden 逐像素比较。每张 screenshot 的差异像素不得超过 0.5%（�
 golden 位于被忽略的上游快照中；运行该检查前需执行 `bun run fetch:upstream`。
 CI 与发布工作流都会在 `bun run verify` 前完成这一步。脚本还会校验本地
 fixture 列表与锁定的 `vcase.manifest.json` 完全一致，避免上游新增或删除
-case 后静默遗漏。
+case 后静默遗漏。脚本使用上游 `vcase` 的 Chromium 渲染参数
+（`--force-color-profile=srgb`、`--font-render-hinting=none`、
+`--disable-lcd-text`、`--disable-skia-runtime-opts`、`--hide-scrollbars`），
+避免字体栅格化和滚动条在不同宿主上发生漂移。
 
 ### 交付预算
 
@@ -75,10 +78,10 @@ case 后静默遗漏。
 
 | 产物                         | 2026-12-27 实测                   | 上限                 |
 | ---------------------------- | --------------------------------- | -------------------- |
-| 库 ESM（全导出）             | 1,125.3 kB 原始 / 271.4 kB gzip   | 420 kB gzip          |
+| 库 ESM（全导出）             | 1,125.7 kB 原始 / 271.6 kB gzip   | 420 kB gzip          |
 | 发布的 `styles.css`          | 435.1 kB 原始 / 65.6 kB gzip      | 80 kB gzip           |
-| 文档构建总量                 | 4,652.5 kB 原始 / 1,608.4 kB gzip | 1,800 kB gzip        |
-| 文档入口 JS + CSS（首屏）    | 1,118.5 kB JS / 73.8 kB CSS gzip  | 合计 1,300 kB gzip   |
+| 文档构建总量                 | 4,652.8 kB 原始 / 1,608.6 kB gzip | 1,800 kB gzip        |
+| 文档入口 JS + CSS（首屏）    | 1,118.7 kB JS / 73.8 kB CSS gzip  | 合计 1,300 kB gzip   |
 | 文档首屏（本机 Chromium）    | FCP p50 164 ms / LCP p50 164 ms   | 仅记录，不设通用门槛 |
 
 首屏入口指 `apps/docs/dist/index.html` 引用的 `lib-vue`、路由脚本与样式表；

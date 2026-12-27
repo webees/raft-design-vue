@@ -71,7 +71,10 @@ The goldens live under the ignored upstream snapshot. Run `bun run fetch:upstrea
 before this check; CI and the release workflow do that before `bun run verify`.
 The script also validates that the local fixture list exactly matches the
 locked `vcase.manifest.json`, so an upstream case cannot be added or removed
-silently.
+silently. It launches Chromium with the upstream `vcase` rendering flags
+(`--force-color-profile=srgb`, `--font-render-hinting=none`,
+`--disable-lcd-text`, `--disable-skia-runtime-opts`, `--hide-scrollbars`) so
+font rasterization and scrollbars do not drift across hosts.
 
 ### Delivery budgets
 
@@ -79,10 +82,10 @@ The release review records these ceilings so size growth stays visible:
 
 | Artifact                         | Recorded 2026-12-27             | Ceiling              |
 | -------------------------------- | -------------------------------- | -------------------- |
-| Library ESM (all exports)         | 1,125.3 kB raw / 271.4 kB gzip   | 420 kB gzip          |
+| Library ESM (all exports)         | 1,125.7 kB raw / 271.6 kB gzip   | 420 kB gzip          |
 | Published `styles.css`           | 435.1 kB raw / 65.6 kB gzip      | 80 kB gzip           |
-| Docs build total                 | 4,652.5 kB raw / 1,608.4 kB gzip | 1,800 kB gzip        |
-| Docs entry JS + CSS (first paint)| 1,118.5 kB JS / 73.8 kB CSS gzip | 1,300 kB gzip combined |
+| Docs build total                 | 4,652.8 kB raw / 1,608.6 kB gzip | 1,800 kB gzip        |
+| Docs entry JS + CSS (first paint)| 1,118.7 kB JS / 73.8 kB CSS gzip | 1,300 kB gzip combined |
 | Docs first paint (local Chromium)| FCP p50 164 ms / LCP p50 164 ms   | Measure only          |
 
 The first-paint entry is the `lib-vue`, route and stylesheet assets referenced

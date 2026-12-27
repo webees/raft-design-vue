@@ -16,39 +16,36 @@ regions. Manual screen-reader and real-device coverage is still not verified.
 
 ## Queue head
 
-The local acceptance surface is green and visual parity runs 38 locked
-light/dark screenshots from the standard verify chain. `audit-state.json` now
-records the eight A-H operational queues and every audit dimension with scope,
-method, evidence, untested areas and reopen conditions (12 covered, 3 partial
-with their limits recorded). Queue H contains only the remote
-candidate-blocked item: explicit push/PR authorization is required to verify
-this exact worktree in GitHub CI and release checks. Manual screen-reader and
-real-device behavior remain outside automated coverage and must stay documented
-as such.
+All implementation queues A-H are empty. `audit-state.json` records every audit
+dimension with scope, method, evidence, untested areas, reopen conditions and
+file hashes (13 covered, 2 partial with explicit environment limits). The two
+partial dimensions are accessibility and cross-browser/mobile: automated
+Chromium, Firefox, WebKit and axe-core evidence is green, while manual
+screen-reader and real-device behavior remain outside this environment.
 
 ## Blockers
 
-Remote GitHub acceptance remains blocked on push/PR authorization. The workspace
-contains intentional, uncommitted work from earlier rounds and must not be
-reset.
+No implementation blocker remains. Actual npm publication is intentionally
+forbidden for this cycle; only isolated versioning and publish dry-runs are in
+scope.
 
 ## Last green gate
 
-Last complete gate passed on 2026-12-27 with no Node entry in `PATH`:
+The code candidate `742b796` passed local and remote acceptance on 2026-12-27
+with no Node entry in local `PATH`:
 
 - upstream `828a97be86d57979b11c7499ac4893d2f4192d21`; parity 118/118, planned
   0; audit 0/118; recipe check no missing tokens; docs 0 broken; audit state
-  1,571/1,571 files reviewed after reviewing the first-paint harness, helper
-  tests and refreshed build-time evidence.
+  1,572/1,572 files reviewed.
 - all workspace typechecks passed; API 862 root values / 1142 types and 282
   /wip values / 247 types; props 936 up to date; recipe token gate had no
   missing tokens across 118 components; tooling 8 files / 38 Bun-native tests.
-- isolated release rehearsal of the current working-tree snapshot:
-  `release:version` bumped 0.1.12 -> 0.2.0 and consumed 33 changesets with a
+- GitHub PR #59 run `52091040547` passed `verify`, Firefox and WebKit on the
+  same code candidate `742b796`.
+- isolated release rehearsal from `742b796`:
+  `release:version` bumped 0.1.12 -> 0.2.0 and consumed 34 changesets with a
   clean audit state (1538/1538), then the full no-Node `verify` chain passed
-  with 219 unit files / 1,295 tests and 44 Chromium browser files / 185 tests.
-  Audit state writes now share a Biome-formatting writer with a regression
-  test.
+  after fetching the pinned upstream snapshot.
 - ADR 0007 (English and Chinese) records why the package stays free of
   app-level frameworks (vue-i18n, Pinia, persisted state, Vant, Axios) and
   when Vue 3.5 APIs are adopted; the contributing guides match the
@@ -56,11 +53,11 @@ Last complete gate passed on 2026-12-27 with no Node entry in `PATH`:
 - generated artifacts are idempotent: parity keeps `generatedAt` when the
   component map is unchanged, and repeated generate:props, parity --write,
   build:tokens and build:themes runs left all eight hashes unchanged.
-- latest coverage is 94.19 / 85.74 / 92.23 / 95.91 (statements / branches /
-  functions / lines), from 16,022/17,010 statements, 9,104/10,618 branches,
-  4,145/4,494 functions and 14,164/14,767 lines, with the 90 / 85 / 90 / 90
+- latest coverage is 94.19 / 85.73 / 92.24 / 95.92 (statements / branches /
+  functions / lines), from 16,036/17,025 statements, 9,105/10,620 branches,
+  4,149/4,498 functions and 14,177/14,780 lines, with the 90 / 85 / 90 / 90
   floor enforced; the repeated determinism evidence is recorded by Q-020.
-- Vitest 219 files / 1,296 tests; Chromium 44 files / 185 tests; visual parity
+- Vitest 219 files / 1,298 tests; Chromium 44 files / 185 tests; visual parity
   19 cases x 2 themes = 38/38 screenshots matched. The complete Firefox and
   WebKit advisory suites each passed 40 files / 154 tests with 4 CDP-only files
   and 31 tests skipped explicitly. SSR consumer and consumer types passed.
@@ -80,13 +77,13 @@ Last complete gate passed on 2026-12-27 with no Node entry in `PATH`:
   archived under `docs/evidence/performance/2026-12-27-repeatability/`. The
   observed maxima were 17.1 ms interaction p95, 19.4 ms mount p95,
   2.6 ms scroll p95, 54 live rows, zero dropped frames and zero long tasks.
-- coverage 94.19% statements, 85.74% branches, 92.23% functions, 95.91% lines;
+- coverage 94.19% statements, 85.73% branches, 92.24% functions, 95.92% lines;
   thresholds 90/85/90/90; jscpd 0 clones; knip clean.
 - tree-shaking passed with production-minified consumers and runtime
   dependencies externalized: TextSans 7.5 kB, Button 8.6 kB, FilterMenu
-  28.2 kB, all exports 1,125.3 kB raw / 271.4 kB gzip against a 420 kB ceiling;
+  28.5 kB, all exports 1,125.7 kB raw / 271.6 kB gzip against a 420 kB ceiling;
   published styles.css 435.1 kB raw / 65.6 kB gzip against an 80 kB ceiling;
-  docs 4,652.5 kB raw / 1,608.4 kB gzip; first-paint entry 1,118.5 kB JS /
+  docs 4,652.8 kB raw / 1,608.6 kB gzip; first-paint entry 1,118.7 kB JS /
   73.8 kB CSS gzip. Three Chromium loads measured FCP/LCP p50 at 164 ms and
   stored the environment-specific report at
   `docs/evidence/performance/2026-12-27-docs-first-paint.json`; the measurement
@@ -101,9 +98,9 @@ Last complete gate passed on 2026-12-27 with no Node entry in `PATH`:
 
 ## Next action
 
-The only remaining acceptance item is external verification of the current
-candidate in GitHub CI and the release workflow. When commit and push are
-explicitly authorized, first confirm the candidate has not drifted:
+No functional task remains. This bookkeeping-only ledger commit must pass the
+same local and remote gates; if it does, close the cycle. Any subsequent source
+or test change reopens the affected task, review hashes and verification stages.
 
 ```bash
 export PATH="$HOME/.bun/bin:/usr/bin:/bin" &&
@@ -111,10 +108,4 @@ export PATH="$HOME/.bun/bin:/usr/bin:/bin" &&
   bun run verify
 ```
 
-Then run coverage, duplicate/unused checks, the official-registry dependency
-audit, three-engine browser tests, package dry-runs and `check:audit-state`.
-Remote acceptance remains pending until this uncommitted candidate is
-explicitly authorized, pushed and checked by GitHub CI; do not claim remote
-completion from local results. PR #59 still points to
-`bd9440976c086642cfdad101dc0bc52f0504b566`, whose Chromium and WebKit jobs
-failed; both engines pass on the current local candidate.
+Then confirm PR #59's `verify`, Firefox and WebKit jobs for the ledger commit.
