@@ -6,6 +6,8 @@ import DragLiveRegion from "../drag/DragLiveRegion.vue";
 import DragScope from "../drag/DragScope.vue";
 import { useDragSensors } from "../drag/drag-sensors";
 import { useDragSiblingTransition } from "../drag/drag-lift";
+import { useDragEngine } from "../drag/drag-context";
+import { isHTMLElement } from "../../lib/owner-window";
 import SortableComposerAttachment from "./SortableComposerAttachment.vue";
 import { composerSortableContextKey } from "./composer-sortable-context";
 
@@ -33,6 +35,9 @@ const listRef = ref<HTMLElement | null>(null);
 const lockedHeight = ref<number | null>(null);
 const announcement = ref("");
 const lastReorderPointer = ref<{ x: number; y: number } | null>(null);
+let keyboardDrag = false;
+let dragFocus: HTMLElement | null = null;
+let dragLabel: string | null = null;
 const siblingTransition = useDragSiblingTransition();
 const siblingStyle = computed(() => {
   const transition = siblingTransition.value;
@@ -48,9 +53,10 @@ const announcements = computed(() =>
   createDragAnnouncements(
     {
       name: (id) => labels.get(String(id)) ?? "",
-      place: (id) => {
-        const index = draft.value.indexOf(String(id));
-        return index < 0 ? null : { place: "", position: index + 1, count: draft.value.length };
+      place: (id, overId) => {
+        const positions = overId == null ? props.items : draft.value;
+        const index = positions.indexOf(String(id));
+        return index < 0 ? null : { place: "", position: index + 1, count: positions.length };
       },
     },
     props.messages,
@@ -70,8 +76,53 @@ const listStyle = computed(() =>
 
 provide(composerSortableContextKey, { activeId, home, labels });
 
+const KeyboardBridge = defineComponent({
+  setup() {
+    const engine = useDragEngine();
+    let view: Window | null = null;
+    let onKeydown: ((event: KeyboardEvent) => void) | null = null;
+    onMounted(() => {
+      view = listRef.value?.ownerDocument.defaultView ?? null;
+      if (!view) return;
+      onKeydown = (event) => {
+        if (event.defaultPrevented || !keyboardDrag || !engine?.active.value?.keyboard) return;
+        if (event.code === "Space" || event.key === " ") {
+          event.preventDefault();
+          event.stopPropagation();
+          engine.keyboard.drop();
+          return;
+        }
+        const move = {
+          ArrowDown: "down",
+          ArrowLeft: "left",
+          ArrowRight: "right",
+          ArrowUp: "up",
+        }[event.code] as "down" | "left" | "right" | "up" | undefined;
+        if (!move) return;
+        event.preventDefault();
+        event.stopPropagation();
+        engine.keyboard.move(move);
+      };
+      view.addEventListener("keydown", onKeydown);
+    });
+    onBeforeUnmount(() => {
+      if (view && onKeydown) view.removeEventListener("keydown", onKeydown);
+    });
+    return () => null;
+  },
+});
+
 function onDragStart(session: DragSession) {
   activeId.value = String(session.id);
+  keyboardDrag = session.keyboard;
+  const activeElement = listRef.value?.ownerDocument.activeElement;
+  dragFocus =
+    isHTMLElement(activeElement) && activeElement.ownerDocument.body !== activeElement
+      ? activeElement
+      : null;
+  dragLabel =
+    dragFocus?.closest('[data-slot="sortable-composer-attachment"]')?.getAttribute("aria-label") ??
+    null;
   home.value = true;
   draft.value = [...props.items];
   lockedHeight.value = listRef.value?.getBoundingClientRect().height ?? null;
@@ -81,8 +132,12 @@ function onDragStart(session: DragSession) {
 
 function onDragOver(session: DragSession) {
   const over = session.over?.id == null ? null : String(session.over.id);
-  home.value = !over || over === activeId.value;
-  if (!activeId.value || !over || over === activeId.value) return;
+  if (!activeId.value || over === activeId.value) return;
+  if (!over) {
+    announcement.value =
+      announcements.value.onDragOver({ activeId: activeId.value, overId: null }) ?? "";
+    return;
+  }
   const from = draft.value.indexOf(activeId.value);
   const to = draft.value.indexOf(over);
   if (from < 0 || to < 0 || from === to) return;
@@ -103,6 +158,7 @@ function onDragOver(session: DragSession) {
   const [moved] = next.splice(from, 1);
   if (moved !== undefined) next.splice(to, 0, moved);
   draft.value = next;
+  home.value = props.items.indexOf(activeId.value) === draft.value.indexOf(activeId.value);
   announcement.value =
     announcements.value.onDragOver({ activeId: activeId.value, overId: over }) ?? "";
 }
@@ -115,25 +171,58 @@ function onDragEnd(session: DragSession) {
     }) ?? "";
   home.value = true;
   if (session.over || session.keyboard) emit("reorder", [...draft.value]);
+  reset();
 }
 
-function reset() {
+function onDragCancel(session: DragSession) {
+  const id = activeId.value ?? String(session.id);
+  announcement.value = announcements.value.onDragCancel({ activeId: id }) ?? "";
+  reset();
+}
+
+function reset(restoreFocus = true) {
+  const focus = dragFocus;
+  const label = dragLabel;
   activeId.value = null;
   home.value = true;
   draft.value = [...props.items];
   lockedHeight.value = null;
   lastReorderPointer.value = null;
+  keyboardDrag = false;
+  dragFocus = null;
+  dragLabel = null;
+  if (restoreFocus && focus) {
+    void nextTick(() => {
+      const row =
+        focus.isConnected && focus.closest('[data-slot="sortable-composer-attachment"]')
+          ? focus.closest('[data-slot="sortable-composer-attachment"]')
+          : [...(listRef.value?.children ?? [])].find(
+              (element) => element.getAttribute("aria-label") === label,
+            );
+      const target = focus.isConnected
+        ? focus
+        : row?.querySelector<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+          );
+      target?.focus({ preventScroll: true });
+    });
+  }
 }
 
-onBeforeUnmount(reset);
+onBeforeUnmount(() => reset(false));
 </script>
 
 <template>
-  <DragScope v-bind="{ sensors, onDragStart, onDragOver, onDragEnd, onDragCancel: reset }">
+  <DragScope
+    v-bind="{ sensors, onDragStart, onDragOver, onDragEnd, onDragCancel }"
+    :auto-scroll="false"
+  >
+    <KeyboardBridge />
     <DragLiveRegion :message="announcement" />
     <div
-      ref="listRef"
       data-slot="sortable-composer-attachments-list"
+      v-bind="$attrs"
+      ref="listRef"
       :class="listClass"
       :style="listStyle"
     >

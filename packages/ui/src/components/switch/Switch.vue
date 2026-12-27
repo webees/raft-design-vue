@@ -6,10 +6,15 @@ import { SwitchThumb } from "./parts";
 
 defineOptions({ name: "RaftSwitch", inheritAttrs: false });
 
-withDefaults(defineProps<{ modelValue?: boolean; disabled?: boolean; name?: string }>(), {
-  modelValue: false,
-  disabled: false,
-});
+const {
+  modelValue = false,
+  disabled = false,
+  name,
+} = defineProps<{
+  modelValue?: boolean;
+  disabled?: boolean;
+  name?: string;
+}>();
 const emit = defineEmits<{ "update:modelValue": [value: boolean] }>();
 const attrs = useAttrs();
 const { root } = switchRecipe();
@@ -23,6 +28,8 @@ const rootClass = computed(() => root({ className: attrs.class as string }));
     :disabled="disabled"
     :name="name"
     data-slot="switch"
+    :data-checked="modelValue ? '' : undefined"
+    :data-unchecked="modelValue ? undefined : ''"
     :class="rootClass"
     @update:model-value="emit('update:modelValue', $event)"
   >

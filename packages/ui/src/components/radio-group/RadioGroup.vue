@@ -2,14 +2,15 @@
 import { RadioGroupRoot } from "reka-ui";
 
 defineOptions({ name: "RaftRadioGroup", inheritAttrs: false });
-const props = withDefaults(
-  defineProps<{
-    modelValue?: string;
-    disabled?: boolean;
-    orientation?: "horizontal" | "vertical";
-  }>(),
-  { orientation: "vertical", disabled: false },
-);
+const {
+  modelValue,
+  disabled = false,
+  orientation = "vertical",
+} = defineProps<{
+  modelValue?: string;
+  disabled?: boolean;
+  orientation?: "horizontal" | "vertical";
+}>();
 const emit = defineEmits<{ "update:modelValue": [value: string] }>();
 const attrs = useAttrs();
 const rootClass = computed(() => [
@@ -17,7 +18,7 @@ const rootClass = computed(() => [
   "data-disabled:[&>label]:cursor-not-allowed data-disabled:[&>label]:text-foreground-disabled",
   "data-disabled:[&>label_*]:text-foreground-disabled",
   "font-sans [&>label]:font-semibold",
-  props.orientation === "horizontal" ? "grid-flow-col auto-cols-max" : "",
+  orientation === "horizontal" ? "grid-flow-col auto-cols-max" : "",
   attrs.class as string,
 ]);
 </script>

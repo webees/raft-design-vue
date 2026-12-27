@@ -12,16 +12,15 @@ const props = defineProps<{
 }>();
 
 const context = inject(composerSortableContextKey, null);
-watchEffect(() => {
-  context?.labels.set(props.id, props.label);
-});
-onBeforeUnmount(() => {
-  context?.labels.delete(props.id);
+watchEffect((onCleanup) => {
+  const id = props.id;
+  context?.labels.set(id, props.label);
+  onCleanup(() => context?.labels.delete(id));
 });
 
 const sortable = useSortableItem({
-  id: props.id,
-  data: { label: props.label },
+  id: () => props.id,
+  data: () => ({ label: props.label }),
 });
 
 const dragging = computed(() => sortable.dragging.value);
@@ -35,6 +34,7 @@ const place = computed(() => dragging.value && !home.value);
     :aria-label="`Reorder ${label}`"
     class="relative w-max max-w-full shrink-0 cursor-grab touch-manipulation select-none [-webkit-touch-callout:none] active:cursor-grabbing data-drop-place:[&>:not([data-slot=drop-placeholder])]:invisible"
     data-slot="sortable-composer-attachment"
+    data-long-press-owner=""
     :data-dragging="dragging ? 'true' : undefined"
     :data-drag-origin="dragging && home ? '' : undefined"
     :data-drop-place="place ? '' : undefined"

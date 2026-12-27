@@ -9,16 +9,19 @@ defineOptions({ name: "RaftDragScope", inheritAttrs: false });
 const props = withDefaults(
   defineProps<
     DragLifecycleProps & {
+      /** Scroll while dragging; turn off when DragLift owns auto-scroll. @default true */
+      autoScroll?: boolean;
       canDrop?: (active: DragData, over: DragData) => boolean;
       disabled?: boolean;
       sensors?: DragSensors;
     }
   >(),
-  { disabled: false },
+  { autoScroll: true, disabled: false },
 );
 
 const engine = createDragEngine({
-  activation: props.sensors ? dragSensorsActivation(props.sensors) : undefined,
+  activation: () => (props.sensors ? dragSensorsActivation(props.sensors) : undefined),
+  autoScroll: () => props.autoScroll,
   canDrop: (active, over) => props.canDrop?.(active, over) ?? true,
   disabled: () => props.disabled,
   onDragCancel: (session) => props.onDragCancel?.(session),

@@ -1,7 +1,6 @@
 import type { ComputedRef, InjectionKey } from "vue";
-import type { ToastObject } from "reka-ui";
 
-import type { ToastIntent } from "./toast";
+import type { ToastIntent, ToastObject } from "./toast";
 import type { ToastVariants } from "./toast.recipe";
 
 export type ToastPlacement = NonNullable<ToastVariants["placement"]>;
@@ -22,6 +21,9 @@ export interface ToastItemContext {
 
 export const TOAST_PROVIDER_CONFIG_KEY: InjectionKey<ToastProviderConfig> =
   Symbol("RaftToastProviderConfig");
+
+export const TOAST_PLACEMENT_KEY: InjectionKey<ComputedRef<ToastPlacement>> =
+  Symbol("RaftToastPlacement");
 
 export const TOAST_ITEM_CONTEXT_KEY: InjectionKey<ToastItemContext> =
   Symbol("RaftToastItemContext");

@@ -15,17 +15,18 @@ const attrs = useAttrs();
 const rootClass = computed(() =>
   cn(taskCardStatus(), taskStatusSoft({ status: props.status }), attrs.class as string),
 );
+const rootAttrs = computed(() => ({
+  type: "button" as const,
+  "data-slot": "task-card-status",
+  "data-busy": props.busy ? "true" : undefined,
+  "aria-busy": props.busy || undefined,
+  ...attrs,
+  class: rootClass.value,
+}));
 </script>
 
 <template>
-  <button
-    v-bind="{ ...attrs, class: undefined }"
-    type="button"
-    data-slot="task-card-status"
-    :data-busy="busy ? 'true' : undefined"
-    :aria-busy="busy || undefined"
-    :class="rootClass"
-  >
+  <button v-bind="rootAttrs">
     <slot>
       <TaskStatusIcon :status="status" />
     </slot>

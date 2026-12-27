@@ -9,7 +9,7 @@ export const mobileNavServer = tv({
     ],
     content: [
       "flex flex-col",
-      "w-[calc(var(--anchor-width)-16px)] min-w-0",
+      "w-[calc(var(--anchor-width)-16px)] min-w-0 max-w-(--available-width)",
       "max-h-[min(max(60dvh,var(--mobile-nav-server-popover-floor,0px)),calc(var(--available-height)-env(safe-area-inset-top,0px)))]",
     ],
     scroll: ["flex min-h-0 flex-col"],

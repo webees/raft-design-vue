@@ -36,7 +36,7 @@ export function useHoldsFocusable(element: Ref<HTMLElement | null>) {
   const observe = () => {
     disconnect();
     read();
-    if (!element.value) {
+    if (!element.value || typeof MutationObserver === "undefined") {
       return;
     }
     observer = new MutationObserver(read);

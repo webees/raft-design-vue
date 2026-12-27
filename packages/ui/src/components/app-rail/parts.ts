@@ -15,7 +15,7 @@ export const AppRailItem = createSlotComponent<
   dataSlot: "app-rail-item",
   asChild: true,
   props: {
-    selected: { type: Boolean, default: false },
+    selected: { type: Boolean, default: undefined },
     disabled: { type: Boolean, default: false },
     nativeButton: { type: Boolean, default: true },
   },

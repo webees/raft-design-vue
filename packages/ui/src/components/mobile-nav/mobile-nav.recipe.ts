@@ -5,10 +5,11 @@ export const mobileNav = tv({
     root: [
       "grid w-full flex-none grid-flow-col auto-cols-fr items-start gap-0",
       "border-t border-line-seam bg-layer-card px-2 pt-1.5 text-foreground-hint",
-      "pb-[max(8px,min(env(safe-area-inset-bottom,0px),34px))]",
+      "[--mobile-nav-pb:max(var(--mobile-nav-inset-bottom-min),min(env(safe-area-inset-bottom,0px),34px))]",
+      "min-h-[calc(var(--mobile-nav-height)+var(--mobile-nav-pb))] pb-(--mobile-nav-pb)",
     ],
     item: [
-      "relative inline-flex shrink-0 items-center outline-none",
+      "relative inline-flex shrink-0 items-center outline-none select-none",
       "disabled:pointer-events-none disabled:opacity-45",
       "[&_svg]:shrink-0",
       "isolate min-w-0 flex-col justify-start gap-[7px] border-0 px-0 pt-1 pb-0",

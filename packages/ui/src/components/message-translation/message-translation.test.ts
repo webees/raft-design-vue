@@ -50,4 +50,28 @@ describe("message-translation", () => {
     expect(retry.attributes("data-slot")).toBe("message-item-translation-retry-action");
     expect(retry.classes()).toContain("hover:underline");
   });
+
+  it("lets callers override the translation action type and slot", () => {
+    const attrs = { type: "submit", "data-slot": "custom-action" };
+    const action = mount(MessageItemTranslationAction, { attrs, slots: { default: "Show" } });
+    const retry = mount(MessageItemTranslationRetryAction, { attrs, slots: { default: "Retry" } });
+
+    expect(action.attributes("type")).toBe("submit");
+    expect(action.attributes("data-slot")).toBe("custom-action");
+    expect(retry.attributes("type")).toBe("submit");
+    expect(retry.attributes("data-slot")).toBe("custom-action");
+  });
+
+  it("lets callers override the remaining translation slots", () => {
+    const attrs = { "data-slot": "custom-slot" };
+    expect(mount(MessageItemTranslationOriginal, { attrs }).attributes("data-slot")).toBe(
+      "custom-slot",
+    );
+    expect(mount(MessageItemTranslationOriginalLabel, { attrs }).attributes("data-slot")).toBe(
+      "custom-slot",
+    );
+    expect(mount(MessageItemTranslationStatus, { attrs }).attributes("data-slot")).toBe(
+      "custom-slot",
+    );
+  });
 });

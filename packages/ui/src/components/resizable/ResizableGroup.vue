@@ -16,7 +16,7 @@ const props = withDefaults(
   {
     orientation: "horizontal",
     autoSaveId: null,
-    keyboardResizeBy: null,
+    keyboardResizeBy: 10,
   },
 );
 
@@ -35,7 +35,7 @@ const groupClass = computed(() => cn(styles.group(), props.class));
     :direction="orientation"
     :auto-save-id="autoSaveId"
     :keyboard-resize-by="keyboardResizeBy"
-    data-slot="resizable-group"
+    :data-slot="(attrs['data-slot'] as string) ?? 'resizable-group'"
     :data-orientation="orientation"
     :class="groupClass"
     @layout="emit('layout', $event)"

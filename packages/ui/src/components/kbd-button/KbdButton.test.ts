@@ -32,4 +32,40 @@ describe("KbdButton", () => {
     expect(wrapper.find("[data-slot='kbd-button-placeholder']").text()).toBe("Press keys");
     expect(wrapper.find("[data-slot='kbd-button-caret']").attributes("aria-hidden")).toBe("true");
   });
+
+  it("lets callers override native button and marker attributes", () => {
+    const wrapper = mount({
+      components: { KbdButton, KbdButtonCaret },
+      template: `
+        <KbdButton
+          type="submit"
+          data-slot="custom-kbd"
+          data-recording="caller"
+          aria-label="Shortcut"
+        >
+          <KbdButtonCaret data-slot="custom-caret" aria-hidden="false" />
+        </KbdButton>
+      `,
+    });
+    expect(wrapper.attributes("type")).toBe("submit");
+    expect(wrapper.attributes("data-slot")).toBe("custom-kbd");
+    expect(wrapper.attributes("data-recording")).toBe("caller");
+    const caret = wrapper.get('[data-slot="custom-caret"]');
+    expect(caret.attributes("aria-hidden")).toBe("false");
+  });
+
+  it("blocks keyboard and click activation when rendered as a disabled non-button", async () => {
+    const onClick = vi.fn();
+    const wrapper = mount(KbdButton, {
+      props: { as: "span", disabled: true },
+      attrs: { onClick },
+      slots: { default: "⌘K" },
+    });
+    expect(wrapper.attributes("role")).toBe("button");
+    expect(wrapper.attributes("aria-disabled")).toBe("true");
+    expect(wrapper.attributes("tabindex")).toBe("-1");
+    await wrapper.trigger("click");
+    await wrapper.trigger("keydown", { key: "Enter" });
+    expect(onClick).not.toHaveBeenCalled();
+  });
 });

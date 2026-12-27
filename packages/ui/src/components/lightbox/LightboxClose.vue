@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { DialogClose } from "reka-ui";
 
-import { cn } from "../../lib/cn";
 import Button from "../button/Button.vue";
 import type { ButtonSize, ButtonVariant } from "../button";
 import { lightbox } from "./lightbox.recipe";

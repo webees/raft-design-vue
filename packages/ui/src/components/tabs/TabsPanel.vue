@@ -23,13 +23,13 @@ const panelClass = computed(() =>
 
 <template>
   <TabsContent
-    v-bind="{ ...attrs, class: undefined }"
     :value="value"
     :force-mount="forceMount"
     :as="as"
     :as-child="asChild"
     data-slot="tabs-panel"
     :class="panelClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </TabsContent>

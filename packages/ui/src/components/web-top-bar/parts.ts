@@ -1,15 +1,9 @@
-import { createSlotPart } from "../../lib/slot-part";
+import { recipePartFactory } from "../../lib/slot-part";
 import { webTopBar } from "./web-top-bar.variants";
 
-const part = (name: string, slot: keyof ReturnType<typeof webTopBar>, dataSlot: string) =>
-  createSlotPart({
-    name,
-    tag: "div",
-    dataSlot,
-    className: (className) => webTopBar()[slot]({ className }),
-  });
+const part = recipePartFactory(webTopBar);
 
-export const WebTopBarRoot = part("RaftWebTopBarRoot", "root", "web-top-bar-root");
-export const WebTopBarStart = part("RaftWebTopBarStart", "start", "web-top-bar-start");
-export const WebTopBarCenter = part("RaftWebTopBarCenter", "center", "web-top-bar-center");
-export const WebTopBarEnd = part("RaftWebTopBarEnd", "end", "web-top-bar-end");
+export const WebTopBarRoot = part("WebTopBarRoot", "root");
+export const WebTopBarStart = part("WebTopBarStart", "start");
+export const WebTopBarCenter = part("WebTopBarCenter", "center");
+export const WebTopBarEnd = part("WebTopBarEnd", "end");

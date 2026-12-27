@@ -40,4 +40,26 @@ describe("Banner", () => {
     expect(wrapper.attributes("data-slot")).toBe("banner-action");
     expect(wrapper.classes()).toContain("justify-end");
   });
+
+  it("lets callers override default markers and button attributes", () => {
+    const banner = mount(Banner, {
+      attrs: { role: "presentation", "data-slot": "custom-banner" },
+      slots: { default: "Notice" },
+    });
+    expect(banner.attributes("role")).toBe("presentation");
+    expect(banner.attributes("data-slot")).toBe("custom-banner");
+
+    const action = mount(BannerAction, {
+      attrs: { "data-slot": "custom-action", "data-wrap": "caller" },
+      slots: { default: "Undo" },
+    });
+    expect(action.attributes("data-slot")).toBe("custom-action");
+    expect(action.attributes("data-wrap")).toBe("caller");
+
+    const close = mount(BannerClose, {
+      attrs: { type: "submit", "aria-label": "Custom close" },
+    });
+    expect(close.attributes("type")).toBe("submit");
+    expect(close.attributes("aria-label")).toBe("Custom close");
+  });
 });

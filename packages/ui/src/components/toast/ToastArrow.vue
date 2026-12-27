@@ -12,7 +12,7 @@ const attrs = useAttrs();
 <template>
   <ToastArrow
     v-bind="attrs"
-    data-slot="toast-arrow"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'toast-arrow'"
     :class="toastStyles().arrow({ class: props.class })"
   >
     <svg width="12" height="6" viewBox="0 0 12 6" fill="none">

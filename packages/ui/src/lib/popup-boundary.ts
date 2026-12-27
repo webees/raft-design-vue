@@ -9,7 +9,10 @@ import {
   toValue,
   type InjectionKey,
   type MaybeRefOrGetter,
+  type PropType,
+  type Ref,
 } from "vue";
+import { ownerWindow } from "./owner-window";
 
 /** A collision boundary as a rect in window coordinates, as floating-ui takes it. */
 export type PopupBoundaryRect = {
@@ -26,15 +29,70 @@ function isWebKit() {
   return typeof CSS !== "undefined" && CSS.supports?.("-webkit-backdrop-filter", "none") === true;
 }
 
+/**
+ * Whether WebKit's visual viewport is panned under the page now: the iOS
+ * keyboard is up, or the page is pinch-zoomed. Always `false` elsewhere.
+ *
+ * While it is, `data-anchor-hidden` can't be trusted: floating-ui adds the pan
+ * to a fixed popup's anchor rect but not to the rects of the elements that
+ * clip it, so an anchor at the bottom of a clipped app shell can read as
+ * scrolled out of it.
+ */
+export function isVisualViewportPanned(view: Window | undefined): boolean {
+  const viewport = view?.visualViewport;
+  if (!viewport || (viewport.offsetLeft === 0 && viewport.offsetTop === 0)) return false;
+  return isWebKit();
+}
+
+/**
+ * Follows {@link isVisualViewportPanned}, holding `true` for two frames after
+ * the pan ends so a stale mid-pan measurement doesn't hide a popup whose
+ * anchor is back in view. Returns its cleanup.
+ */
+export function watchVisualViewportPan(
+  view: Window | undefined,
+  onChange: (panned: boolean) => void,
+): () => void {
+  const viewport = view?.visualViewport;
+  if (!view || !viewport || !isWebKit()) return () => {};
+  let held = false;
+  let frame = 0;
+  const update = () => {
+    const panned = isVisualViewportPanned(view);
+    if (!panned && !held) return;
+    held = true;
+    view.cancelAnimationFrame(frame);
+    if (!panned) {
+      frame = view.requestAnimationFrame(() => {
+        frame = view.requestAnimationFrame(() => {
+          held = false;
+          onChange(false);
+        });
+      });
+    }
+    onChange(true);
+  };
+  update();
+  viewport.addEventListener("resize", update);
+  viewport.addEventListener("scroll", update);
+  return () => {
+    held = false;
+    view.cancelAnimationFrame(frame);
+    viewport.removeEventListener("resize", update);
+    viewport.removeEventListener("scroll", update);
+  };
+}
+
 const NOT_NONE = (value: string | undefined) => !!value && value !== "none";
 const WILL_CHANGE = /transform|translate|scale|rotate|perspective|filter/;
 const CONTAIN = /paint|layout|strict|content/;
 
 function offsetParentIsWindow(popup: MaybeElement): boolean {
   if (!popup) return true;
-  if (getComputedStyle(popup).position !== "fixed") return false;
+  const view = ownerWindow(popup);
+  if (view.getComputedStyle(popup).position !== "fixed") return false;
   for (let node = popup.parentElement; node; node = node.parentElement) {
-    const css = getComputedStyle(node);
+    const css = view.getComputedStyle(node);
     if (
       NOT_NONE(css.transform) ||
       NOT_NONE(css.translate) ||
@@ -55,9 +113,9 @@ function offsetParentIsWindow(popup: MaybeElement): boolean {
  * draws it (WebKit's visual viewport offset; twice for a fixed popup whose
  * offset parent is the window).
  */
-export function visualViewportShift(popup?: MaybeElement): { x: number; y: number } {
+export function visualViewportShift(popup?: MaybeElement, view?: Window): { x: number; y: number } {
   if (typeof window === "undefined") return { x: 0, y: 0 };
-  const viewport = window.visualViewport;
+  const viewport = (popup ? ownerWindow(popup) : (view ?? window)).visualViewport;
   if (!viewport || !isWebKit()) return { x: 0, y: 0 };
   if (viewport.offsetLeft === 0 && viewport.offsetTop === 0) return { x: 0, y: 0 };
   const times = offsetParentIsWindow(popup) ? 2 : 1;
@@ -65,6 +123,7 @@ export function visualViewportShift(popup?: MaybeElement): { x: number; y: numbe
 }
 
 export type PopupVirtualAnchor = {
+  readonly contextElement?: Element;
   getBoundingClientRect: () => {
     readonly top: number;
     readonly bottom: number;
@@ -123,6 +182,11 @@ export type PopupSheet = {
   surface: () => MaybeElement;
 };
 
+export type SheetPopupBoundaryProps = {
+  head: Ref<Element | null> | Element | null | (() => Element | null);
+  surface?: Ref<Element | null> | Element | null | (() => Element | null);
+};
+
 const PopupSheetKey: InjectionKey<PopupSheet | undefined> = Symbol("RaftPopupSheet");
 
 export function providePopupSheet(sheet: PopupSheet | undefined) {
@@ -162,7 +226,8 @@ export function sheetPopupBoundary(
     const headBox = head?.getBoundingClientRect();
     const surfaceBox = sheet.surface()?.getBoundingClientRect();
     if (!head || !headBox || !surfaceBox) return null;
-    const viewport = window.visualViewport;
+    const view = ownerWindow(head);
+    const viewport = view.visualViewport;
     const top = headBox.bottom;
     const bottom = viewport
       ? Math.min(surfaceBox.bottom, viewport.offsetTop + viewport.height)
@@ -182,7 +247,7 @@ export function sheetPopupBoundary(
         }
       }
     }
-    return { top: top + visualViewportShift(positioner).y, height: bottom - top };
+    return { top: top + visualViewportShift(positioner, view).y, height: bottom - top };
   };
 
   const read = () => {
@@ -197,6 +262,7 @@ export function sheetPopupBoundary(
 
   const initial = measure();
   if (!initial) return null;
+  const widthView = ownerWindow(sheet.head());
 
   return {
     get x() {
@@ -206,7 +272,8 @@ export function sheetPopupBoundary(
       return read()?.top ?? initial.top;
     },
     get width() {
-      return typeof window === "undefined" ? 0 : window.innerWidth;
+      const currentHead = sheet.head();
+      return currentHead ? ownerWindow(currentHead).innerWidth : widthView.innerWidth;
     },
     get height() {
       return read()?.height ?? initial.height;
@@ -225,19 +292,21 @@ export function useSheetPopupBoundary(
 ) {
   const sheet = usePopupSheet();
   const tick = ref(0);
-  if (typeof window !== "undefined") {
-    const bump = () => tick.value++;
-    onMounted(() => {
-      window.addEventListener("resize", bump);
-      window.visualViewport?.addEventListener("resize", bump);
-      window.visualViewport?.addEventListener("scroll", bump);
-    });
-    onBeforeUnmount(() => {
-      window.removeEventListener("resize", bump);
-      window.visualViewport?.removeEventListener("resize", bump);
-      window.visualViewport?.removeEventListener("scroll", bump);
-    });
-  }
+  let view: ReturnType<typeof ownerWindow> | undefined;
+  let bump = () => {};
+  onMounted(() => {
+    if (!sheet) return;
+    bump = () => tick.value++;
+    view = ownerWindow(toValue(positioner) ?? sheet.head());
+    view.addEventListener("resize", bump);
+    view.visualViewport?.addEventListener("resize", bump);
+    view.visualViewport?.addEventListener("scroll", bump);
+  });
+  onBeforeUnmount(() => {
+    view?.removeEventListener("resize", bump);
+    view?.visualViewport?.removeEventListener("resize", bump);
+    view?.visualViewport?.removeEventListener("scroll", bump);
+  });
   return computed<PopupBoundaryRect | undefined>(() => {
     void tick.value;
     if (!sheet) return undefined;
@@ -254,8 +323,11 @@ export function useSheetPopupBoundary(
 export const SheetPopupBoundary = defineComponent({
   name: "RaftSheetPopupBoundary",
   props: {
-    head: { type: [Object, Function], required: true },
-    surface: { type: [Object, Function], default: undefined },
+    head: {
+      type: [Object, Function] as PropType<SheetPopupBoundaryProps["head"]>,
+      required: true,
+    },
+    surface: { type: [Object, Function] as PropType<SheetPopupBoundaryProps["surface"]> },
   },
   setup(props, { slots }) {
     const head = () => props.head as unknown as MaybeRefOrGetter<Element | null | undefined>;

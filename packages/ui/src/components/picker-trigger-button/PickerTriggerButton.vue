@@ -1,40 +1,95 @@
 <script setup lang="ts">
+import { Primitive } from "reka-ui";
+
+import { useBaseButtonState, type BaseButtonProps } from "../../lib/button-interaction";
 import { cn } from "../../lib/cn";
+import { toElement } from "../../lib/dom";
 import { pickerTriggerButton } from "./picker-trigger-button.variants";
 
 defineOptions({ name: "RaftPickerTriggerButton", inheritAttrs: false });
 
 const props = withDefaults(
-  defineProps<{
-    hasValue?: boolean;
-    invalid?: boolean;
-    disabled?: boolean;
-    type?: "button" | "submit" | "reset";
-    class?: string;
-  }>(),
+  defineProps<
+    BaseButtonProps & {
+      hasValue?: boolean;
+      invalid?: boolean;
+      class?: string;
+    }
+  >(),
   {
     hasValue: false,
     invalid: false,
     disabled: false,
-    type: "button",
+    focusableWhenDisabled: false,
+    nativeButton: undefined,
+    as: undefined,
+    type: undefined,
+    asChild: false,
   },
 );
 
 const attrs = useAttrs();
-const triggerClass = computed(() => cn(pickerTriggerButton(), props.class));
+const slots = useSlots();
+const {
+  onClick,
+  onKeydown,
+  onKeyup,
+  onPointerdown,
+  onMousedown,
+  forwardedAttrs,
+  disabled,
+  nativeDisabled,
+  type: resolvedType,
+  role: resolvedRole,
+  tabindex: resolvedTabindex,
+  ariaDisabled: resolvedAriaDisabled,
+} = useBaseButtonState({
+  props: {
+    nativeButton: props.nativeButton,
+    focusableWhenDisabled: props.focusableWhenDisabled,
+    disabled: props.disabled,
+    type: props.type,
+    as: props.as,
+    asChild: props.asChild,
+  },
+  attrs,
+  slots,
+});
+const rootAttrs = computed(() => ({
+  ...forwardedAttrs.value,
+  type: resolvedType.value,
+  role: resolvedRole.value,
+  disabled: nativeDisabled.value ? true : undefined,
+  tabindex: resolvedTabindex.value,
+  "aria-disabled": resolvedAriaDisabled.value,
+  "data-disabled": disabled.value ? "" : undefined,
+  "data-has-value": props.hasValue ? "" : attrs["data-has-value"],
+  "data-invalid": props.invalid ? "" : attrs["data-invalid"],
+  "data-slot": (attrs["data-slot"] as string | undefined) ?? "picker-trigger-button",
+}));
+const triggerClass = computed(() =>
+  cn(pickerTriggerButton(), props.class, attrs.class as string | undefined),
+);
+const buttonEl = ref<HTMLElement | null>(null);
+const setButtonEl = (value: unknown) => {
+  buttonEl.value = toElement(value);
+};
+defineExpose({ el: buttonEl });
 </script>
 
 <template>
-  <button
-    v-bind="{ ...attrs, class: undefined }"
-    :type="type"
-    :disabled="disabled"
-    :data-slot="(attrs['data-slot'] as string) ?? 'picker-trigger-button'"
-    :data-has-value="hasValue ? '' : undefined"
-    :data-invalid="invalid ? '' : undefined"
-    :data-disabled="disabled ? '' : undefined"
+  <Primitive
+    :ref="setButtonEl"
+    :as="props.as ?? 'button'"
+    :as-child="props.asChild"
+    v-bind="rootAttrs"
     :class="triggerClass"
+    @click="onClick"
+    @keydown="onKeydown"
+    @keyup="onKeyup"
+    @pointerdown="onPointerdown"
+    @mousedown="onMousedown"
   >
     <slot />
-  </button>
+  </Primitive>
 </template>

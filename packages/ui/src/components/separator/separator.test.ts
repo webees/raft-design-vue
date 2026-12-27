@@ -16,7 +16,14 @@ describe("Separator", () => {
   });
 
   it("renders a labeled separator", () => {
-    const wrapper = mount(Separator, { slots: { default: "or" } });
+    const wrapper = mount(Separator, {
+      props: { as: "section" },
+      attrs: { "data-slot": "custom-separator", class: ["caller-class"] },
+      slots: { default: "or" },
+    });
+    expect(wrapper.element.tagName).toBe("SECTION");
+    expect(wrapper.attributes("data-slot")).toBe("custom-separator");
     expect(wrapper.find("[data-slot=separator-content]").text()).toBe("or");
+    expect(wrapper.classes()).toContain("caller-class");
   });
 });

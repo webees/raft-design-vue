@@ -1,4 +1,4 @@
-import { cp, mkdir, readdir } from "node:fs/promises";
+import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
@@ -23,6 +23,13 @@ import {
   type UpstreamLock,
 } from "./shared";
 import { rewriteDesignLinks } from "./docs-links";
+import {
+  pruneStaleSyncedFiles,
+  SNAPSHOT_MARKER,
+  snapshotReady,
+  SYNC_IN_PROGRESS,
+} from "./sync-integrity";
+import { withNoticeCommit } from "./upstream-notice";
 
 const args = parseArgs(process.argv.slice(2));
 const locked = args.locked === true;
@@ -38,7 +45,7 @@ const archive = join(WORK_DIR, `${commit}.tar.gz`);
 
 await mkdir(WORK_DIR, { recursive: true });
 
-if (!existsSync(join(sourceDir, "packages/ui/src/tokens.json"))) {
+if (!snapshotReady(sourceDir, commit)) {
   console.log(`Fetching ${UPSTREAM_REPO}@${commit.slice(0, 12)}…`);
   const response = await fetch(`https://codeload.github.com/${UPSTREAM_REPO}/tar.gz/${commit}`, {
     headers: { "User-Agent": "webees-raft-design-vue-sync" },
@@ -47,18 +54,27 @@ if (!existsSync(join(sourceDir, "packages/ui/src/tokens.json"))) {
     throw new Error(`Download failed: HTTP ${response.status}`);
   }
   await Bun.write(archive, response);
+  await rm(sourceDir, { recursive: true, force: true });
   await mkdir(sourceDir, { recursive: true });
   const tar = Bun.spawnSync(["tar", "-xzf", archive, "-C", sourceDir, "--strip-components=1"], {
     stdout: "inherit",
     stderr: "inherit",
   });
   if (tar.exitCode !== 0) throw new Error("Failed to extract upstream archive");
+  if (!existsSync(join(sourceDir, "packages/ui/src/tokens.json"))) {
+    throw new Error("Upstream archive does not contain packages/ui/src/tokens.json");
+  }
+  await Bun.write(join(sourceDir, SNAPSHOT_MARKER), `${commit}\n`);
 }
 
 if (args.snapshot === true) {
   console.log(`Snapshot ready: ${rel(sourceDir)}`);
   process.exit(0);
 }
+
+const previousLock = existsSync(LOCK_PATH) ? readJson<UpstreamLock>(LOCK_PATH) : undefined;
+const inProgressMarker = join(TOOLING_DIR, SYNC_IN_PROGRESS);
+await Bun.write(inProgressMarker, `${commit}\n`);
 
 const synced = new Map<string, string>();
 
@@ -67,6 +83,23 @@ async function copyFile(from: string, to: string): Promise<void> {
   await mkdir(dirname(to), { recursive: true });
   await cp(from, to);
   synced.set(rel(to), sha256(await Bun.file(to).bytes()));
+}
+
+async function patchBunCommands(file: string): Promise<void> {
+  if (!existsSync(file)) return;
+  const before = await Bun.file(file).text();
+  const legacyVp = ["vp", "run @botiverse/raft-ui#build:tokens"].join(" ");
+  const legacyNodeScript = ["node", "scripts/build-tokens.mjs"].join(" ");
+  const legacyNodeModules = ["node", "node_modules/@botiverse/raft-ui/"].join(" ");
+  const after = before
+    .replaceAll(legacyVp, "bun run build:tokens")
+    .replaceAll(legacyNodeScript, "bun scripts/vendor-build-tokens.mjs")
+    .replaceAll(legacyNodeModules, "bun node_modules/@botiverse/raft-ui/")
+    .replace(/^#!\/usr\/bin\/env node/m, "#!/usr/bin/env bun");
+  if (after !== before) {
+    await Bun.write(file, after);
+    synced.set(rel(file), sha256(after));
+  }
 }
 
 // Design documentation and fonts. Brand artwork is deliberately excluded.
@@ -80,6 +113,7 @@ for (const file of walk(
 
 // Canonical token and theme inputs.
 await copyFile(join(sourceDir, "packages/ui/src/tokens.json"), join(SPEC_DIR, "tokens.json"));
+await patchBunCommands(join(SPEC_DIR, "tokens.json"));
 await copyFile(join(sourceDir, "packages/ui/src/themes.json"), join(SPEC_DIR, "themes.json"));
 
 // Upstream generator is kept next to its expected paths so its output is
@@ -88,6 +122,7 @@ await copyFile(
   join(sourceDir, "packages/ui/scripts/build-tokens.mjs"),
   join(SPEC_DIR, "../scripts/vendor-build-tokens.mjs"),
 );
+await patchBunCommands(join(SPEC_DIR, "../scripts/vendor-build-tokens.mjs"));
 
 // Fonts CSS and files.
 for (const file of walk(join(sourceDir, "packages/ui/src/fonts"))) {
@@ -135,8 +170,11 @@ if (existsSync(notice)) {
   synced.set(rel(notice), sha256(text));
 }
 
-const links = rewriteDesignLinks();
+const links = rewriteDesignLinks({ commit });
 if (links.broken > 0) throw new Error(`Upstream docs have ${links.broken} broken link(s)`);
+const packageNoticePath = join(ROOT, "packages/ui/NOTICE.md");
+const packageNotice = await Bun.file(packageNoticePath).text();
+await Bun.write(packageNoticePath, withNoticeCommit(packageNotice, commit));
 for (const path of synced.keys()) {
   if (path.startsWith("design/"))
     synced.set(path, sha256(await Bun.file(join(ROOT, path)).bytes()));
@@ -149,6 +187,7 @@ const lock: UpstreamLock = {
   syncedAt: new Date().toISOString(),
   files: Object.fromEntries([...synced.entries()].sort(([a], [b]) => a.localeCompare(b))),
 };
+pruneStaleSyncedFiles(ROOT, previousLock?.files ?? {}, lock.files);
 await writeJson(LOCK_PATH, lock);
 
 const previousManifest = existsSync(MANIFEST_PATH)
@@ -191,6 +230,7 @@ const manifest: ComponentManifest = {
   components,
 };
 await writeJson(MANIFEST_PATH, manifest);
+await rm(inProgressMarker, { force: true });
 
 const added = names.filter((name) => !previousManifest?.components[name]);
 const ported = Object.values(components).filter((entry) => entry.status === "ported").length;

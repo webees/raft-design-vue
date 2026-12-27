@@ -12,7 +12,7 @@ const iconClass = computed(() => select().icon({ className: attrs.class as strin
   <SelectIcon
     v-bind="{ ...attrs, class: undefined }"
     :class="iconClass"
-    data-slot="select-icon"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'select-icon'"
     data-picker-trigger-indicator=""
   >
     <slot>

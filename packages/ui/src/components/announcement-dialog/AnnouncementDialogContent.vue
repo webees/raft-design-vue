@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { DialogContent } from "../dialog";
+import { isElement } from "../../lib/owner-window";
+import type { FocusTarget } from "../../lib/focus-target";
 import { announcement } from "./announcement-dialog.variants";
 
 defineOptions({ name: "RaftAnnouncementDialogContent", inheritAttrs: false });
@@ -11,6 +13,8 @@ const props = withDefaults(
     onEscapeKeyDown?: (event: KeyboardEvent) => void;
     onPointerDownOutside?: (event: Event) => void;
     onInteractOutside?: (event: Event) => void;
+    initialFocus?: FocusTarget;
+    finalFocus?: FocusTarget;
     size?: "sm" | "md" | "lg" | "wide";
     placement?: "center" | "top";
     bar?: boolean;
@@ -29,6 +33,8 @@ const props = withDefaults(
     overlay: true,
     portal: true,
     forceMount: false,
+    initialFocus: undefined,
+    finalFocus: undefined,
   },
 );
 
@@ -36,8 +42,11 @@ const attrs = useAttrs();
 const contentClass = computed(() => announcement().content({ className: attrs.class as string }));
 
 function focusAction(event: Event) {
-  if (props.onOpenAutoFocus) return props.onOpenAutoFocus(event);
-  const action = document.querySelector<HTMLElement>("[data-announcement-action]:not(:disabled)");
+  props.onOpenAutoFocus?.(event);
+  if (event.defaultPrevented || props.initialFocus !== undefined) return;
+  const action = isElement(event.target)
+    ? event.target.querySelector<HTMLElement>("[data-announcement-action]:not(:disabled)")
+    : null;
   if (!action) return;
   event.preventDefault();
   action.focus();
@@ -55,6 +64,8 @@ function focusAction(event: Event) {
     :overlay="overlay"
     :portal="portal"
     :force-mount="forceMount"
+    :initial-focus="initialFocus"
+    :final-focus="finalFocus"
     :class="contentClass"
     :on-open-auto-focus="focusAction"
     :on-close-auto-focus="onCloseAutoFocus"

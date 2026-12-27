@@ -20,8 +20,13 @@ You can expect an initial acknowledgement within 72 hours. We will coordinate a
 fix and disclosure date with you. Please allow a reasonable remediation window
 before publishing details.
 
+Sensitive Code of Conduct reports may use the same private channel; begin the
+report with “Code of Conduct”. Do not include incident details in a public
+issue.
+
 ## Scope
 
 This repository is a Vue port of a design system. Vulnerabilities in upstream
 Raft code should be reported to the upstream project as well. Dependency
-vulnerabilities are handled through Dependabot and `bun audit`.
+vulnerabilities are handled through Dependabot and
+`bun audit --audit-level=high` in CI.

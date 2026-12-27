@@ -17,7 +17,8 @@ instead of inventing a new visual language.
 
 - **Runtime**: Vue 3.5, TypeScript, Reka UI primitives
 - **Styling**: Tailwind CSS v4, tailwind-variants, tailwind-merge
-- **Build**: Bun workspaces, Rslib (Rsbuild library mode), Vue SFC auto-import
+- **Build**: Bun workspaces, Rslib (Rsbuild library mode), Vue API auto-import
+  (component auto-import is reserved for docs)
 - **Docs**: Rsbuild + Vue, upstream Markdown rendered at build time
 - **Quality**: Biome, Vitest, Vue Test Utils, Changesets, GitHub Actions
 
@@ -25,12 +26,18 @@ instead of inventing a new visual language.
 
 ```bash
 bun install
+bunx playwright install chromium # add --with-deps on a minimal Linux runner
+bun run fetch:upstream # snapshot locked upstream fixtures and visual goldens
 bun run dev          # docs at http://localhost:3000
 bun run build        # tokens + library + docs
-bun run verify       # parity + docs + lint + types + tests + build
+bun run verify       # parity + visual + docs + lint + types + browser tests + build
 ```
 
-Requirements: Bun >= 1.4, Node >= 22.
+Requirements for local development, CI verification and library builds:
+Bun >= 1.4.4. Node.js is not required there; the release workflow uses Node 22
+for npm publication and provenance. Consumers need Vue 3.5+ and a bundler that
+understands ESM. Browser support and accessibility expectations are documented
+in [Getting started](./docs/en/getting-started.md).
 
 ## Packages
 
@@ -44,6 +51,8 @@ Requirements: Bun >= 1.4, Node >= 22.
 
 ```bash
 bun add @webees/raft-design-vue
+# or: npm install @webees/raft-design-vue
+# or: pnpm add @webees/raft-design-vue
 ```
 
 ```ts
@@ -83,10 +92,10 @@ the intentional differences list.
 
 ## Status
 
-Pre-release. `check:parity` reports **102 / 102** upstream component
-directories ported, **960 / 960** public types exported, and zero missing
-recipe slots or class tokens. Coverage, baseline numbers and the audit method
-are in [`docs/en/parity.md`](./docs/en/parity.md).
+Pre-release. `check:parity` reports **118 / 118** upstream component
+directories ported (0 planned), **1142 / 1142** public types
+exported, and zero missing recipe slots or class tokens. The audit method and
+re-measurement commands are in [`docs/en/parity.md`](./docs/en/parity.md).
 
 ## Documentation
 
@@ -96,11 +105,15 @@ are in [`docs/en/parity.md`](./docs/en/parity.md).
 | [Architecture](./docs/en/architecture.md)               | [架构](./docs/zh/architecture.md)                       |
 | [Upstream sync](./docs/en/upstream-sync.md)             | [上游同步](./docs/zh/upstream-sync.md)                  |
 | [Parity baseline](./docs/en/parity.md)                  | [对齐基线](./docs/zh/parity.md)                         |
+| [Performance](./docs/en/performance.md)                    | [性能基线](./docs/zh/performance.md)                    |
 | [Contributing](./CONTRIBUTING.md)                       | [贡献指南](./docs/zh/contributing.md)                   |
+| [Code of Conduct](./CODE_OF_CONDUCT.md)                 | [行为准则](./docs/zh/code-of-conduct.md)                |
 | [Security](./SECURITY.md)                               | [安全策略](./docs/zh/security.md)                       |
 | [Raft CSS analysis](./docs/en/upstream-css-analysis.md) | [Raft CSS 分析](./docs/zh/upstream-css-analysis.md)     |
 
 ## License and attribution
 
-MIT. Upstream Raft Design System is MIT licensed, copyright Botiverse. Brand
-artwork, logos and Agent sprites are excluded. See [`NOTICE.md`](./NOTICE.md).
+MIT. Upstream Raft Design System is MIT licensed, copyright Botiverse. Upstream
+brand artwork, logos, Agent sprites and Otter illustrations are excluded.
+Compatibility-named components use original neutral artwork authored for this
+port. See [`NOTICE.md`](./NOTICE.md).

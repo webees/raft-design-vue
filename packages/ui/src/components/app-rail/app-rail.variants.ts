@@ -3,9 +3,9 @@ import { tv } from "../../lib/tv";
 export const appRail = tv({
   slots: {
     root: [
-      "flex size-full flex-col items-center select-none",
+      "flex size-full flex-col items-center",
       "w-(--rail-width) border-r border-line-seam",
-      "bg-layer-frame text-foreground-on-frame",
+      "bg-layer-frame text-foreground-on-frame select-none",
       "[@media(max-height:600px)]:w-(--rail-width-short)",
     ],
     header: [
@@ -36,6 +36,7 @@ export const appRail = tv({
       "data-[selected=true]:border-line-frame-active data-[selected=true]:bg-layer-frame-active",
       "data-[selected=true]:ring-[1.5px] data-[selected=true]:ring-sticker-edge",
       "data-[selected=true]:text-foreground-on-frame-active",
+      "not-data-[selected=true]:open-popup:bg-fill-frame-medium",
       "focus-visible:shadow-focus",
       "[@media(max-height:600px)]:size-(--rail-item-short)",
     ],
@@ -44,8 +45,8 @@ export const appRail = tv({
     itemBadge: [
       "absolute -right-1 -top-1 inline-flex items-center justify-center",
       "h-4 min-w-4 rounded-sticker px-1",
-      "bg-attention-400 text-sticker-ink inset-ring-[1.5px] inset-ring-sticker-ink ring-[1.5px] ring-sticker-edge",
-      "font-mono text-[10px] font-bold leading-4 tabular-nums",
+      "select-none bg-attention-400 text-sticker-ink inset-ring inset-ring-sticker-ink ring ring-sticker-edge",
+      "font-mono text-[10px]/4 font-bold tabular-nums",
     ],
     itemIndicator: ["pointer-events-none absolute", "-top-1 -right-1"],
   },

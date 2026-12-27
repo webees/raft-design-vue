@@ -1,4 +1,4 @@
-import { computed, ref, type CSSProperties } from "vue";
+import { computed, onBeforeUnmount, ref, toValue, watch, type CSSProperties } from "vue";
 
 import { cn } from "../../lib/cn";
 import { toElement } from "../../lib/dom";
@@ -31,26 +31,25 @@ function rootStyle(
  * the state; you render the elements.
  */
 export function useScrollAreaContainer(options: ScrollAreaContainerOptions = {}) {
-  const {
-    actionsRef,
-    fade = false,
-    guttersPosition = "sticky",
-    hideDelay = 600,
-    onEdgeChange,
-    orientation = "vertical",
-    overscroll = "none",
-    railInset,
-    size = "medium",
-    trigger = "hover",
-  } = options;
+  const fade = computed(() => toValue(options.fade) ?? false);
+  const guttersPosition = computed(() => toValue(options.guttersPosition) ?? "sticky");
+  const hideDelay = computed(() => toValue(options.hideDelay) ?? 600);
+  const orientation = computed(() => toValue(options.orientation) ?? "vertical");
+  const overscroll = computed(() => toValue(options.overscroll) ?? "none");
+  const railInset = computed(() => toValue(options.railInset) ?? null);
+  const size = computed(() => toValue(options.size) ?? "medium");
+  const trigger = computed(() => toValue(options.trigger) ?? "hover");
+  const effectiveDelay = computed(() => effectiveHideDelay(trigger.value, hideDelay.value));
 
-  const sticky = guttersPosition === "sticky";
   const containerRef = options.containerRef ?? ref<HTMLElement | null>(null);
   const frameRef = options.frameRef ?? ref<HTMLElement | null>(null);
   const guttersRef = options.guttersRef ?? ref<HTMLElement | null>(null);
   const contentRef = options.contentRef ?? ref<HTMLElement | null>(null);
   const fadeRef = options.fadeRef ?? ref<HTMLElement | null>(null);
   const timelines = `${timelineIds++}`;
+  const rootRef = computed(() =>
+    guttersPosition.value === "sticky" ? containerRef.value : frameRef.value,
+  );
 
   const bars = useScrollbars({
     containerRef,
@@ -58,40 +57,38 @@ export function useScrollAreaContainer(options: ScrollAreaContainerOptions = {})
     fadeRef,
     guttersPosition,
     guttersRef,
-    hideDelay: effectiveHideDelay(trigger, hideDelay),
-    onEdgeChange,
+    hideDelay: effectiveDelay,
+    onEdgeChange: (edges) => options.onEdgeChange?.(edges),
     orientation,
-    rootRef: sticky ? containerRef : frameRef,
+    rootRef,
     trigger,
+    fade,
   });
-
-  const insetTop = railInset?.top;
-  const insetBottom = railInset?.bottom;
-  const insetLeft = railInset?.left;
-  const insetRight = railInset?.right;
 
   const blockStyle = computed(() =>
     rootStyle(timelines, {
-      bottom: insetBottom,
-      left: insetLeft,
-      right: insetRight,
-      top: insetTop,
+      bottom: railInset.value?.bottom,
+      left: railInset.value?.left,
+      right: railInset.value?.right,
+      top: railInset.value?.top,
     }),
   );
 
   const blockClassName = computed(() =>
     scrollAreaClassNames({
-      fade,
-      guttersPosition,
-      orientation,
-      overscroll,
+      fade: fade.value,
+      guttersPosition: guttersPosition.value,
+      orientation: orientation.value,
+      overscroll: overscroll.value,
       rails: bars.rails,
-      size,
-      trigger,
+      size: size.value,
+      trigger: trigger.value,
     }),
   );
 
-  const scroller = computed(() => cn(sticky ? blockClassName.value : scrollAreaContainerClassName));
+  const scroller = computed(() =>
+    cn(guttersPosition.value === "sticky" ? blockClassName.value : scrollAreaContainerClassName),
+  );
 
   const binding = {
     containerRef,
@@ -108,12 +105,23 @@ export function useScrollAreaContainer(options: ScrollAreaContainerOptions = {})
 
   const scrollTo = (element: Element, scrollOptions?: ScrollAreaScrollToElementOptions) => {
     const container = containerRef.value;
-    if (container) scrollToElement(container, element, orientation, scrollOptions);
+    if (container) scrollToElement(container, element, orientation.value, scrollOptions);
   };
 
   const measure = () => bars.measure(true);
+  const actions = { measure, scrollToElement: scrollTo };
 
-  if (actionsRef) actionsRef.value = { measure, scrollToElement: scrollTo };
+  watch(
+    () => options.actionsRef,
+    (next, previous) => {
+      if (previous && previous.value === actions) previous.value = null;
+      if (next) next.value = actions;
+    },
+    { immediate: true },
+  );
+  onBeforeUnmount(() => {
+    if (options.actionsRef?.value === actions) options.actionsRef.value = null;
+  });
 
   return {
     binding,

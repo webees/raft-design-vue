@@ -19,7 +19,7 @@ export const alertDialog = tv({
     body: [
       "min-w-0",
       "px-(--surface-inset) pt-1.5 pb-(--surface-inset) first:pt-(--surface-inset)",
-      "font-sans text-subhead text-foreground-muted",
+      "font-sans text-subhead text-foreground",
     ],
     footer: [
       "flex min-w-0 items-center justify-end",

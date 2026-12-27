@@ -54,7 +54,6 @@ const indicator = tv({
 });
 
 const android = computed(() => props.pull.platform === "android");
-const previous = ref(props.pull.state);
 const heldDistance = ref(props.pull.distance);
 const exitKind = ref<"cancel" | "finish" | "gone">("cancel");
 const exitDistance = ref(0);
@@ -73,7 +72,12 @@ watch(
       exitKind.value = "cancel";
       exitDistance.value = 0;
     }
-    previous.value = state;
+  },
+);
+watch(
+  () => props.pull.distance,
+  (distance) => {
+    if (props.pull.state === "refreshing") heldDistance.value = distance;
   },
 );
 
@@ -96,13 +100,13 @@ const displayState = computed(() =>
 
 <template>
   <div
-    v-bind="attrs"
     data-slot="pull-to-refresh-indicator"
     :data-state="pull.state"
     :data-platform="pull.platform"
     :data-pull-step="!android && pull.state === 'pulling' ? pullStep(pull.progress) : undefined"
     :class="rootClass"
     :style="styleVars"
+    v-bind="attrs"
   >
     <div
       data-slot="pull-to-refresh-surface"
@@ -128,6 +132,8 @@ const displayState = computed(() =>
       <Spinner
         v-else
         aria-hidden="true"
+        role="presentation"
+        label=""
         :class="indicator({ platform: pull.platform }).spinner()"
       />
     </div>

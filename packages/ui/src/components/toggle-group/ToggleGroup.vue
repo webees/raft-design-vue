@@ -17,11 +17,11 @@ const rootClass = computed(() => toggleGroup().root({ className: attrs.class as 
 
 <template>
   <ToggleGroupRoot
-    v-bind="{ ...attrs, class: undefined }"
     :orientation="orientation"
     data-slot="toggle-group"
     :data-orientation="orientation"
     :class="rootClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </ToggleGroupRoot>

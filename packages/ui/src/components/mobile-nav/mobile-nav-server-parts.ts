@@ -25,6 +25,8 @@ export const MobileNavServerPopoverRowDescription = part(
   "rowDescription",
   "span",
 );
+/** @alias MobileNavServerPopoverRowDescription */
+export const MobileNavServerPopoverRowSubtitle = MobileNavServerPopoverRowDescription;
 export const MobileNavServerPopoverDestination = part(
   "MobileNavServerPopoverDestination",
   "destination",

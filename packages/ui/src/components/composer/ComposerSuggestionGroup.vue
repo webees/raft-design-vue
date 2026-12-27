@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cn } from "../../lib/cn";
 import { composerSuggestionList } from "./composer-suggestion.recipe";
 
 defineOptions({ name: "RaftComposerSuggestionGroup", inheritAttrs: false });
@@ -17,7 +16,7 @@ const classes = computed(() =>
 </script>
 
 <template>
-  <div v-bind="attrs" :class="classes" data-slot="composer-suggestion-group">
+  <div data-slot="composer-suggestion-group" v-bind="attrs" :class="classes">
     <slot />
   </div>
 </template>

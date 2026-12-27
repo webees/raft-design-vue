@@ -18,7 +18,7 @@ export const MessageListEndFade = createSlotComponent({
   tag: "div",
   dataSlot: "message-list-end-fade",
   asChild: true,
-  staticAttrs: { "aria-hidden": "true" },
+  rootProps: () => ({ "aria-hidden": "true" }),
   classes: (className) => messageList().endFade({ className }),
 });
 
@@ -52,21 +52,6 @@ export const MessageListJumpPillGroup = createSlotComponent({
   dataSlot: "message-list-jump-pill-group",
   asChild: true,
   classes: (className) => messageListJump().group({ className }),
-});
-
-const pillStyles = buttonVariants({ variant: "outline", size: "md" });
-
-export const MessageListJumpPill = createSlotComponent({
-  name: "RaftMessageListJumpPill",
-  tag: "button",
-  dataSlot: "message-list-jump-pill",
-  asChild: true,
-  defaultType: "button",
-  classes: (className) => pillStyles.root({ className }),
-  content: {
-    dataSlot: "message-list-jump-pill-content",
-    classes: () => pillStyles.content(),
-  },
 });
 
 const dismissStyles = buttonVariants({ variant: "outline", size: "icon-md" });

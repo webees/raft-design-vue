@@ -72,7 +72,7 @@ export const banner = tv({
       size: "sm",
       class: {
         root: [
-          "[--banner-button:--spacing(8)] md:pointer-fine:[--banner-button:var(--control-height)]",
+          "[--banner-button:var(--control-height-small)]",
           "has-[>[data-slot=banner-action],>[data-banner-close]]:py-[calc((var(--banner-button)-1lh)/2+(--spacing(1)))]",
         ],
       },

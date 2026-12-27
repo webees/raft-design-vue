@@ -38,7 +38,7 @@ export function createRekaRadioGroup(options: {
             class: options.classes(attrs.class as string | undefined),
             "onUpdate:modelValue": onUpdate,
           }),
-          slots.default?.(),
+          { default: () => slots.default?.() },
         );
     },
   });

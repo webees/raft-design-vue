@@ -12,7 +12,7 @@ const imageClass = computed(() => avatarVariants().image({ className: attrs.clas
   <AvatarImage
     v-bind="{ ...attrs, class: undefined }"
     :src="src"
-    data-slot="avatar-image"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'avatar-image'"
     :class="imageClass"
   />
 </template>

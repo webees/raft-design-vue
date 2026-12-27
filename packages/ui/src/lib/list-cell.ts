@@ -13,7 +13,7 @@ export const listCell = [
 export const listCellStates = [
   "not-data-active:not-data-selected:not-data-disabled:not-disabled:not-aria-disabled:hover:before:bg-fill-cell-hover",
   "not-data-active:not-data-selected:not-data-disabled:not-disabled:not-aria-disabled:active:before:bg-fill-cell-press",
-  "active:before:transition-none",
+  "not-data-active:not-data-selected:not-data-disabled:not-disabled:not-aria-disabled:not-data-popup-open:not-has-data-popup-open:data-pressing:before:bg-fill-cell-press",
   "not-data-active:not-data-selected:data-popup-open:before:bg-fill-cell-hover",
   "not-data-active:not-data-selected:has-data-popup-open:before:bg-fill-cell-hover",
 ];

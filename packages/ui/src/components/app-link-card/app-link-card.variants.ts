@@ -10,6 +10,6 @@ export const appLinkCard = tv({
       "not-forced-colors:inset-ring-(--badge-ring)",
     ],
     placeholderLine: ["flex h-lh items-center"],
-    placeholderButton: ["h-8 md:pointer-fine:h-control w-28 rounded-control"],
+    placeholderButton: ["h-control-small w-28 rounded-control"],
   },
 });

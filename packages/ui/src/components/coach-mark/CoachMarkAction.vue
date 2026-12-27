@@ -12,7 +12,11 @@ const actionAttrs = computed(() => omitAttrs(attrs, "class"));
 </script>
 
 <template>
-  <div v-bind="actionAttrs" data-slot="coach-mark-action" :class="classes">
+  <div
+    v-bind="actionAttrs"
+    :data-slot="(attrs['data-slot'] as string) ?? 'coach-mark-action'"
+    :class="classes"
+  >
     <slot />
   </div>
 </template>

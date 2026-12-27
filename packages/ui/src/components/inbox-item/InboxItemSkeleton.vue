@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { Component } from "vue";
+import { omitAttrs } from "../../lib/attrs";
 import Skeleton from "../skeleton/Skeleton.vue";
 import InboxItem from "./InboxItem.vue";
 import { InboxItemLine } from "./parts";
@@ -30,6 +32,8 @@ const props = withDefaults(
      * column, the time at the end of the heading.
      */
     line?: boolean;
+    as?: string | Component;
+    asChild?: boolean;
   }>(),
   { density: undefined, leading: false, context: false, line: false },
 );
@@ -38,6 +42,12 @@ const attrs = useAttrs();
 const slots = computed(() => inboxItemSkeleton());
 const fullWidth = computed(() => props.line && props.density === "compact");
 const rowClass = computed(() => slots.value.row({ className: attrs.class as string | undefined }));
+const rowAttrs = computed(() => ({
+  "aria-hidden": "true",
+  "data-skeleton": "",
+  disabled: true,
+  ...omitAttrs(attrs, "class"),
+}));
 const leadingClass = computed(() => slots.value.leading());
 const lineClass = computed(() => slots.value.line());
 const titleClass = computed(() => slots.value.title());
@@ -51,11 +61,10 @@ const timestampBarClass = computed(() =>
 
 <template>
   <InboxItem
-    v-bind="{ ...attrs, class: undefined }"
-    aria-hidden="true"
-    data-skeleton=""
+    v-bind="rowAttrs"
+    :as="props.as ?? 'div'"
+    :as-child="Boolean(props.asChild)"
     :density="density"
-    disabled
     :class="rowClass"
   >
     <InboxItemLeading v-if="leading">

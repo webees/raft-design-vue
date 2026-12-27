@@ -1,5 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import { TooltipProvider } from "reka-ui";
 
 import MessageItem from "./MessageItem.vue";
 import {
@@ -10,9 +11,11 @@ import {
 import {
   MessageItemBody,
   MessageItemSenderButton,
+  MessageItemToolbarButton,
   MessageItemTrailing,
 } from "./message-item-parts";
-import { MessageReactionChip } from "./message-reaction-parts";
+import { provideInsideTooltipTrigger } from "../tooltip/tooltip-context";
+import { MessageReactionChip, MessageReactionCount } from "./message-reaction-parts";
 
 describe("MessageItem", () => {
   it("renders the root slot contract", () => {
@@ -50,6 +53,15 @@ describe("MessageItem", () => {
     expect(button.attributes("type")).toBe("button");
     expect(wrapper.attributes("aria-labelledby")).toBe("sender-button");
     expect(wrapper.attributes("role")).toBe("article");
+  });
+
+  it("allows sender button type and surface overrides", () => {
+    const button = mount(MessageItemSenderButton, {
+      attrs: { type: "submit", "data-slot": "custom-sender" },
+      slots: { default: () => "Ada" },
+    });
+    expect(button.attributes("type")).toBe("submit");
+    expect(button.attributes("data-slot")).toBe("custom-sender");
   });
 
   it("marks the last text line for the trailing slot", async () => {
@@ -90,6 +102,73 @@ describe("MessageItem", () => {
   });
 });
 
+describe("MessageItemToolbarButton", () => {
+  it("passes through type, state and data-slot overrides", () => {
+    const wrapper = mount(MessageItemToolbarButton, {
+      props: { active: true, class: "caller-button" },
+      attrs: {
+        type: "submit",
+        "data-active": "custom",
+        "data-slot": "custom-toolbar",
+      },
+      slots: { default: () => "Pin" },
+    });
+    expect(wrapper.attributes("type")).toBe("submit");
+    expect(wrapper.attributes("data-active")).toBe("custom");
+    expect(wrapper.attributes("data-slot")).toBe("custom-toolbar");
+    expect(wrapper.classes()).toContain("caller-button");
+  });
+
+  it("omits the tooltip for missing, false and empty labels", () => {
+    const cases = [{}, { tooltip: false }, { tooltip: "" }, { tooltip: [] }, { tooltip: null }];
+    for (const props of cases) {
+      const wrapper = mount(MessageItemToolbarButton, {
+        props,
+        slots: { default: () => "Action" },
+      });
+      expect(wrapper.attributes("data-slot")).toBe("message-item-toolbar-button");
+      expect(wrapper.attributes("data-active")).toBeUndefined();
+      expect(wrapper.attributes("type")).toBe("button");
+      wrapper.unmount();
+    }
+  });
+
+  it("wraps labelled buttons in a tooltip and skips nested triggers", () => {
+    const labelled = mount(
+      {
+        components: { TooltipProvider, MessageItemToolbarButton },
+        template: `
+          <TooltipProvider>
+            <MessageItemToolbarButton
+              aria-label="Fallback"
+              data-popup-open="yes"
+              tooltip="Copy message"
+              :shortcut="'⌘C'"
+            >
+              Copy
+            </MessageItemToolbarButton>
+          </TooltipProvider>
+        `,
+      },
+      { attachTo: document.body },
+    );
+    const trigger = labelled.get("[data-slot=message-item-toolbar-button]");
+    expect(trigger.attributes("data-popup-open")).toBe("yes");
+    expect(trigger.text()).toBe("Copy");
+    labelled.unmount();
+
+    const Nested = defineComponent({
+      setup() {
+        provideInsideTooltipTrigger();
+        return () => h(MessageItemToolbarButton, { tooltip: "Copy" }, { default: () => "Copy" });
+      },
+    });
+    const nested = mount(Nested);
+    expect(nested.attributes("data-slot")).toBe("message-item-toolbar-button");
+    nested.unmount();
+  });
+});
+
 describe("MessageItem footer parts", () => {
   it("renders the badge with the soft muted badge recipe", () => {
     const wrapper = mount(MessageItemBadge, {
@@ -100,6 +179,20 @@ describe("MessageItem footer parts", () => {
     expect(wrapper.classes()).toContain("text-foreground");
   });
 
+  it("allows badge appearance, variant and slot overrides", () => {
+    const wrapper = mount(MessageItemBadge, {
+      attrs: {
+        appearance: "outline",
+        variant: "danger",
+        "data-slot": "custom-badge",
+      },
+      slots: { default: () => "Failed" },
+    });
+    expect(wrapper.attributes("data-appearance")).toBe("outline");
+    expect(wrapper.attributes("data-variant")).toBe("danger");
+    expect(wrapper.attributes("data-slot")).toBe("custom-badge");
+  });
+
   it("keeps the badge separator out of the accessibility tree", () => {
     const wrapper = mount(MessageItemBadgeSeparator);
     expect(wrapper.attributes("aria-hidden")).toBe("true");
@@ -108,14 +201,39 @@ describe("MessageItem footer parts", () => {
   it("switches the saved indicator to the icon-only recipe", () => {
     const wrapper = mount(MessageItemSavedIndicator, {
       props: { iconOnly: true },
+      attrs: { "data-slot": "custom-saved" },
       slots: { default: () => "Saved" },
     });
     expect(wrapper.classes()).toContain("size-8");
     expect(wrapper.classes()).toContain("justify-center");
+    expect(wrapper.attributes("data-icon-only")).toBe("");
+    expect(wrapper.attributes("data-slot")).toBe("custom-saved");
   });
 });
 
 describe("MessageReactionChip", () => {
+  it("unregisters the reduced-motion listener when the count unmounts", () => {
+    const listeners = new Set<EventListenerOrEventListenerObject>();
+    const query = {
+      matches: false,
+      media: "",
+      addEventListener: (_event: string, listener: EventListenerOrEventListenerObject) =>
+        listeners.add(listener),
+      removeEventListener: (_event: string, listener: EventListenerOrEventListenerObject) =>
+        listeners.delete(listener),
+    } as unknown as MediaQueryList;
+    const original = window.matchMedia;
+    window.matchMedia = (() => query) as typeof window.matchMedia;
+    try {
+      const wrapper = mount(MessageReactionCount, { slots: { default: () => "2" } });
+      expect(listeners.size).toBe(1);
+      wrapper.unmount();
+      expect(listeners.size).toBe(0);
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it("toggles itself when it is uncontrolled", async () => {
     const wrapper = mount(MessageReactionChip, {
       slots: { default: () => "👍 2" },

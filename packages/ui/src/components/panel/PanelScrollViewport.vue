@@ -18,7 +18,7 @@ defineExpose({ viewport: computed(() => toElement(area.value)) });
     ref="area"
     v-bind="{ ...attrs, class: undefined }"
     :as="props.as ?? 'div'"
-    data-slot="panel-scroll-viewport"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'panel-scroll-viewport'"
     overscroll="contain"
     :class="rootClass"
   >

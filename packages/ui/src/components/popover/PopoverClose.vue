@@ -21,9 +21,9 @@ const closeAttrs = computed(() => omitAttrs(attrs, "class"));
 
 <template>
   <PopoverClose
-    v-bind="closeAttrs"
     :as-child="asChild"
     data-slot="popover-close"
+    v-bind="closeAttrs"
     :class="closeClass"
   >
     <slot />

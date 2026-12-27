@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { PopoverRoot } from "reka-ui";
 
+import { isElement } from "../../lib/owner-window";
 import { COACH_MARK_KEY, type CoachMarkContext } from "./coach-mark-context";
 import { startCoachMarkStop } from "./coach-mark-stop";
 
@@ -22,10 +23,11 @@ const looseOpen = ref(props.defaultOpen);
 const current = computed(() => props.open ?? looseOpen.value);
 const popupRef = ref<HTMLElement | null>(null);
 const nextRef = ref<HTMLElement | null>(null);
+let ignoredDismiss = false;
 
 function anchorElement(anchor: Element | { value: Element | null } | null | undefined) {
   if (!anchor) return null;
-  if (typeof Node !== "undefined" && anchor instanceof Node) return anchor as Element;
+  if (isElement(anchor)) return anchor;
   return "value" in anchor ? anchor.value : anchor;
 }
 
@@ -35,11 +37,28 @@ function dismiss() {
   props.onDismiss?.();
 }
 
+function ignoreNextDismiss() {
+  ignoredDismiss = true;
+  queueMicrotask(() => {
+    ignoredDismiss = false;
+  });
+}
+
+function onOpenChange(next: boolean) {
+  if (next) return;
+  if (ignoredDismiss) {
+    ignoredDismiss = false;
+    return;
+  }
+  dismiss();
+}
+
 const context: CoachMarkContext = {
   anchor: computed(() => anchorElement(props.anchor)),
   popupRef,
   nextRef,
   dismiss,
+  ignoreNextDismiss,
   registerNext: (element) => {
     nextRef.value = element;
   },
@@ -71,7 +90,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <PopoverRoot :open="current" @update:open="(next) => (next ? undefined : dismiss())">
+  <PopoverRoot :open="current" @update:open="onOpenChange">
     <slot />
   </PopoverRoot>
 </template>

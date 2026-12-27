@@ -1,4 +1,5 @@
-import { onBeforeUnmount, onMounted, watch, type Ref } from "vue";
+import { onBeforeUnmount, watch, type Ref } from "vue";
+import { ownerDocument, ownerWindow } from "./owner-window";
 
 /** The narrowest the label column gets: `minmax(88px, max-content)` in both lists. */
 const minLabelColumn = 88;
@@ -17,30 +18,40 @@ export interface LabelValueParts {
   value: string;
 }
 
+type StyleProperty = "width" | "maxWidth" | "whiteSpace" | "flexWrap";
+
+function measureWithStyles(
+  elements: HTMLElement[],
+  overrides: Partial<Record<StyleProperty, string>>,
+): number[] {
+  const entries = Object.entries(overrides) as [StyleProperty, string][];
+  const saved = elements.map(({ style }) => entries.map(([property]) => style[property]));
+  try {
+    for (const { style } of elements) {
+      for (const [property, value] of entries) style[property] = value;
+    }
+    return elements.map((element) => element.getBoundingClientRect().width);
+  } finally {
+    elements.forEach(({ style }, index) => {
+      entries.forEach(([property], entryIndex) => {
+        style[property] = saved[index]![entryIndex]!;
+      });
+    });
+  }
+}
+
 /**
  * Reads every element's width with nothing wrapping inside it: all of them go
  * to one-line layout, are read in one pass and get their inline style back, so
  * the list is laid out once for the read, not once per element.
  */
 function oneLineWidths(elements: HTMLElement[]): number[] {
-  const saved = elements.map(
-    ({ style }) => [style.width, style.maxWidth, style.whiteSpace, style.flexWrap] as const,
-  );
-  for (const { style } of elements) {
-    style.width = "max-content";
-    style.maxWidth = "none";
-    style.whiteSpace = "nowrap";
-    style.flexWrap = "nowrap";
-  }
-  const widths = elements.map((element) => element.getBoundingClientRect().width);
-  elements.forEach(({ style }, index) => {
-    const [width, maxWidth, whiteSpace, flexWrap] = saved[index]!;
-    style.width = width;
-    style.maxWidth = maxWidth;
-    style.whiteSpace = whiteSpace;
-    style.flexWrap = flexWrap;
+  return measureWithStyles(elements, {
+    width: "max-content",
+    maxWidth: "none",
+    whiteSpace: "nowrap",
+    flexWrap: "nowrap",
   });
-  return widths;
 }
 
 /**
@@ -51,18 +62,10 @@ function oneLineWidths(elements: HTMLElement[]): number[] {
  * value's pieces are laid out no narrower than it.
  */
 function minContentWidths(elements: HTMLElement[]): number[] {
-  const saved = elements.map(({ style }) => [style.width, style.maxWidth] as const);
-  for (const { style } of elements) {
-    style.width = "min-content";
-    style.maxWidth = "none";
-  }
-  const widths = elements.map((element) => element.getBoundingClientRect().width);
-  elements.forEach(({ style }, index) => {
-    const [width, maxWidth] = saved[index]!;
-    style.width = width;
-    style.maxWidth = maxWidth;
+  return measureWithStyles(elements, {
+    width: "min-content",
+    maxWidth: "none",
   });
-  return widths;
 }
 
 /**
@@ -79,13 +82,14 @@ function minContentWidths(elements: HTMLElement[]): number[] {
  * can't flap at the boundary.
  */
 function labelsGoAbove(list: HTMLElement, parts: LabelValueParts): boolean {
-  const style = getComputedStyle(list);
+  const view = ownerWindow(list);
+  const style = view.getComputedStyle(list);
   const width = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const gap = parseFloat(style.columnGap) || 0;
   const labels = Array.from(list.querySelectorAll<HTMLElement>(parts.label));
   const values = Array.from(list.querySelectorAll<HTMLElement>(parts.value));
   // Each label's cap (max-w-40), read before the measurement lifts it.
-  const caps = labels.map((label) => parseFloat(getComputedStyle(label).maxWidth));
+  const caps = labels.map((label) => parseFloat(view.getComputedStyle(label).maxWidth));
   const widths = oneLineWidths([...labels, ...values]);
   let labelColumn = minLabelColumn;
   labels.forEach((_, index) => {
@@ -129,7 +133,9 @@ export function useLabelValueFit(
   parts: LabelValueParts,
 ): void {
   let frame = 0;
+  let view: ReturnType<typeof ownerWindow> | undefined;
   let resize: ResizeObserver | undefined;
+  let observing = false;
   let mutation: MutationObserver | undefined;
   let fonts: FontFaceSet | undefined;
   let observed: HTMLElement | null = null;
@@ -143,11 +149,12 @@ export function useLabelValueFit(
   };
 
   const resizeCallback = () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      fit();
-    });
+    view?.cancelAnimationFrame(frame);
+    frame =
+      view?.requestAnimationFrame(() => {
+        frame = 0;
+        fit();
+      }) ?? 0;
   };
 
   const observeAll = () => {
@@ -162,25 +169,29 @@ export function useLabelValueFit(
   };
 
   const attach = (element: HTMLElement | null | undefined) => {
-    if (element === observed) return;
+    const nextObserved = element ?? null;
+    const nextObserving = nextObserved !== null && enabled();
+    if (nextObserved === observed && nextObserving === observing) return;
     detach();
-    observed = element ?? null;
-    const owner = observed;
-    if (!owner || !enabled() || typeof ResizeObserver === "undefined") return;
-    resize = new ResizeObserver(resizeCallback);
+    observed = nextObserved;
+    observing = nextObserving;
+    if (!observed || !observing) return;
+    view = ownerWindow(observed);
+    if (typeof view.ResizeObserver === "undefined") return;
+    resize = new view.ResizeObserver(resizeCallback);
     observeAll();
-    mutation = new MutationObserver(() => {
+    mutation = new view.MutationObserver(() => {
       observeAll();
       fit();
     });
-    mutation.observe(owner, { childList: true, subtree: true, characterData: true });
-    fonts = typeof document === "undefined" ? undefined : document.fonts;
+    mutation?.observe(observed, { childList: true, subtree: true, characterData: true });
+    fonts = ownerDocument(observed).fonts;
     fonts?.addEventListener("loadingdone", fit);
     fit();
   };
 
   const detach = () => {
-    cancelAnimationFrame(frame);
+    view?.cancelAnimationFrame(frame);
     frame = 0;
     resize?.disconnect();
     mutation?.disconnect();
@@ -188,11 +199,12 @@ export function useLabelValueFit(
     resize = undefined;
     mutation = undefined;
     fonts = undefined;
+    view = undefined;
+    observing = false;
     observed?.removeAttribute("data-stacked");
     observed = null;
   };
 
-  watch([list, enabled], () => attach(list.value), { flush: "post" });
-  onMounted(() => attach(list.value));
+  watch([list, enabled], () => attach(list.value), { flush: "post", immediate: true });
   onBeforeUnmount(detach);
 }

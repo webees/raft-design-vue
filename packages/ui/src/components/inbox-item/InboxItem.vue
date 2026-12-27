@@ -1,18 +1,22 @@
 <script setup lang="ts">
+import { Primitive } from "reka-ui";
+
+import { cn } from "../../lib/cn";
+import { primitivePartAttrs, type PrimitivePartProps } from "../../lib/primitive-part";
 import { inboxItemDensityKey, inboxItemDisabledKey } from "./inbox-item-context";
 import { inboxItemRecipe } from "./inbox-item.recipe";
 
 defineOptions({ name: "RaftInboxItem", inheritAttrs: false });
 
 const props = withDefaults(
-  defineProps<{
-    density?: "default" | "compact";
-    unread?: boolean;
-    active?: boolean;
-    disabled?: boolean;
-    as?: string;
-  }>(),
-  { density: "default", unread: false, active: false, disabled: false, as: "article" },
+  defineProps<
+    {
+      density?: "compact";
+      active?: boolean;
+      disabled?: boolean;
+    } & PrimitivePartProps
+  >(),
+  { active: false, disabled: false, as: "div", asChild: false },
 );
 
 const attrs = useAttrs();
@@ -24,20 +28,24 @@ provide(
 );
 const rootClass = computed(() =>
   inboxItemRecipe({ density: density.value }).item({
-    class: ["group/inbox-item", attrs.class as string | undefined].filter(Boolean).join(" "),
+    class: cn("group/inbox-item", attrs.class as string | undefined),
+  }),
+);
+const rootAttrs = computed(() =>
+  primitivePartAttrs(attrs, "inbox-item", {
+    ...(props.asChild ? { as: props.as, asChild: true } : {}),
+    "data-density": density.value,
+    "data-active": props.active ? "true" : void 0,
+    "data-disabled": props.disabled ? "true" : void 0,
+    "aria-disabled": props.disabled ? "true" : void 0,
   }),
 );
 </script>
 
 <template>
   <component
-    :is="props.as"
-    v-bind="{ ...attrs, class: undefined }"
-    data-slot="inbox-item"
-    :data-density="props.density"
-    :data-unread="props.unread ? 'true' : 'false'"
-    :data-active="props.active ? 'true' : undefined"
-    :data-disabled="props.disabled ? '' : undefined"
+    :is="props.asChild ? Primitive : props.as"
+    v-bind="rootAttrs"
     :class="rootClass"
   >
     <slot />

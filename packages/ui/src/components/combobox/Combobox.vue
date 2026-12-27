@@ -2,6 +2,7 @@
 import { ComboboxRoot } from "reka-ui";
 
 import { cn } from "../../lib/cn";
+import { providePopupAnchorClose } from "../../lib/popup-anchor-dismiss";
 import { provideCombobox } from "./combobox-context";
 
 defineOptions({ name: "RaftCombobox", inheritAttrs: false });
@@ -29,7 +30,6 @@ const props = withDefaults(
 const attrs = useAttrs();
 const emit = defineEmits<{
   "update:modelValue": [value: string | string[] | null];
-  "update:model-value": [value: string | string[] | null];
   "update:open": [open: boolean];
   "value-change": [value: string | string[] | null];
 }>();
@@ -53,7 +53,6 @@ function updateValue(next: unknown) {
     next == null ? null : Array.isArray(next) ? ([...next] as string[]) : String(next);
   if (props.modelValue === undefined) looseValue.value = normalised;
   emit("update:modelValue", normalised);
-  emit("update:model-value", normalised);
   emit("value-change", normalised);
 }
 
@@ -61,6 +60,7 @@ function updateOpen(next: boolean) {
   if (props.open === undefined) looseOpen.value = next;
   emit("update:open", next);
 }
+providePopupAnchorClose(() => updateOpen(false));
 
 provideCombobox({
   value,
@@ -69,11 +69,21 @@ provideCombobox({
   open,
   setOpen: updateOpen,
   multiple: computed(() => props.multiple),
+  disabled: computed(() => props.disabled),
+});
+
+const rootEl = ref<{ highlightFirstItem?: () => void; highlightSelected?: () => void } | null>(
+  null,
+);
+defineExpose({
+  highlightFirstItem: () => rootEl.value?.highlightFirstItem?.(),
+  highlightSelected: () => rootEl.value?.highlightSelected?.(),
 });
 </script>
 
 <template>
   <ComboboxRoot
+    ref="rootEl"
     v-bind="{ ...attrs, class: undefined }"
     data-slot="combobox"
     :model-value="value"

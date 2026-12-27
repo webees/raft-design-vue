@@ -13,7 +13,10 @@ export const DialogDescription = rekaPart(
   RekaDialogDescription,
   "dialog-description",
   (className) => dialog().description({ className }),
+  "DialogDescription",
 );
 export const DialogFooterActions = part("DialogFooterActions", "footerActions");
-export const DialogFooterNote = part("DialogFooterNote", "footerNote", "p");
+export const DialogFooterNote = part("DialogFooterNote", "footerNote", "p", {
+  helperText: "DialogFooterNote",
+});
 export const DialogTrigger = rekaPart("RaftDialogTrigger", RekaDialogTrigger, "dialog-trigger");

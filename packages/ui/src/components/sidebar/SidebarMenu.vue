@@ -12,10 +12,10 @@ const classes = computed(() =>
 
 <template>
   <button
-    v-bind="{ ...attrs, class: undefined }"
     type="button"
     data-slot="sidebar-menu"
     :class="classes"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </button>

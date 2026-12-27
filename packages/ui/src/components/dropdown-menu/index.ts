@@ -7,7 +7,6 @@ export { default as DropdownMenuLinkItem } from "./DropdownMenuLinkItem.vue";
 export {
   DropdownMenuCheckboxItemIndicator,
   DropdownMenuFooter,
-  DropdownMenuItemCount,
   DropdownMenuItemDescription,
   DropdownMenuItemIcon,
   DropdownMenuItemLabel,
@@ -17,8 +16,10 @@ export {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
 } from "./parts";
+export { default as DropdownMenuItemCount } from "./DropdownMenuItemCount.vue";
 export { DropdownMenuPortal } from "./DropdownMenuPortal";
 export { default as DropdownMenuPopup } from "./DropdownMenuPopup.vue";
+export { default as DropdownMenuPinnedFooter } from "./DropdownMenuPinnedFooter.vue";
 export { default as DropdownMenuRadioItem } from "./DropdownMenuRadioItem.vue";
 export { default as DropdownMenuSub } from "./DropdownMenuSub.vue";
 export { default as DropdownMenuSubmenu } from "./DropdownMenuSub.vue";

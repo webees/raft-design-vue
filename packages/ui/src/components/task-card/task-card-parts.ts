@@ -11,3 +11,5 @@ export const TaskCardNumber = createPart("TaskCardNumber", "number", "span");
 export const TaskCardLegacy = createPart("TaskCardLegacy", "legacy", "span");
 export const TaskCardTitle = createPart("TaskCardTitle", "title", "p");
 export const TaskCardDescription = createPart("TaskCardDescription", "description", "p");
+/** @alias TaskCardDescription */
+export const TaskCardSubtitle = TaskCardDescription;

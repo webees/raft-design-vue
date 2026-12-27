@@ -14,7 +14,7 @@ const rootClass = computed(() => (attrs.class as string | undefined) ?? "");
     :as="as"
     :as-child="asChild"
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="thread-panel-body"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'thread-panel-body'"
     :class="rootClass"
   >
     <slot />

@@ -41,8 +41,12 @@ const rootClass = computed(() =>
 );
 
 provide(tabsUiContextKey, {
-  placement: props.placement,
-  variant: props.variant,
+  get placement() {
+    return props.placement;
+  },
+  get variant() {
+    return props.variant;
+  },
 });
 
 const modelValue = toRef(props, "modelValue");
@@ -50,7 +54,6 @@ const modelValue = toRef(props, "modelValue");
 
 <template>
   <TabsRoot
-    v-bind="{ ...attrs, class: undefined }"
     :model-value="modelValue"
     :default-value="defaultValue"
     :orientation="orientation"
@@ -62,6 +65,7 @@ const modelValue = toRef(props, "modelValue");
     :data-placement="placement"
     :data-variant="variant"
     :class="rootClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot :model-value="modelValue" />
   </TabsRoot>

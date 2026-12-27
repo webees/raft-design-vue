@@ -12,10 +12,10 @@ const rootClass = computed(() =>
 
 <template>
   <div
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="sidebar-section-header"
     :data-chevron-at-end="props.chevronAtEnd ? '' : undefined"
     :class="rootClass"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </div>

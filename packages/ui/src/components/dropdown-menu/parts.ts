@@ -28,7 +28,6 @@ const part = fixedPartFactory(dropdownMenu);
 
 export const DropdownMenuLabel = part("DropdownMenuLabel", "label");
 export const DropdownMenuFooter = part("DropdownMenuFooter", "footer");
-export const DropdownMenuItemCount = part("DropdownMenuItemCount", "itemCount", "span");
 export const DropdownMenuItemDescription = part(
   "DropdownMenuItemDescription",
   "itemDescription",

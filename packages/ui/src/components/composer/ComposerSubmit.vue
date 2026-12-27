@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cn } from "../../lib/cn";
 import Button from "../button/Button.vue";
 import type { ButtonSize } from "../button";
 import { composer } from "./composer.recipe";
@@ -21,9 +20,9 @@ const classes = computed(() =>
 
 <template>
   <Button
+    data-slot="composer-submit"
     v-bind="attrs"
     :class="classes"
-    data-slot="composer-submit"
     :size="props.size"
     :type="props.type"
     variant="accent"

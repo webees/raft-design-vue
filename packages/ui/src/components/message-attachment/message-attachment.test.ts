@@ -15,6 +15,7 @@ import {
   MessageImageGalleryRow,
   MessageVideoPreview,
   MessageVideoPreviewAction,
+  MessageVideoPreviewFailureTitle,
   buildMessageImageGalleryRows,
 } from ".";
 
@@ -37,9 +38,9 @@ describe("MessageAttachment", () => {
       }),
     );
 
-    expect(wrapper.find('[data-slot="message-attachment-card"]').attributes("href")).toBe(
-      "https://example.com/spec.pdf",
-    );
+    const card = wrapper.find('[data-slot="message-attachment-card"]');
+    expect(card.element.tagName).toBe("DIV");
+    expect(card.attributes("href")).toBe("https://example.com/spec.pdf");
     expect(wrapper.find('[data-slot="message-attachment-title"]').text()).toBe("spec.pdf");
     expect(wrapper.find('[data-slot="message-attachment-meta-start"]').text()).toBe("PDF · 2.4 MB");
     expect(wrapper.find('[data-slot="message-attachment-action"]').attributes("type")).toBe(
@@ -96,6 +97,27 @@ describe("MessageAttachment", () => {
       "2",
     );
     expect(wrapper.findAll('[data-slot="message-image-gallery-item"]')).toHaveLength(2);
+  });
+
+  it("uses the upstream video failure title tag and merges gallery item styles", () => {
+    const title = mount(MessageVideoPreviewFailureTitle, {
+      slots: { default: () => "Unavailable" },
+    });
+    const layout = buildMessageImageGalleryRows([{ width: 800, height: 600 }])[0]!.items[0]!;
+    const item = mount(MessageImageGalleryItem, {
+      props: { layout },
+      attrs: {
+        style: { margin: "1px", width: "10px" },
+        "data-fit": "cover",
+        "data-slot": "custom-gallery-item",
+      },
+    });
+
+    expect(title.element.tagName).toBe("SPAN");
+    expect(item.attributes("data-fit")).toBe("cover");
+    expect(item.attributes("data-slot")).toBe("custom-gallery-item");
+    expect(item.element.style.margin).toBe("1px");
+    expect(item.element.style.width).toBe("10px");
   });
 
   it("renders the video preview frame and action", () => {

@@ -47,6 +47,7 @@ Its styles are plain CSS, `styles/virtual-list.css`, which `styles.css` includes
 - Set `itemMinSize` to the shortest row's height or less: to fill the view, the list counts rows not measured yet at that size, so a larger value leaves the end of the view empty.
 - While the person scrolls, rows are mounted ahead of the view (a viewport's worth above it at a time when scrolling up, a row or two below it), and the rows the view has passed stay mounted for a while, so most scroll frames mount and unmount nothing. After a jump only the rows in view are mounted, until the person scrolls.
 - Rows are laid out in normal block flow, so their margins collapse as the CSS says: between neighboring rows, and a child's margin through a row with no border or padding of its own. The list measures the space each row takes, so rows need no `display: flow-root` or `gap`.
+- A list with no layout keeps the size it had and its rows' sizes rather than measuring 0, and measures again when it shows: a background tab's list comes back as it was. That is a list hidden with `display: none`, on itself or an ancestor (an inline style, the `hidden` attribute, a class), or a list out of the document (a body detached until it shows again). Items that change meanwhile move nothing: `keepAnchorOnItemsChange` keeps no row in place, as the list's offset reads 0 then, and whoever shows the list again puts its offset back; the list then mounts the rows for that offset.
 
 ```example
 virtual-list/compositions/margins
@@ -66,6 +67,7 @@ virtual-list/compositions/load-older
 - `scrollTo({ key, align })` (or `index`) puts the row's top at the view's top (`"start"`), its middle in the middle (`"center"`) or its bottom at the bottom (`"end"`), inside `scrollMarginTop` and `scrollMarginBottom`. The row lands exactly, and no other position is painted first, even when the row and its neighbors were never measured.
 - A newer jump stops an older one. At the ends the position is clamped. With `behavior: "smooth"` the list scrolls once, to the position known when the jump starts.
 - A jump holds its row by key. Rows loaded above it while it is still settling don't make it land on another row; with `keepAnchorOnItemsChange` they don't move its row either.
+- An instant jump settles for a frame after it: rows measured in that time are put where the jump wants them, not scrolled away. A scroll the list didn't write in that time ends the jump. That scroll can be the person's (touch, the scrollbar, the wheel) or a script's (`scrollTop`, `scrollIntoView`), and a `scrollTo({ top })` counts as a newer jump. Replayed over such a scroll, the jump would take it back before `onScroll` saw it. A chat that follows its end re-pins when a row near the end grows, so a person who scrolled up in that same frame was put back at the bottom.
 - Without `align`, the list scrolls only as far as needed to show the row (`debounce`, the default), from its estimated offset.
 - `scrollTo({ position: "top" | "bottom" })` goes to either end.
 

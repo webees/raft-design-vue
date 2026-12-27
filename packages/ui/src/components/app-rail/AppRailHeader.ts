@@ -1,8 +1,4 @@
-import { createPrimitivePart } from "../../lib/create-primitive-part";
+import { recipePartFactory } from "../../lib/slot-part";
 import { appRail } from "./app-rail.variants";
 
-export const AppRailHeader = createPrimitivePart(
-  "RaftAppRailHeader",
-  "app-rail-header",
-  (className) => appRail().header({ class: className }),
-);
+export const AppRailHeader = recipePartFactory(appRail)("AppRailHeader", "header", "div");

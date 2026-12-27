@@ -19,3 +19,4 @@ export { default as ContextMenuCheckboxItem } from "./ContextMenuCheckboxItem.vu
 export { default as ContextMenuCheckboxItemIndicator } from "./ContextMenuCheckboxItemIndicator.vue";
 export { default as ContextMenuSubmenuTrigger } from "./ContextMenuSubmenuTrigger.vue";
 export { default as ContextMenuSubContent } from "./ContextMenuSubContent.vue";
+export { default as ContextMenuPinnedFooter } from "./ContextMenuPinnedFooter.vue";

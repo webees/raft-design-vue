@@ -1,3 +1,4 @@
+import { LIST_POPUP_MAX_HEIGHT } from "../../lib/list-popup";
 import { tv } from "../../lib/tv";
 import type { VariantProps } from "../../lib/tv";
 
@@ -40,7 +41,9 @@ export const select = tv({
     sizerLabel: ["whitespace-nowrap font-semibold"],
     sizerPlaceholder: ["whitespace-nowrap font-medium"],
     content: [
-      "relative isolate z-popup max-h-(--available-height)",
+      "relative isolate z-popup flex flex-col",
+      LIST_POPUP_MAX_HEIGHT,
+      "data-anchor-hidden:invisible data-anchor-hidden:pointer-events-none",
       "min-w-[max(var(--anchor-width),220px)]",
       "max-w-[min(var(--available-width),max(var(--anchor-width),24rem))]",
       "overflow-hidden rounded-container bg-layer-popover p-1 text-foreground",
@@ -74,6 +77,7 @@ export const select = tv({
       "flex shrink-0 items-center justify-center",
       "size-4 text-foreground-muted",
       "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+      "[&>svg]:pointer-events-none [&>svg]:shrink-0",
       "[&>svg:not([class*=size-])]:size-4 [&>svg:not([class*=stroke-])]:stroke-2",
     ],
     itemIndicator: [
@@ -88,7 +92,7 @@ export const select = tv({
     ],
     label: ["m-0", "font-sans text-footnote font-semibold text-foreground-muted"],
     group: ["flex flex-col"],
-    groupLabel: ["px-2.5 pt-2 pb-1", "text-caption font-bold text-foreground-hint"],
+    groupLabel: ["py-2", "px-2.5 pt-2 pb-1 text-caption font-bold text-foreground-hint"],
     separator: ["-mx-1 my-1 h-px shrink-0 border-0 bg-line-hairline"],
     scrollArrow: [
       "absolute inset-x-0 z-raised flex h-6 w-full cursor-default items-center justify-center",

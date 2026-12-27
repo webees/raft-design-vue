@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Button } from "../button";
 import {
   FileAction,
@@ -98,5 +98,63 @@ describe("Files", () => {
     expect(wrapper.element.tagName).toBe("OL");
     expect(wrapper.attributes("data-slot")).toBe("files-list");
     expect(wrapper.find("[data-test=files]").exists()).toBe(true);
+  });
+
+  it("lets callers override part data attributes and native props", () => {
+    const wrapper = mount(FileRowOpen, {
+      props: {
+        type: "submit",
+        disabled: true,
+        "data-slot": "custom-row-open",
+        "aria-label": "Open file",
+      },
+      slots: { default: "Open" },
+    });
+    expect(wrapper.element.tagName).toBe("BUTTON");
+    expect(wrapper.attributes("type")).toBe("submit");
+    expect(wrapper.attributes("disabled")).toBeDefined();
+    expect(wrapper.attributes("data-slot")).toBe("custom-row-open");
+    expect(wrapper.attributes("aria-label")).toBe("Open file");
+  });
+
+  it("forwards viewport overrides and exposes its scrolling element", async () => {
+    const onScroll = vi.fn();
+    const wrapper = mount(FilesViewport, {
+      props: { overscroll: "auto", orientation: "horizontal" },
+      attrs: { "data-slot": "custom-files-viewport", onScroll },
+      slots: { default: "content" },
+    });
+    await wrapper.vm.$nextTick();
+    expect(wrapper.attributes("data-slot")).toBe("custom-files-viewport");
+    expect(wrapper.classes()).toContain("r-scroll-area__viewport");
+    expect(wrapper.vm.el).toBe(wrapper.element);
+    await wrapper.trigger("scroll");
+    expect(onScroll).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets explicit image attributes win over prop-derived values", () => {
+    const wrapper = mount(FileImage, {
+      props: { src: "/preview.png", alt: "Preview", fit: "contain", "data-fit": "cover" },
+    });
+    expect(wrapper.attributes("data-fit")).toBe("cover");
+  });
+
+  it("forwards button behavior and accessible attributes through FileAction", async () => {
+    const onClick = vi.fn();
+    const wrapper = mount(FileAction, {
+      props: {
+        disabled: true,
+        focusableWhenDisabled: true,
+        "data-slot": "custom-action",
+        "aria-label": "Download",
+      },
+      attrs: { onClick },
+      slots: { default: "↓" },
+    });
+    await wrapper.trigger("click");
+    expect(onClick).not.toHaveBeenCalled();
+    expect(wrapper.attributes("aria-disabled")).toBe("true");
+    expect(wrapper.attributes("data-focusable-when-disabled")).toBeDefined();
+    expect(wrapper.attributes("data-slot")).toBe("custom-action");
   });
 });

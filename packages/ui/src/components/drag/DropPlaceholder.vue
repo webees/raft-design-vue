@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cn } from "../../lib/cn";
 import { drag } from "./drag.recipe";
 
 defineOptions({ name: "RaftDropPlaceholder", inheritAttrs: false });

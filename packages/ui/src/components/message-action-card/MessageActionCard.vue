@@ -29,7 +29,11 @@ const rootClass = computed(() =>
     :default-open="defaultOpen"
     @update:open="emit('update:open', $event)"
   >
-    <MessageEmbed size="item" data-slot="message-action-card" :class="rootClass">
+    <MessageEmbed
+      size="item"
+      :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-action-card'"
+      :class="rootClass"
+    >
       <slot />
     </MessageEmbed>
   </CollapsibleRoot>

@@ -1,6 +1,7 @@
 import { tv } from "../../lib/tv";
 import type { VariantProps } from "../../lib/tv";
 
+import { headEdgePull } from "../../lib/head-edges";
 import { stackedActions } from "../../lib/use-stacked-actions";
 
 export const dialog = tv({
@@ -16,11 +17,12 @@ export const dialog = tv({
     header: [
       "grid shrink-0 grid-cols-[minmax(0,1fr)_max-content] items-center min-w-0",
       "gap-2 px-(--surface-inset) pt-(--surface-inset)",
+      ...headEdgePull,
     ],
     body: [
       "min-w-0 flex-1 overflow-y-auto",
       "px-(--surface-inset) pt-1.5 pb-(--surface-inset) first:pt-(--surface-inset)",
-      "font-sans text-subhead text-foreground-muted",
+      "font-sans text-subhead text-foreground",
     ],
     // DialogBody with `unstable_scrollArea`: a ScrollArea with absolute
     // gutters. The frame is the dialog's flex child and holds the scrollbars;
@@ -32,7 +34,7 @@ export const dialog = tv({
     bodyScroll: [
       "min-h-0 min-w-0 flex-1",
       "px-(--surface-inset) pt-(--dialog-body-top) pb-(--surface-inset)",
-      "font-sans text-subhead text-foreground-muted",
+      "font-sans text-subhead text-foreground",
     ],
     footer: [
       "flex shrink-0 items-center justify-end",

@@ -5,12 +5,11 @@ export const inboxItemRecipe = tv({
   slots: {
     item: [
       "relative grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-left",
+      "min-h-list-row py-list-row-inset",
       "has-data-[slot=inbox-item-selection]:grid-cols-[auto_minmax(0,1fr)_auto]",
       "has-data-[slot=inbox-item-leading]:grid-cols-[auto_minmax(0,1fr)_auto]",
       "has-data-[slot=inbox-item-selection]:has-data-[slot=inbox-item-leading]:grid-cols-[auto_auto_minmax(0,1fr)_auto]",
-      "gap-x-3 gap-y-0 rounded-none border-0 py-3",
-      "md:pointer-fine:py-2",
-      "pointer-coarse:min-h-14 pointer-coarse:py-2",
+      "gap-x-3 gap-y-0 rounded-none border-0",
       listCell,
       listCellStates,
       "data-[active=true]:before:bg-fill-cell-selected",
@@ -20,7 +19,7 @@ export const inboxItemRecipe = tv({
     ],
     itemTrigger: ["absolute inset-0 z-base outline-none"],
     itemLeading: [
-      "pointer-events-none relative z-raised flex size-9 shrink-0 items-center justify-center",
+      "pointer-events-none relative z-raised flex size-avatar-column shrink-0 items-center justify-center",
     ],
     itemLeadingBadge: [
       "absolute -right-0.5 -bottom-0.5 z-raised inline-flex size-3.5 items-center justify-center",
@@ -63,15 +62,20 @@ export const inboxItemRecipe = tv({
       "group-data-[unread=true]/inbox-item:after:block",
       "*:not-data-[reveal=hover]:opacity-[calc(1-var(--inbox-item-reveal-aside,0)*var(--inbox-item-revealed,0))] after:opacity-[calc(1-var(--inbox-item-reveal-aside,0)*var(--inbox-item-revealed,0))]",
       "*:not-data-[reveal=hover]:mr-(--inbox-item-aside-room,0px) after:mr-(--inbox-item-aside-room,0px)",
-      "*:not-data-[reveal=hover]:transition-opacity after:transition-opacity",
       "pointer-fine:has-[>[data-reveal=hover]]:[--inbox-item-reveal-aside:1]",
       "pointer-coarse:has-[>[data-reveal=hover]]:[--inbox-item-aside-room:--spacing(11)]",
       "group-hover/inbox-item:[--inbox-item-revealed:1] group-focus-within/inbox-item:[--inbox-item-revealed:1]",
       "group-data-[active=true]/inbox-item:[--inbox-item-revealed:1] group-data-popup-open/inbox-item:[--inbox-item-revealed:1]",
       "has-[>[data-reveal=hover]_[data-popup-open]]:[--inbox-item-revealed:1]",
     ],
-    itemStatusWord: ["shrink-0 @max-[320px]/inbox-item-row:hidden"],
-    itemStatusPixel: ["hidden items-center @max-[320px]/inbox-item-row:inline-flex"],
+    itemStatusWord: [
+      "shrink-0 @max-[320px]/inbox-item-row:hidden",
+      "group-data-status-pixel/inbox-item-line:hidden",
+    ],
+    itemStatusPixel: [
+      "hidden items-center @max-[320px]/inbox-item-row:inline-flex",
+      "group-data-status-pixel/inbox-item-line:inline-flex",
+    ],
     itemListGroup: ["flex flex-col gap-0.5", "mt-1.5 first:mt-0"],
     itemListHeading: [
       "mb-0.5 px-(--surface-inset) py-1",
@@ -84,9 +88,14 @@ export const inboxItemRecipe = tv({
       "font-mono text-mono-meta text-foreground-hint",
     ],
     itemLine: [
-      "flex h-(--text-callout--line-height) min-w-0 items-center gap-2",
+      "group/inbox-item-line relative flex h-(--text-callout--line-height) min-w-0 items-center gap-2",
       "*:not-data-[slot=inbox-item-marks]:min-w-0 *:not-data-[slot=inbox-item-marks]:flex-1",
       "*:data-[slot=inbox-item-marks]:empty:hidden",
+      "inbox-item-line-narrow:block inbox-item-line-narrow:h-auto",
+      "inbox-item-line-narrow:*:data-[slot=inbox-item-marks]:absolute inbox-item-line-narrow:*:data-[slot=inbox-item-marks]:top-0 inbox-item-line-narrow:*:data-[slot=inbox-item-marks]:right-0",
+    ],
+    itemLineText: [
+      "inbox-item-line-narrow:before:float-right inbox-item-line-narrow:before:h-(--text-callout--line-height) inbox-item-line-narrow:before:w-(--inbox-item-marks-room,0px)",
     ],
     itemBody: [
       "col-span-full nth-[-n+2]:col-[1/2]",
@@ -98,6 +107,7 @@ export const inboxItemRecipe = tv({
       "min-w-0",
       "mt-0.5 line-clamp-2 text-callout text-foreground-muted",
     ],
+    itemLocation: ["mr-1", "text-foreground-hint"],
     itemSender: ["font-semibold text-foreground"],
     itemMetadata: [
       "col-span-full nth-[-n+2]:col-[1/2]",
@@ -122,7 +132,6 @@ export const inboxItemRecipe = tv({
     density: {
       compact: {
         item: [
-          "items-center",
           "has-data-[slot=inbox-item-line]:@container/inbox-item-row",
           "has-data-[slot=inbox-item-line]:[--inbox-item-content-end:-1]",
           "has-data-[slot=inbox-item-line]:pointer-fine:hover:[--inbox-item-actions-room:--spacing(10)] has-data-[slot=inbox-item-line]:pointer-fine:[:focus-within,[data-active=true],[data-popup-open],:has([data-popup-open])]:[--inbox-item-actions-room:--spacing(10)]",
@@ -143,15 +152,15 @@ export const inboxItemRecipe = tv({
           "group-data-[unread=true]/inbox-item:after:hidden",
         ],
         itemTimestamp: ["leading-5"],
-        itemBody: ["line-clamp-1", "mt-0"],
-        itemMessage: ["line-clamp-1", "mt-0"],
+        itemBody: ["line-clamp-1 inbox-item-line-narrow:line-clamp-2", "mt-0"],
+        itemMessage: ["line-clamp-1 inbox-item-line-narrow:line-clamp-2", "mt-0"],
       },
     },
     reveal: {
       hover: {
         itemActions: [
           "absolute top-0 right-0 z-raised",
-          "pointer-events-none opacity-0 transition-opacity",
+          "pointer-events-none opacity-0",
           "group-hover/inbox-item:pointer-events-auto group-hover/inbox-item:opacity-100",
           "group-focus-within/inbox-item:pointer-events-auto group-focus-within/inbox-item:opacity-100",
           "group-data-[active=true]/inbox-item:pointer-events-auto group-data-[active=true]/inbox-item:opacity-100",
@@ -159,7 +168,7 @@ export const inboxItemRecipe = tv({
           "has-data-popup-open:pointer-events-auto has-data-popup-open:opacity-100",
           "pointer-coarse:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:only:static",
         ],
-        itemTimestamp: ["[display:var(--inbox-item-time-display,none)]"],
+        itemTimestamp: ["[display:var(--inbox-item-time-display,none)] pointer-coarse:inline"],
       },
     },
   },

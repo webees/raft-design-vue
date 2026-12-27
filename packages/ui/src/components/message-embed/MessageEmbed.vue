@@ -11,13 +11,17 @@ const attrs = useAttrs();
 const rootClass = computed(() =>
   messageEmbed({ size: props.size }).root({ className: attrs.class as string }),
 );
+const interactiveAttr = computed(
+  () =>
+    (attrs["data-interactive"] as string | undefined) ?? (props.interactive ? "true" : undefined),
+);
 </script>
 
 <template>
   <div
     v-bind="{ ...attrs, class: undefined }"
-    :data-slot="(attrs['data-slot'] as string) ?? 'message-embed'"
-    :data-interactive="interactive ? 'true' : undefined"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-embed'"
+    :data-interactive="interactiveAttr"
     :class="rootClass"
   >
     <slot />

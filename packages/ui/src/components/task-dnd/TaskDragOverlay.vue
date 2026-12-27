@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cn } from "../../lib/cn";
 import DragLift from "../drag/DragLift.vue";
 import { useTaskDnd } from "./task-dnd-context";
 import { taskDnd } from "./task-dnd.recipe";

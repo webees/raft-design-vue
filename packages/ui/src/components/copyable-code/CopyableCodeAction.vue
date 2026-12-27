@@ -10,7 +10,6 @@ defineOptions({ name: "RaftCopyableCodeAction", inheritAttrs: false });
 const props = defineProps<{
   buttonClassName?: string;
   class?: string;
-  label?: string;
   size?: ButtonSize;
   variant?: ButtonVariant;
 }>();
@@ -23,7 +22,9 @@ const copied = computed(() => copiedRef.value);
 const actionClass = computed(() => copyableCode().action({ className: props.class }));
 const iconSwapClass = copyableCode().iconSwap();
 
-const accessibleLabel = computed(() => props.label ?? (copied.value ? "Copied code" : "Copy code"));
+const accessibleLabel = computed(
+  () => (attrs["aria-label"] as string | undefined) ?? (copied.value ? "Copied code" : "Copy code"),
+);
 
 async function handleClick(event: MouseEvent) {
   const root = (event.currentTarget as HTMLElement).closest('[data-slot="copyable-code-root"]');
@@ -36,13 +37,13 @@ async function handleClick(event: MouseEvent) {
 <template>
   <span :class="actionClass" data-slot="copyable-code-action">
     <Button
-      v-bind="attrs"
       type="button"
       :variant="props.variant ?? 'ghost'"
       :size="props.size ?? 'icon-md'"
       :class="props.buttonClassName"
       :aria-label="accessibleLabel"
       aria-live="polite"
+      v-bind="attrs"
       @click="handleClick"
     >
       <slot :copied="copied">

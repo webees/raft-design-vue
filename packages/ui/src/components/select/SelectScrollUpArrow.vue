@@ -12,7 +12,7 @@ const arrowClass = computed(() => select().scrollArrow({ className: attrs.class 
 <template>
   <SelectScrollUpButton
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="select-scroll-up-arrow"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'select-scroll-up-arrow'"
     data-direction="up"
     :class="arrowClass"
   >

@@ -5,7 +5,7 @@ export const descriptionList = tv({
     root: ["m-0"],
     item: ["", "[&+&]:pt-2"],
     label: [
-      "m-0 flex items-center gap-1.5",
+      "mb-0 flex items-center gap-1.5",
       "font-sans text-footnote font-medium text-foreground-hint",
       "[&>*[data-slot=button]]:-ml-[5px]",
     ],

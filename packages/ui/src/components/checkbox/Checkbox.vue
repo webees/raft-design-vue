@@ -5,15 +5,17 @@ import CheckboxIndicator from "./CheckboxIndicator.vue";
 
 defineOptions({ name: "RaftCheckbox", inheritAttrs: false });
 
-const props = withDefaults(
-  defineProps<{
-    modelValue?: boolean | "indeterminate";
-    shape?: "square" | "circle";
-    disabled?: boolean;
-  }>(),
-  { modelValue: false, shape: "square", disabled: false },
-);
-
+const {
+  modelValue = false,
+  shape = "square",
+  disabled = false,
+  readOnly = false,
+} = defineProps<{
+  modelValue?: boolean | "indeterminate";
+  shape?: "square" | "circle";
+  disabled?: boolean;
+  readOnly?: boolean;
+}>();
 const emit = defineEmits<{ "update:modelValue": [value: boolean | "indeterminate"] }>();
 const attrs = useAttrs();
 
@@ -27,8 +29,11 @@ const rootClass = computed(() => [
   attrs.class as string,
 ]);
 
-const indeterminate = computed(() => props.modelValue === "indeterminate");
-const checked = computed(() => props.modelValue === true || indeterminate.value);
+const indeterminate = computed(() => modelValue === "indeterminate");
+const checked = computed(() => modelValue === true || indeterminate.value);
+const update = (value: boolean | "indeterminate") => {
+  if (!readOnly) emit("update:modelValue", value);
+};
 </script>
 
 <template>
@@ -36,9 +41,10 @@ const checked = computed(() => props.modelValue === true || indeterminate.value)
     v-bind="{ ...attrs, class: undefined }"
     :model-value="modelValue"
     :disabled="disabled"
+    :aria-readonly="readOnly ? 'true' : (attrs['aria-readonly'] as string | undefined)"
     :data-slot="(attrs['data-slot'] as string) ?? 'checkbox'"
     :class="rootClass"
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="update"
   >
     <BaseCheckboxIndicator as-child force-mount>
       <CheckboxIndicator

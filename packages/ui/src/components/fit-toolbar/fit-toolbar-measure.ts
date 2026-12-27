@@ -1,4 +1,6 @@
+import { isProduction } from "../../lib/env";
 import { laidOutChildren } from "../../lib/laid-out-children";
+import { ownerDocument, ownerWindow } from "../../lib/owner-window";
 
 import type { FitStep } from "./fit-toolbar-context";
 
@@ -13,7 +15,7 @@ export type Applied = {
 
 export const NONE: Applied = { items: new Map(), more: [], wrapping: false };
 
-export const STEPS: readonly FitStep[] = ["label", "more", "collapse", "wrap", "plus"];
+export const STEPS: readonly FitStep[] = ["tags", "label", "more", "collapse", "wrap", "plus"];
 
 /** The most a search's measured least width may be, in px. */
 export const FIT_SEARCH_MAX_LEAST = 120;
@@ -32,7 +34,8 @@ const PINNED_END = "[data-slot=fit-toolbar-group-end]";
 
 const stepAttribute = (step: FitStep) => `data-fit-${step}`;
 
-const hasIcon = (item: Element) => item.querySelector("svg, img") !== null;
+const hasIcon = (item: Element) =>
+  item.querySelector(item.getAttribute(NEEDS_ICON) || "svg, img") !== null;
 
 /** The group has a `wrap` step it may take: the toolbar wraps and the page lets it. */
 function canWrap(group: HTMLElement, allowWrap: boolean) {
@@ -48,10 +51,11 @@ function canWrap(group: HTMLElement, allowWrap: boolean) {
  * broken by itself: while groups wrap, each line (one `order`) stays one line.
  */
 function fits(root: HTMLElement, allowWrap: boolean) {
+  const view = ownerWindow(root);
   const rows = [root, ...root.querySelectorAll<HTMLElement>(`[${ROW}]`)];
   const inside = rows.every((row) => {
     if (row.getClientRects().length === 0) return true;
-    const style = getComputedStyle(row);
+    const style = view.getComputedStyle(row);
     const end =
       row.getBoundingClientRect().right -
       parseFloat(style.borderRightWidth) -
@@ -79,7 +83,7 @@ function fits(root: HTMLElement, allowWrap: boolean) {
   const lines = new Map<string, DOMRect>();
   for (const child of laidOutChildren(root)) {
     if (child.hasAttribute(BREAK)) continue;
-    const line = getComputedStyle(child).order;
+    const line = view.getComputedStyle(child).order;
     const rect = child.getBoundingClientRect();
     const first = lines.get(line);
     if (first === undefined) lines.set(line, rect);
@@ -94,6 +98,7 @@ function fits(root: HTMLElement, allowWrap: boolean) {
  * nothing taken every time, so the outcome depends on the width alone.
  */
 export function measure(root: HTMLElement, allowWrap: boolean): Applied {
+  const view = ownerWindow(root);
   const elements = Array.from(root.querySelectorAll<HTMLElement>(`[${ID}]`));
   // Taking the steps from nothing squeezes a scrolling group back to nothing:
   // keep where the person had scrolled it.
@@ -109,7 +114,7 @@ export function measure(root: HTMLElement, allowWrap: boolean): Applied {
   for (const trigger of triggers) trigger.removeAttribute(SHOWN);
   root.removeAttribute(WRAPPING);
   for (const line of Array.from(root.querySelectorAll(`:scope > [${BREAK}]`))) line.remove();
-  root.style.setProperty("--fit-gap", getComputedStyle(root).columnGap);
+  root.style.setProperty("--fit-gap", view.getComputedStyle(root).columnGap);
 
   const queue = elements.flatMap((element, index) =>
     (element.getAttribute(DECLARED) ?? "")
@@ -138,7 +143,7 @@ export function measure(root: HTMLElement, allowWrap: boolean): Applied {
   const byKind = new Map<string, { members: HTMLElement[]; step: FitStep }>();
   for (const { element, step, order } of queue) {
     const group =
-      step === "label" || step === "plus"
+      step === "tags" || step === "label" || step === "plus"
         ? element.parentElement?.closest<HTMLElement>("[data-slot=fit-toolbar-group]")
         : null;
     const kind = group ? `${group.getAttribute(ID)}|${step}|${order}` : undefined;
@@ -227,6 +232,7 @@ export function measure(root: HTMLElement, allowWrap: boolean): Applied {
  * A zero-height break before each line ends the one before it.
  */
 function layOutLines(root: HTMLElement, elements: readonly HTMLElement[]) {
+  const doc = ownerDocument(root);
   root.setAttribute(WRAPPING, "");
   for (const line of Array.from(root.querySelectorAll(`:scope > [${BREAK}]`))) line.remove();
   const lines: string[] = [];
@@ -236,7 +242,7 @@ function layOutLines(root: HTMLElement, elements: readonly HTMLElement[]) {
     let number = lines.indexOf(line);
     if (number < 0) {
       number = lines.push(line) - 1;
-      const lineBreak = document.createElement("span");
+      const lineBreak = doc.createElement("span");
       lineBreak.setAttribute(BREAK, "");
       lineBreak.setAttribute("aria-hidden", "true");
       lineBreak.style.cssText = `flex-basis: 100%; height: 0; order: ${2 * number + 1}`;
@@ -250,6 +256,7 @@ export const keyOf = (applied: Applied) =>
   `${applied.wrapping}|${Array.from(applied.items, ([id, steps]) => `${id}:${[...steps].join(",")}`).join(";")}`;
 
 /** What the arrow keys stop on: every control a person can reach, a segment each. */
+const POINTER_ONLY = "data-fit-pointer-only";
 const STOP = [
   "button",
   "a[href]",
@@ -265,12 +272,13 @@ const STOP = [
 
 /** The line an element is on: the CSS `order` of the toolbar's flex item that holds it. */
 function lineOf(element: HTMLElement, root: HTMLElement) {
+  const view = ownerWindow(root);
   const chain: HTMLElement[] = [];
   for (let node: HTMLElement | null = element; node && node !== root; node = node.parentElement) {
     chain.unshift(node);
   }
-  const item = chain.find((node) => getComputedStyle(node).display !== "contents") ?? element;
-  return Number(getComputedStyle(item).order) || 0;
+  const item = chain.find((node) => view.getComputedStyle(node).display !== "contents") ?? element;
+  return Number(view.getComputedStyle(item).order) || 0;
 }
 
 /**
@@ -287,6 +295,7 @@ export function readingOrder(root: HTMLElement): HTMLElement[] {
       !control.matches(":disabled") &&
       control.closest("[aria-hidden=true], [inert]") === null &&
       !control.hasAttribute("data-base-ui-focus-guard") &&
+      !control.hasAttribute(POINTER_ONLY) &&
       control.getClientRects().length > 0,
   );
   const lines = new Map(controls.map((control) => [control, lineOf(control, root)]));
@@ -298,16 +307,17 @@ export function readingOrder(root: HTMLElement): HTMLElement[] {
  * in a composite toolbar: only at its start or end does an arrow leave it.
  */
 export function keepsArrow(target: HTMLElement, forward: boolean) {
-  if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return false;
+  if (target.tagName !== "INPUT" && target.tagName !== "TEXTAREA") return false;
+  const field = target as HTMLInputElement | HTMLTextAreaElement;
   let start: number | null;
   try {
-    start = target.selectionStart;
+    start = field.selectionStart;
   } catch {
     return false;
   }
   if (start === null) return false;
-  if (start !== target.selectionEnd) return true;
-  return forward ? start < target.value.length : start > 0;
+  if (start !== field.selectionEnd) return true;
+  return forward ? start < field.value.length : start > 0;
 }
 
 const ELLIPSIS = "\u2026";
@@ -374,4 +384,14 @@ export function fitPlaceholder(
     return found;
   };
   return fit(words) ?? fit(chars) ?? (width(ELLIPSIS) <= room ? ELLIPSIS : "");
+}
+
+let warnedEndWithoutScroll = false;
+
+export function warnEndWithoutScroll() {
+  if (warnedEndWithoutScroll || isProduction()) return;
+  warnedEndWithoutScroll = true;
+  console.warn(
+    'raft-ui: FitToolbarGroup `end` needs `overflow: "scroll"`; without it the slot is not rendered.',
+  );
 }

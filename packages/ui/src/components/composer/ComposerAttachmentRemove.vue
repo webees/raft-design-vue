@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cn } from "../../lib/cn";
 import { composerAttachment } from "./composer-attachment.recipe";
 
 defineOptions({ name: "RaftComposerAttachmentRemove", inheritAttrs: false });
@@ -14,7 +13,12 @@ const classes = computed(() =>
 </script>
 
 <template>
-  <button v-bind="attrs" :class="classes" data-slot="composer-attachment-remove" type="button">
+  <button
+    data-slot="composer-attachment-remove"
+    type="button"
+    v-bind="attrs"
+    :class="classes"
+  >
     <slot />
   </button>
 </template>

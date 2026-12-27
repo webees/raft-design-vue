@@ -7,6 +7,9 @@ export const avatarVariants = tv({
       "group/avatar relative flex shrink-0 items-center justify-center select-none",
       "rounded-sticker border-[1.5px] border-sticker-ink",
       "text-sticker-ink shadow-[0_0_0_1.5px_var(--sticker-edge)]",
+      "isolate",
+      "after:pointer-events-none after:absolute after:inset-0 after:z-raised after:rounded-[2px]",
+      "group-hover/avatar-trigger:after:bg-ink-8 group-active/avatar-trigger:after:bg-ink-8",
     ],
     image: ["size-full object-cover", "rounded-[2px]"],
     fallback: [
@@ -29,8 +32,24 @@ export const avatarVariants = tv({
       "[[data-size='2xs']>&]:[&>svg]:size-3",
       "[[data-size='3xs']>&]:[&>svg]:size-2",
     ],
+    origin: [
+      "absolute z-control flex shrink-0 overflow-hidden select-none",
+      "rounded-sticker border-[1.5px] border-sticker-ink bg-sticker-ink",
+      "shadow-[0_0_0_1.5px_var(--sticker-edge)]",
+      "size-3.5 top-[-3px] left-[-3px] *:data-[slot=avatar-fallback]:text-[8px]",
+      "group-data-[size=xl]/avatar:size-[19px] group-data-[size=xl]/avatar:top-[-5px] group-data-[size=xl]/avatar:left-[-5px] group-data-[size=xl]/avatar:*:data-[slot=avatar-fallback]:text-[11px]",
+      "group-data-[size=lg]/avatar:size-[19px] group-data-[size=lg]/avatar:-top-1 group-data-[size=lg]/avatar:-left-1 group-data-[size=lg]/avatar:*:data-[slot=avatar-fallback]:text-[11px]",
+      "group-data-[size=sm]/avatar:size-2.5 group-data-[size=sm]/avatar:rounded-full group-data-[size=sm]/avatar:border group-data-[size=sm]/avatar:shadow-[0_0_0_1px_var(--sticker-edge)]",
+      "group-data-[size=sm]/avatar:*:data-[slot=avatar-fallback]:invisible",
+      "group-data-[size=xs]/avatar:size-[7px] group-data-[size=2xs]/avatar:size-[7px]",
+      "group-data-[size=3xs]/avatar:size-1.5 group-data-[size=3xs]/avatar:-top-0.5 group-data-[size=3xs]/avatar:-left-0.5",
+      "group-data-[size=xs]/avatar:rounded-full group-data-[size=2xs]/avatar:rounded-full group-data-[size=3xs]/avatar:rounded-full",
+      "group-data-[size=xs]/avatar:border group-data-[size=2xs]/avatar:border group-data-[size=3xs]/avatar:border",
+      "group-data-[size=xs]/avatar:shadow-[0_0_0_1px_var(--sticker-edge)] group-data-[size=2xs]/avatar:shadow-[0_0_0_1px_var(--sticker-edge)] group-data-[size=3xs]/avatar:shadow-[0_0_0_1px_var(--sticker-edge)]",
+      "group-data-[size=xs]/avatar:*:data-[slot=avatar-fallback]:invisible group-data-[size=2xs]/avatar:*:data-[slot=avatar-fallback]:invisible group-data-[size=3xs]/avatar:*:data-[slot=avatar-fallback]:invisible",
+    ],
     badge: [
-      "absolute z-raised select-none",
+      "absolute z-control select-none",
       "size-[11px] -right-1 -bottom-1 rounded-[2px]",
       "outline-2 outline-solid outline-layer-canvas",
       "group-data-[size=xl]/avatar:size-5 group-data-[size=xl]/avatar:-right-2 group-data-[size=xl]/avatar:-bottom-2",
@@ -64,6 +83,20 @@ export const avatarVariants = tv({
     ],
   },
   variants: {
+    position: {
+      "bottom-right": {},
+      "top-right": {
+        badge: [
+          "-top-1 bottom-auto",
+          "group-data-[size=xl]/avatar:-top-2 group-data-[size=xl]/avatar:bottom-auto",
+          "group-data-[size=lg]/avatar:top-[-5px] group-data-[size=lg]/avatar:bottom-auto",
+          "group-data-[size=sm]/avatar:top-[-3px] group-data-[size=sm]/avatar:bottom-auto",
+          "group-data-[size=xs]/avatar:-top-0.5 group-data-[size=xs]/avatar:bottom-auto",
+          "group-data-[size=2xs]/avatar:-top-0.5 group-data-[size=2xs]/avatar:bottom-auto",
+          "group-data-[size=3xs]/avatar:-top-0.5 group-data-[size=3xs]/avatar:bottom-auto",
+        ],
+      },
+    },
     type: {
       agent: { root: ["bg-inactive"] },
       human: { root: ["bg-palette-lavender"] },
@@ -80,6 +113,13 @@ export const avatarVariants = tv({
       "2xs": { root: ["size-[19px]"] },
       "3xs": { root: "size-3.5" },
     },
+    originLogo: {
+      true: {
+        origin: [
+          "group-data-[size=xs]/avatar:size-2.5 group-data-[size=2xs]/avatar:size-2.5 group-data-[size=3xs]/avatar:size-2.5",
+        ],
+      },
+    },
   },
   defaultVariants: {
     type: "agent",
@@ -89,3 +129,4 @@ export const avatarVariants = tv({
 
 export type AvatarSize = NonNullable<VariantProps<typeof avatarVariants>["size"]>;
 export type AvatarType = NonNullable<VariantProps<typeof avatarVariants>["type"]>;
+export type AvatarBadgePosition = NonNullable<VariantProps<typeof avatarVariants>["position"]>;

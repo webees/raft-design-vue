@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppRailItemIndicator from "./AppRailItemIndicator.vue";
 
-defineOptions({ name: "RaftAppRailItemAttention" });
+defineOptions({ name: "RaftAppRailItemAttention", inheritAttrs: false });
 defineProps<{ title?: string }>();
 </script>
 

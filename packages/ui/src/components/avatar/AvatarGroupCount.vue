@@ -17,7 +17,11 @@ const countClass = computed(() =>
 </script>
 
 <template>
-  <span v-bind="{ ...attrs, class: undefined }" data-slot="avatar-group-count" :class="countClass">
+  <span
+    v-bind="{ ...attrs, class: undefined }"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'avatar-group-count'"
+    :class="countClass"
+  >
     <slot />
   </span>
 </template>

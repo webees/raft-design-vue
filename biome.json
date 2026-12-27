@@ -15,11 +15,13 @@
       "!tooling/upstream/.work",
       "!**/*.generated.ts",
       "!**/auto-imports.d.ts",
+      "!apps/docs/src/components.d.ts",
       "!**/foundation.css",
       "!**/themes.css",
       "!**/upstream-styles.css",
       "!**/tokens.json",
       "!**/themes.json",
+      "!packages/ui/scripts/vendor-build-tokens.mjs",
       "!packages/ui/src/styles.css",
       "!bun.lock",
       "!.changeset"
@@ -44,7 +46,10 @@
     }
   },
   "json": { "formatter": { "enabled": true, "indentWidth": 2 } },
-  "css": { "formatter": { "enabled": true, "quoteStyle": "double" } },
+  "css": {
+    "formatter": { "enabled": true, "quoteStyle": "double" },
+    "parser": { "tailwindDirectives": true }
+  },
   "assist": { "actions": { "source": { "organizeImports": "off" } } },
   "linter": {
     "enabled": true,

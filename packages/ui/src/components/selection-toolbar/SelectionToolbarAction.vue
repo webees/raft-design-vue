@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-vue-next";
 import Button from "../button/Button.vue";
 import DropdownMenuItem from "../dropdown-menu/DropdownMenuItem.vue";
 import { useFitItem } from "../fit-toolbar/use-fit-item";
+import { callHandlers } from "../../lib/call-handlers";
 import Tooltip from "../tooltip/Tooltip.vue";
 import TooltipContent from "../tooltip/TooltipContent.vue";
 import TooltipTrigger from "../tooltip/TooltipTrigger.vue";
@@ -59,15 +60,15 @@ const moreItem = computed(() =>
           DropdownMenuItem,
           {
             disabled: props.disabled,
-            onClick: attrs.onClick as ((event: Event) => void) | undefined,
+            onClick: (event: Event) => callHandlers(attrs.onClick, event),
           },
           () => [slots.icon?.(), slots.default?.()],
         ),
 );
 
 const item = useFitItem({
-  label: props.labelOrder,
-  more: props.moreOrder ?? (props.secondary ? SECONDARY_STEP : MORE_STEP),
+  label: () => props.labelOrder,
+  more: () => props.moreOrder ?? (props.secondary ? SECONDARY_STEP : MORE_STEP),
   moreItem: () => moreItem.value ?? undefined,
 });
 
@@ -84,7 +85,6 @@ const buttonClass = computed(() =>
     <TooltipTrigger as-child>
       <Button
         v-bind="{ ...attrs, class: undefined, ...item.props.value }"
-        data-slot="button"
         data-selection-toolbar-action=""
         :data-secondary="secondary ? '' : undefined"
         variant="ghost"

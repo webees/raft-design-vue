@@ -1,3 +1,4 @@
+import { isProduction } from "../../lib/env";
 import type { KeyboardPlatform } from "../../lib/use-platform";
 
 /**
@@ -220,7 +221,7 @@ const warned = new Set<string>();
 
 function warnOnce(message: string) {
   if (warned.has(message)) return;
-  if (typeof process !== "undefined" && process.env?.NODE_ENV === "production") return;
+  if (isProduction()) return;
   warned.add(message);
   console.warn(message);
 }

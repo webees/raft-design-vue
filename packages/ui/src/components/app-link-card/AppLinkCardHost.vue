@@ -9,7 +9,7 @@ const textClass = messageCard().sourceHostText();
 </script>
 
 <template>
-  <span v-bind="{ ...attrs, class: undefined }" data-slot="app-link-card-host" :class="hostClass">
+  <span data-slot="app-link-card-host" v-bind="{ ...attrs, class: undefined }" :class="hostClass">
     <span dir="rtl" :class="textClass">
       <span dir="ltr"><slot /></span>
     </span>

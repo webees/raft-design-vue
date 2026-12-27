@@ -25,6 +25,15 @@ const resolvedAltText = computed(
   () => props.altText ?? actionProps.value?.altText ?? actionProps.value?.label,
 );
 const label = computed(() => actionProps.value?.label);
+const loadingLabel = computed(() => props.loadingLabel ?? "Loading");
+const ariaDisabled = computed(
+  () =>
+    (attrs["aria-disabled"] as string | boolean | undefined) ??
+    (props.loading ? "true" : undefined),
+);
+const dataLoading = computed(
+  () => (attrs["data-loading"] as string | undefined) ?? (props.loading ? "true" : undefined),
+);
 </script>
 
 <template>
@@ -32,23 +41,26 @@ const label = computed(() => actionProps.value?.label);
     v-bind="attrs"
     :alt-text="resolvedAltText"
     :disabled="disabled || loading"
-    :aria-disabled="loading || undefined"
-    :data-loading="loading ? 'true' : undefined"
+    :aria-disabled="ariaDisabled"
+    :data-loading="dataLoading"
     :data-slot="(attrs['data-slot'] as string | undefined) ?? 'toast-action'"
     :class="classes"
   >
-    <span data-slot="toast-action-content" :class="toastActionStyles().content()">
-      <slot>
-        <ToastNode v-if="label !== undefined" :node="label" />
-      </slot>
-    </span>
     <span
       v-if="loading"
       data-slot="toast-action-loading-indicator"
       :class="toastActionStyles().loadingIndicator()"
     >
-      <Spinner aria-hidden="true" />
-      <span v-if="loadingLabel" class="sr-only">{{ loadingLabel }}</span>
+      <Spinner :label="loadingLabel" />
+    </span>
+    <span
+      data-slot="toast-action-content"
+      :data-loading="loading ? 'true' : undefined"
+      :class="toastActionStyles().content()"
+    >
+      <slot>
+        <ToastNode v-if="label !== undefined" :node="label" />
+      </slot>
     </span>
   </ToastAction>
 </template>

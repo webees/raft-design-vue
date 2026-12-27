@@ -12,7 +12,11 @@ const countAttrs = computed(() => omitAttrs(attrs, "class"));
 </script>
 
 <template>
-  <span v-bind="countAttrs" data-slot="coach-mark-count" :class="classes">
+  <span
+    v-bind="countAttrs"
+    :data-slot="(attrs['data-slot'] as string) ?? 'coach-mark-count'"
+    :class="classes"
+  >
     <slot />
   </span>
 </template>

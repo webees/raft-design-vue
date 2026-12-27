@@ -19,12 +19,12 @@ const props = defineProps<{
 const attrs = useAttrs();
 const slots = messageList();
 const isMobile = useMobileViewport();
-const viewportRef = ref<InstanceType<typeof ScrollArea> | null>(null);
+const viewportRef = ref<unknown>(null);
+const setViewport = (value: unknown) => {
+  viewportRef.value = value;
+};
 
-const viewportStyle = computed<StyleValue>(() => ({
-  ...((props.style as Record<string, unknown> | undefined) ?? {}),
-  overflowX: "hidden",
-}));
+const viewportStyle = computed<StyleValue>(() => [props.style, { overflowX: "hidden" }]);
 
 defineExpose({
   viewport: computed(() => toElement(viewportRef.value)),
@@ -35,6 +35,7 @@ defineExpose({
   <div data-slot="message-list" :class="slots.root({ className: rootClassName })">
     <PanelNativeScrollViewport
       v-if="isMobile"
+      :ref="setViewport"
       v-bind="attrs"
       :as="as"
       data-slot="message-list-viewport"
@@ -47,7 +48,7 @@ defineExpose({
     </PanelNativeScrollViewport>
     <ScrollArea
       v-else
-      ref="viewportRef"
+      :ref="setViewport"
       v-bind="attrs"
       :as="as"
       data-slot="message-list-viewport"

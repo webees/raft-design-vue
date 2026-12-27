@@ -45,7 +45,7 @@ const sizerPlaceholderClass = computed(() =>
       :class="valueClass"
       :placeholder="placeholder"
       :title="title"
-      data-slot="select-value"
+      :data-slot="(attrs['data-slot'] as string | undefined) ?? 'select-value'"
     >
       <slot />
     </SelectValue>
@@ -66,7 +66,7 @@ const sizerPlaceholderClass = computed(() =>
     :class="valueClass"
     :placeholder="placeholder"
     :title="title"
-    data-slot="select-value"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'select-value'"
   >
     <slot />
   </SelectValue>

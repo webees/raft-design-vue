@@ -8,6 +8,7 @@ import {
   type Ref,
 } from "vue";
 
+import { isElement, ownerWindow } from "../../lib/owner-window";
 import {
   DEFAULT_PULL_GESTURE_CONFIG,
   IDLE_PULL_GESTURE,
@@ -25,28 +26,32 @@ export const PULL_TO_REFRESH_POINTER_QUERY = "(pointer: coarse)";
 
 export type PullToRefreshPlatform = "default" | "android";
 
-export function detectPullToRefreshPlatform(): PullToRefreshPlatform {
-  if (typeof navigator === "undefined") return "default";
-  const hints = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData;
+export function detectPullToRefreshPlatform(view?: Window): PullToRefreshPlatform {
+  const navigatorValue =
+    view?.navigator ?? (typeof navigator === "undefined" ? undefined : navigator);
+  if (!navigatorValue) return "default";
+  const hints = (navigatorValue as Navigator & { userAgentData?: { platform?: string } })
+    .userAgentData;
   if (hints?.platform) return hints.platform === "Android" ? "android" : "default";
-  return /\bAndroid\b/i.test(navigator.userAgent) ? "android" : "default";
+  return /\bAndroid\b/i.test(navigatorValue.userAgent) ? "android" : "default";
 }
 
 const PULL_TO_REFRESH_HAPTIC_MS = 10;
 
-function hapticTick() {
-  if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-    navigator.vibrate(PULL_TO_REFRESH_HAPTIC_MS);
+function hapticTick(element: Element) {
+  const navigatorValue = ownerWindow(element).navigator;
+  if (typeof navigatorValue.vibrate === "function") {
+    navigatorValue.vibrate(PULL_TO_REFRESH_HAPTIC_MS);
   }
 }
 
 export type UsePullToRefreshOptions = {
   onRefresh: () => Promise<unknown>;
-  disabled?: MaybeRefOrGetter<boolean>;
-  threshold?: number;
-  maxDistance?: number;
-  holdDistance?: number;
-  platform?: PullToRefreshPlatform;
+  disabled?: MaybeRefOrGetter<boolean | undefined>;
+  threshold?: MaybeRefOrGetter<number | undefined>;
+  maxDistance?: MaybeRefOrGetter<number | undefined>;
+  holdDistance?: MaybeRefOrGetter<number | undefined>;
+  platform?: MaybeRefOrGetter<PullToRefreshPlatform | undefined>;
 };
 
 export type PullToRefresh = {
@@ -57,15 +62,14 @@ export type PullToRefresh = {
 };
 
 function ignoredTarget(target: EventTarget | null) {
-  return target instanceof Element && target.closest(PULL_TO_REFRESH_IGNORE_SELECTOR) !== null;
+  return isElement(target) && target.closest(PULL_TO_REFRESH_IGNORE_SELECTOR) !== null;
 }
 
-function isCoarsePointer() {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia(PULL_TO_REFRESH_POINTER_QUERY).matches
-  );
+function pointerQuery(element: Element) {
+  const view = ownerWindow(element);
+  return typeof view.matchMedia === "function"
+    ? view.matchMedia(PULL_TO_REFRESH_POINTER_QUERY)
+    : null;
 }
 
 export function usePullToRefresh(
@@ -73,15 +77,19 @@ export function usePullToRefresh(
   options: UsePullToRefreshOptions,
 ): Ref<PullToRefresh> {
   const gesture = ref<PullGesture>({ ...IDLE_PULL_GESTURE });
+  const currentPlatform = () =>
+    toValue(options.platform) ??
+    detectPullToRefreshPlatform(scrollRef.value ? ownerWindow(scrollRef.value) : undefined);
   const result = ref<PullToRefresh>({
     state: "idle",
     distance: 0,
     progress: 0,
-    platform: options.platform ?? detectPullToRefreshPlatform(),
+    platform: currentPlatform(),
   });
-  const coarse = ref(isCoarsePointer());
+  const coarse = ref(false);
   let cleanup: (() => void) | null = null;
   let detachMedia: (() => void) | null = null;
+  let mediaElement: Element | null = null;
 
   function syncResult() {
     const state = pullState(gesture.value);
@@ -92,22 +100,46 @@ export function usePullToRefresh(
       progress:
         state === "refreshing" || gesture.value.armed
           ? 1
-          : pullProgress(distance, options.threshold),
-      platform: options.platform ?? detectPullToRefreshPlatform(),
+          : pullProgress(distance, toValue(options.threshold)),
+      platform: currentPlatform(),
     };
+  }
+
+  function bindMedia(element: Element | null) {
+    if (element === mediaElement && detachMedia) return;
+    detachMedia?.();
+    detachMedia = null;
+    mediaElement = element;
+    if (!element) {
+      coarse.value = false;
+      return;
+    }
+    const media = pointerQuery(element);
+    if (!media) {
+      coarse.value = false;
+      return;
+    }
+    coarse.value = media.matches;
+    const onChange = () => {
+      coarse.value = media.matches;
+    };
+    media.addEventListener("change", onChange);
+    detachMedia = () => media.removeEventListener("change", onChange);
   }
 
   function attach() {
     cleanup?.();
     cleanup = null;
     const element = scrollRef.value;
-    const platform = options.platform ?? detectPullToRefreshPlatform();
+    bindMedia(element);
+    const platform = currentPlatform();
+    syncResult();
     if (!element || !coarse.value || toValue(options.disabled ?? false)) return;
 
     const config = {
-      threshold: options.threshold ?? DEFAULT_PULL_GESTURE_CONFIG.threshold,
-      maxDistance: options.maxDistance ?? DEFAULT_PULL_GESTURE_CONFIG.maxDistance,
-      holdDistance: options.holdDistance ?? DEFAULT_PULL_GESTURE_CONFIG.holdDistance,
+      threshold: toValue(options.threshold) ?? DEFAULT_PULL_GESTURE_CONFIG.threshold,
+      maxDistance: toValue(options.maxDistance) ?? DEFAULT_PULL_GESTURE_CONFIG.maxDistance,
+      holdDistance: toValue(options.holdDistance) ?? DEFAULT_PULL_GESTURE_CONFIG.holdDistance,
       latch: platform !== "android",
     };
     let holdTimer: ReturnType<typeof setTimeout> | undefined;
@@ -121,7 +153,7 @@ export function usePullToRefresh(
         syncResult();
       }
       if (next.gesture.phase !== "tracking") clearTimeout(holdTimer);
-      if (next.armed && platform === "android") hapticTick();
+      if (next.armed && platform === "android") hapticTick(element);
       if (next.refresh) {
         const settle = () => {
           if (live) dispatch({ type: "settle" });
@@ -197,16 +229,18 @@ export function usePullToRefresh(
   }
 
   onMounted(attach);
-  onMounted(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const media = window.matchMedia(PULL_TO_REFRESH_POINTER_QUERY);
-    const onChange = () => {
-      coarse.value = media.matches;
-    };
-    media.addEventListener("change", onChange);
-    detachMedia = () => media.removeEventListener("change", onChange);
-  });
-  watch(() => [scrollRef.value, coarse.value, toValue(options.disabled ?? false)], attach);
+  watch(
+    () => [
+      scrollRef.value,
+      coarse.value,
+      toValue(options.disabled ?? false),
+      toValue(options.threshold),
+      toValue(options.maxDistance),
+      toValue(options.holdDistance),
+      toValue(options.platform),
+    ],
+    attach,
+  );
   onBeforeUnmount(() => {
     detachMedia?.();
     cleanup?.();

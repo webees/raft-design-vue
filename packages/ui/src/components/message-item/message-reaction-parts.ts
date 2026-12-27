@@ -1,8 +1,9 @@
 import {
+  Text,
   computed,
   defineComponent,
   h,
-  nextTick,
+  isVNode,
   onBeforeUnmount,
   onMounted,
   onUpdated,
@@ -12,6 +13,8 @@ import {
 
 import TooltipContent from "../tooltip/TooltipContent.vue";
 import DropdownMenuContent from "../dropdown-menu/DropdownMenuContent.vue";
+import { callHandlers } from "../../lib/call-handlers";
+import { ownerWindow } from "../../lib/owner-window";
 import { fixedPartFactory } from "../../lib/slot-part";
 import {
   messageReaction,
@@ -30,50 +33,74 @@ export const MessageReactionCount = defineComponent({
     const attrs = useAttrs();
     const el = ref<HTMLElement | null>(null);
     let last = "";
+    let lastNumeric = false;
+    let plainNumeric = false;
     let animation: Animation | null = null;
     let reduced: MediaQueryList | null = null;
+    let disposed = false;
     const onMotion = () => {
       if (reduced?.matches) animation?.cancel();
     };
     const animate = () => {
-      const value = el.value?.textContent ?? "";
-      if (value === last) return;
+      if (disposed || !el.value) return;
+      const value = el.value.textContent ?? "";
+      const numeric = plainNumeric && /^-?\d+$/.test(value);
+      if (value === last) {
+        lastNumeric = numeric;
+        return;
+      }
       last = value;
-      if (!/^-?\d+$/.test(value)) return;
-      if (typeof el.value?.animate !== "function") return;
-      if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-      reduced ??= window.matchMedia("(prefers-reduced-motion: reduce)");
-      if (reduced.matches) return;
+      if (!numeric || !lastNumeric) {
+        lastNumeric = numeric;
+        return;
+      }
+      lastNumeric = true;
+      if (typeof el.value.animate !== "function") return;
+      const view = ownerWindow(el.value);
+      if (typeof view.matchMedia === "function") {
+        reduced ??= view.matchMedia("(prefers-reduced-motion: reduce)");
+        if (reduced.matches) return;
+      }
       animation?.cancel();
       animation = el.value.animate(reactionCountKeyframes, reactionCountTiming);
     };
-    onMounted(async () => {
-      await nextTick();
+    onMounted(() => {
+      disposed = false;
       last = el.value?.textContent ?? "";
-      if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
-        reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+      lastNumeric = plainNumeric;
+      if (el.value && typeof ownerWindow(el.value).matchMedia === "function") {
+        reduced = ownerWindow(el.value).matchMedia("(prefers-reduced-motion: reduce)");
         reduced.addEventListener("change", onMotion);
       }
     });
-    onUpdated(async () => {
-      await nextTick();
-      animate();
-    });
+    onUpdated(animate);
     onBeforeUnmount(() => {
+      disposed = true;
       animation?.cancel();
       reduced?.removeEventListener("change", onMotion);
+      reduced = null;
     });
-    return () =>
-      h(
+    return () => {
+      const content = slots.default?.() ?? [];
+      const node = content.length === 1 ? content[0] : undefined;
+      const text =
+        isVNode(node) && node.type === Text
+          ? node.children
+          : typeof node === "string" || typeof node === "number"
+            ? String(node)
+            : undefined;
+      plainNumeric = typeof text === "string" && /^-?\d+$/.test(text);
+      return h(
         "span",
         {
           ...attrs,
           ref: el,
-          "data-slot": "message-reaction-count",
+          "data-slot": (attrs["data-slot"] as string | undefined) ?? "message-reaction-count",
           class: messageReaction().count({ className: props.class }),
         },
-        slots.default?.(),
+        content,
       );
+    };
   },
 });
 export const MessageReactionErrorIndicator = reactionPart(
@@ -92,7 +119,7 @@ export const MessageReactionPickerContent = defineComponent({
         DropdownMenuContent,
         {
           ...attrs,
-          "data-slot": "message-reaction-picker",
+          "data-slot": (attrs["data-slot"] as string | undefined) ?? "message-reaction-picker",
           class: messageReaction().pickerContent({ className: attrs.class as string }),
         },
         slots,
@@ -167,11 +194,11 @@ export const MessageReactionChip = defineComponent({
           "data-slot": "message-reaction-chip",
           "data-pressed": isPressed.value ? "" : undefined,
           "aria-pressed": isPressed.value,
-          "aria-label": props.label,
+          "aria-label": props.label ?? (attrs["aria-label"] as string | undefined),
           disabled: props.disabled,
           class: classes.value,
           onClick: (event: MouseEvent) => {
-            (attrs.onClick as ((e: MouseEvent) => void) | undefined)?.(event);
+            callHandlers(attrs.onClick, event);
             if (event.defaultPrevented) return;
             const next = !isPressed.value;
             if (props.pressed === undefined) {
@@ -199,8 +226,8 @@ function reactionButton(name: string, dataSlot: string, slot: "addButton" | "qui
           "button",
           {
             ...attrs,
-            type: "button",
-            "data-slot": dataSlot,
+            type: (attrs.type as "button" | "submit" | "reset" | undefined) ?? "button",
+            "data-slot": (attrs["data-slot"] as string | undefined) ?? dataSlot,
             class: messageReaction()[slot]({ className: props.class }),
           },
           slots.default?.(),

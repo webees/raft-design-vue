@@ -10,9 +10,9 @@ const classes = computed(() => variants.value.actions({ class: props.class }));
 
 <template>
   <div
-    v-bind="attrs"
     data-slot="drawer-actions"
     :data-stacked="config.swipeAxis === 'x' ? undefined : ''"
+    v-bind="attrs"
     :class="classes"
   >
     <slot />

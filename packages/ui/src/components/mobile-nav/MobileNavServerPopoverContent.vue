@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { ComponentPublicInstance } from "vue";
+import { normalizeStyle, type ComponentPublicInstance, type StyleValue } from "vue";
 import { PopoverContent, PopoverPortal } from "reka-ui";
 
 import ScrollArea from "../scroll-area/ScrollArea.vue";
 import { mobileNavServer } from "./mobile-nav-server.recipe";
 import { useMobileNavServer } from "./mobile-nav-server-context";
 import { elementOf, useContentCollision, type PopupPositionerProps } from "../../lib/frame-insets";
+import { isHTMLElement, ownerWindow } from "../../lib/owner-window";
 
 defineOptions({ name: "RaftMobileNavServerPopoverContent", inheritAttrs: false });
 
@@ -17,7 +18,9 @@ const props = withDefaults(
     > & {
       anchor?: HTMLElement;
       keepOneRow?: boolean;
-      initialFocus?: (openType: "touch" | "keyboard" | "mouse") => HTMLElement | true | false;
+      initialFocus?: (
+        openType: "touch" | "keyboard" | "mouse",
+      ) => HTMLElement | true | false | null | undefined;
       class?: string;
     }
   >(),
@@ -39,7 +42,7 @@ const emit = defineEmits<{
 }>();
 
 const attrs = useAttrs();
-const context = useMobileNavServer();
+const context = useMobileNavServer("MobileNavServerPopoverContent");
 const contentRef = ref<HTMLElement | null>(null);
 const portalTarget = computed(() => attrs.to as string | HTMLElement | undefined);
 const { bindings, ref: setPositioner } = useContentCollision(props, {
@@ -49,12 +52,17 @@ const { bindings, ref: setPositioner } = useContentCollision(props, {
 });
 const setContentRef = (value: Element | ComponentPublicInstance | null) => {
   setPositioner(value);
-  contentRef.value = elementOf(value) as HTMLElement | null;
+  const root = elementOf(value);
+  contentRef.value =
+    root && isHTMLElement(root) && root.matches("[data-slot=mobile-nav-server-popover-content]")
+      ? root
+      : (root?.querySelector<HTMLElement>("[data-slot=mobile-nav-server-popover-content]") ?? null);
+  nextTick(syncKeepOneRow);
 };
 
 const tabBarAnchor = computed<HTMLElement | undefined>(() => {
   if (props.anchor) return props.anchor;
-  const trigger = context?.triggerRef.value;
+  const trigger = context.triggerRef.value;
   return (
     (trigger?.closest("[data-slot=mobile-nav-root]") as HTMLElement | null) ?? trigger ?? undefined
   );
@@ -62,12 +70,22 @@ const tabBarAnchor = computed<HTMLElement | undefined>(() => {
 
 const contentClass = computed(() => mobileNavServer().content({ class: props.class }));
 const scrollClass = mobileNavServer().scroll();
+const popupStyle = computed(() =>
+  normalizeStyle([
+    {
+      "--available-height": "var(--reka-popper-available-height)",
+      "--available-width": "var(--reka-popper-available-width)",
+      "--anchor-width": "var(--reka-popper-anchor-width)",
+    },
+    attrs.style as StyleValue,
+  ]),
+);
 
 const LIST_SLOT = "mobile-nav-server-popover-list";
 const GUTTERS_SLOT = "scroll-area-gutters";
 
 function blockFrame(element: HTMLElement) {
-  const style = getComputedStyle(element);
+  const style = ownerWindow(element).getComputedStyle(element);
   return (
     parseFloat(style.paddingTop) +
     parseFloat(style.paddingBottom) +
@@ -78,12 +96,13 @@ function blockFrame(element: HTMLElement) {
 
 function measureOneRowFloor(area: HTMLElement) {
   const popup = area.parentElement;
+  const view = ownerWindow(area);
   const measure = () => {
     if (!popup) return;
     let floor = blockFrame(popup) + blockFrame(area);
     for (const child of area.children) {
-      if (!(child instanceof HTMLElement) || child.dataset.slot === GUTTERS_SLOT) continue;
-      const style = getComputedStyle(child);
+      if (!isHTMLElement(child) || child.dataset.slot === GUTTERS_SLOT) continue;
+      const style = view.getComputedStyle(child);
       if (style.display === "none" || style.position === "absolute" || style.position === "fixed")
         continue;
       floor += parseFloat(style.marginTop) + parseFloat(style.marginBottom);
@@ -94,15 +113,17 @@ function measureOneRowFloor(area: HTMLElement) {
     }
     popup.style.setProperty("--mobile-nav-server-popover-floor", `${floor}px`);
   };
-  const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+  const resize =
+    typeof view.ResizeObserver === "undefined" ? null : new view.ResizeObserver(measure);
   const remeasure = () => {
     resize?.disconnect();
     for (const child of area.children) {
-      if (child instanceof HTMLElement && child.dataset.slot !== LIST_SLOT) resize?.observe(child);
+      if (isHTMLElement(child) && child.dataset.slot !== LIST_SLOT) resize?.observe(child);
     }
     measure();
   };
-  const mutation = typeof MutationObserver === "undefined" ? null : new MutationObserver(remeasure);
+  const mutation =
+    typeof view.MutationObserver === "undefined" ? null : new view.MutationObserver(remeasure);
   mutation?.observe(area, { childList: true });
   remeasure();
   return () => {
@@ -117,34 +138,46 @@ function findArea() {
   return contentRef.value?.querySelector<HTMLElement>("[data-slot=scroll-area]") ?? null;
 }
 
+function syncKeepOneRow() {
+  releaseKeepOneRow?.();
+  releaseKeepOneRow = undefined;
+  if (!props.keepOneRow) return;
+  const area = findArea();
+  if (area) releaseKeepOneRow = measureOneRowFloor(area);
+}
+
 watch(
   () => props.keepOneRow,
-  (enabled) => {
-    releaseKeepOneRow?.();
-    releaseKeepOneRow = undefined;
-    if (!enabled) return;
-    nextTick(() => {
-      const area = findArea();
-      if (area) releaseKeepOneRow = measureOneRowFloor(area);
-    });
-  },
+  () => nextTick(syncKeepOneRow),
   { immediate: true },
 );
 
 onBeforeUnmount(() => releaseKeepOneRow?.());
 
+const CURRENT_ROW = '[data-slot=mobile-nav-server-popover-list] [aria-current="true"]';
+const CONTENT_SELECTOR = "[data-slot=mobile-nav-server-popover-content]";
+
+function defaultInitialFocus(
+  openType: "touch" | "keyboard" | "mouse",
+  content: HTMLElement | null,
+) {
+  if (openType === "touch") return true;
+  return content?.querySelector<HTMLElement>(CURRENT_ROW) ?? true;
+}
+
 function handleOpenAutoFocus(event: Event) {
-  const handler = props.initialFocus;
-  if (!handler) return;
-  const next = handler("keyboard");
-  if (next === false) {
-    event.preventDefault();
-    return;
-  }
-  if (next !== true) {
-    event.preventDefault();
-    next.focus({ preventScroll: true });
-  }
+  const eventTarget = isHTMLElement(event.target) ? event.target : null;
+  const eventContent = eventTarget?.matches(CONTENT_SELECTOR)
+    ? eventTarget
+    : eventTarget?.querySelector<HTMLElement>(CONTENT_SELECTOR);
+  const content = eventContent ?? contentRef.value;
+  const next = props.initialFocus
+    ? props.initialFocus(context.openType.value)
+    : defaultInitialFocus(context.openType.value, content);
+  event.preventDefault();
+  if (next === false) return;
+  const target = next === true || next == null ? content : next;
+  target?.focus({ preventScroll: true });
 }
 </script>
 
@@ -152,10 +185,19 @@ function handleOpenAutoFocus(event: Event) {
   <PopoverPortal :to="portalTarget">
     <PopoverContent
       :ref="setContentRef"
-      v-bind="{ ...attrs, class: undefined, to: undefined, ...bindings }"
+      v-bind="{
+        ...attrs,
+        class: undefined,
+        style: undefined,
+        to: undefined,
+        ...bindings,
+      }"
       :reference="tabBarAnchor"
-      data-slot="mobile-nav-server-popover-content"
+      :data-slot="
+        (attrs['data-slot'] as string | undefined) ?? 'mobile-nav-server-popover-content'
+      "
       :class="contentClass"
+      :style="popupStyle"
       @escape-key-down="emit('escapeKeyDown', $event)"
       @pointer-down-outside="emit('pointerDownOutside', $event)"
       @focus-outside="emit('focusOutside', $event)"

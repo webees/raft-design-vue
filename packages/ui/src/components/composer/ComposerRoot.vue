@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cn } from "../../lib/cn";
 import { tv } from "../../lib/tv";
 
 defineOptions({ name: "RaftComposerRoot", inheritAttrs: false });
@@ -11,7 +10,7 @@ const classes = computed(() => composerRoot({ className: props.class }));
 </script>
 
 <template>
-  <form v-bind="attrs" :class="classes" data-slot="composer-root">
+  <form data-slot="composer-root" v-bind="attrs" :class="classes">
     <slot />
   </form>
 </template>

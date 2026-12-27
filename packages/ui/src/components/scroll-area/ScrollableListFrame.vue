@@ -20,6 +20,9 @@ const props = defineProps<{
 const attrs = useAttrs();
 const area = useScrollAreaContainer({ guttersPosition: "absolute", overscroll: "contain" });
 const restAttrs = computed(() => omitAttrs(attrs, "class"));
+const setFrame = (element: unknown) => {
+  area.frameRef.value = toElement(element);
+};
 const setContainer = (element: unknown) => {
   area.containerRef.value = toElement(element);
 };
@@ -27,6 +30,7 @@ const setContainer = (element: unknown) => {
 
 <template>
   <div
+    :ref="setFrame"
     :data-slot="`${viewportSlot}-frame`"
     :class="cn(area.blockClassName.value, frameClass)"
     :style="area.blockStyle.value"

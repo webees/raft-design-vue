@@ -3,6 +3,7 @@ import { Check, ChevronDown, LoaderCircle, Plus, X } from "lucide-vue-next";
 
 import { cn } from "../../lib/cn";
 import { useMobileViewport } from "../../lib/use-mobile-viewport";
+import { useOverflowTitle } from "../../lib/use-overflow-title";
 import ComboboxSelectList from "./ComboboxSelectList.vue";
 import { roomBelowIsShort } from "./combobox-select.list-side";
 import {
@@ -20,7 +21,7 @@ import type {
 
 defineOptions({ name: "RaftComboboxSelect", inheritAttrs: false });
 
-const props = withDefaults(defineProps<ComboboxSelectProps>(), {
+const props = withDefaults(defineProps<ComboboxSelectProps<ComboboxSelectOption, boolean>>(), {
   open: undefined,
   multiple: false,
   defaultValue: undefined,
@@ -28,6 +29,7 @@ const props = withDefaults(defineProps<ComboboxSelectProps>(), {
   valueField: "value",
   disabledField: "disabled",
   filterable: true,
+  filter: undefined,
   remote: false,
   loading: false,
   create: false,
@@ -43,20 +45,28 @@ const props = withDefaults(defineProps<ComboboxSelectProps>(), {
   autoHighlight: true,
   defaultOpen: false,
   defaultInputValue: "",
+  readOnly: undefined,
+  readonly: undefined,
+  required: undefined,
 });
 
 const emit = defineEmits<{
   "update:modelValue": [value: ComboboxSelectValue | ComboboxSelectValue[] | null];
   "update:open": [open: boolean];
   "update:inputValue": [value: string];
-  "value-change": [value: ComboboxSelectValue | ComboboxSelectValue[] | null];
+  "value-change": [
+    value: ComboboxSelectValue | ComboboxSelectValue[] | null,
+    option: ComboboxSelectOption | (ComboboxSelectOption | undefined)[] | null | undefined,
+  ];
   search: [query: string];
   clear: [];
 }>();
 
 const attrs = useAttrs();
 const root = ref<HTMLElement | null>(null);
+const popup = ref<HTMLElement | null>(null);
 const input = ref<HTMLInputElement | null>(null);
+useOverflowTitle(input, () => props.inputProps?.title);
 const listId = useId();
 const phone = useMobileViewport();
 const fieldBox = ref({ left: 0, top: 0, bottom: 0, width: 0 });
@@ -163,7 +173,11 @@ const messages = computed<ComboboxSelectMessages>(() => ({
   ...props.messages,
 }));
 const selectedValue = computed(() =>
-  props.modelValue !== undefined ? props.modelValue : looseValue.value,
+  props.modelValue !== undefined
+    ? props.modelValue
+    : props.value !== undefined
+      ? props.value
+      : looseValue.value,
 );
 const selectedValues = computed<ComboboxSelectValue[]>(() => {
   const value = selectedValue.value;
@@ -279,16 +293,30 @@ const listHeight = computed(() =>
 const css = computed(() =>
   cn("r-combobox-select", `r-combobox-select--${props.size}`, props.className),
 );
+const inputClass = computed(() => cn("r-combobox-select__input", props.inputProps?.class));
+const isReadonly = computed(() => Boolean(props.readOnly ?? props.readonly));
+const isRequired = computed(() => Boolean(props.required ?? props.inputProps?.required));
 
 function setValue(next: ComboboxSelectValue | ComboboxSelectValue[] | null) {
-  if (props.modelValue === undefined) looseValue.value = next;
+  if (props.modelValue === undefined && props.value === undefined) looseValue.value = next;
   emit("update:modelValue", next);
-  emit("value-change", next);
+  const optionFor = (value: ComboboxSelectValue) =>
+    normalised.value.records.get(value) ?? selected.value.find((record) => record.value === value);
+  const option = Array.isArray(next)
+    ? props.multiple
+      ? next.map((value) => optionFor(value)?.option)
+      : null
+    : next == null
+      ? null
+      : optionFor(next)?.option;
+  emit("value-change", next, option);
 }
 
 function setOpen(next: boolean) {
   if (props.open === undefined) looseOpen.value = next;
   emit("update:open", next);
+  props.onOpenChange?.(next);
+  void nextTick(() => props.onOpenChangeComplete?.(next));
   if (next) {
     activeIndex.value = props.autoHighlight ? firstEnabledIndex() : -1;
   } else {
@@ -301,7 +329,8 @@ function setOpen(next: boolean) {
 let suppressFocusOpenUntil = 0;
 
 function openOnFocus() {
-  if (Date.now() < suppressFocusOpenUntil) return;
+  if (Date.now() < suppressFocusOpenUntil || open.value || props.disabled || isReadonly.value)
+    return;
   setOpen(true);
 }
 
@@ -309,7 +338,7 @@ function setQuery(next: string, openList = true) {
   if (props.inputValue === undefined) looseQuery.value = next;
   emit("update:inputValue", next);
   emit("search", next);
-  props.onSearch?.(next);
+  props.onInputValueChange?.(next);
   if (openList && !open.value) setOpen(true);
   activeIndex.value = props.autoHighlight ? firstEnabledIndex() : -1;
 }
@@ -353,18 +382,18 @@ function removeValue(value: ComboboxSelectValue) {
 function clear() {
   setValue(props.multiple ? [] : null);
   setQuery("");
-  props.onClear?.();
   emit("clear");
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (props.disabled || props.readonly) return;
+  if (props.disabled || isReadonly.value) return;
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
+    const previous = activeIndex.value;
     if (!open.value) setOpen(true);
     const count = flatOptions.value.length;
     if (!count) return;
-    let next = activeIndex.value;
+    let next = previous >= 0 ? previous : event.key === "ArrowUp" ? 0 : -1;
     const direction = event.key === "ArrowDown" ? 1 : -1;
     for (let step = 0; step < count; step += 1) {
       next = (next + direction + count) % count;
@@ -383,7 +412,9 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 function onPointerDown(event: PointerEvent) {
-  if (root.value && !root.value.contains(event.target as Node)) setOpen(false);
+  const target = event.target as Node;
+  if (root.value?.contains(target) || popup.value?.contains(target)) return;
+  setOpen(false);
 }
 
 watch(filteredGroups, () => {
@@ -407,6 +438,9 @@ watch(
   open,
   (isOpen) => {
     if (isOpen) {
+      if (props.autoHighlight && activeIndex.value < 0) {
+        activeIndex.value = firstEnabledIndex();
+      }
       void nextTick(() => {
         measureField();
         keepRoomBelow();
@@ -432,11 +466,16 @@ onBeforeUnmount(() => {
     ref="root"
     v-bind="{ ...attrs, class: undefined }"
     :class="css"
-    :style="{ '--combobox-select-list-max-height': listHeight }"
+    :style="[props.style, { '--combobox-select-list-max-height': listHeight }]"
   >
     <div
       data-slot="combobox-select"
-      :class="cn('r-combobox-select__control', phone && 'r-combobox-select__control--phone')"
+      :class="
+        cn(
+          'r-combobox-select__control has-focus-visible:shadow-focus',
+          phone && 'r-combobox-select__control--phone',
+        )
+      "
       :data-status="status"
       :data-invalid="ariaInvalid ? '' : undefined"
       :data-disabled="disabled ? '' : undefined"
@@ -473,13 +512,16 @@ onBeforeUnmount(() => {
           :id="id"
           ref="input"
           data-slot="combobox-select-input"
-          class="r-combobox-select__input"
+          :class="inputClass"
+          :style="inputProps?.style"
           role="combobox"
-          :name="name"
+          :name="inputProps?.name ?? name"
+          :form="inputProps?.form ?? form"
           :value="query"
           :placeholder="selected.length ? '' : placeholder"
           :disabled="disabled"
-          :readonly="readonly || !filterable"
+          :readonly="isReadonly || !filterable"
+          :required="isRequired"
           :aria-label="ariaLabel"
           :aria-labelledby="ariaLabelledby"
           :aria-describedby="ariaDescribedby"
@@ -507,13 +549,16 @@ onBeforeUnmount(() => {
           :id="id"
           ref="input"
           data-slot="combobox-select-input"
-          class="r-combobox-select__input"
+          :class="inputClass"
+          :style="inputProps?.style"
           role="combobox"
-          :name="name"
+          :name="inputProps?.name ?? name"
+          :form="inputProps?.form ?? form"
           :value="query"
           :placeholder="selected[0] ? '' : placeholder"
           :disabled="disabled"
-          :readonly="readonly || !filterable"
+          :readonly="isReadonly || !filterable"
+          :required="isRequired"
           :aria-label="ariaLabel"
           :aria-labelledby="ariaLabelledby"
           :aria-describedby="ariaDescribedby"
@@ -553,16 +598,19 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <Teleport to="body">
+    <Teleport :to="portalProps?.container ?? 'body'">
       <div
         v-if="open"
+        ref="popup"
         data-raft-ui-overlay=""
         class="r-combobox-select__positioner"
         :style="positionerStyle"
+        v-bind="positionerProps"
       >
         <div
           data-slot="combobox-select-popup"
-          class="r-combobox-select__popup"
+          :class="['r-combobox-select__popup', popupProps?.class]"
+          :style="popupProps?.style"
           :data-size="size"
           :data-phone="phone ? '' : undefined"
         >

@@ -5,7 +5,7 @@ import Button from "../button/Button.vue";
 import { banner } from "./banner.variants";
 
 defineOptions({ name: "RaftBannerClose", inheritAttrs: false });
-withDefaults(
+const props = withDefaults(
   defineProps<{
     label?: string;
   }>(),
@@ -15,15 +15,15 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>();
 const attrs = useAttrs();
 const { close } = banner();
 const rootClass = computed(() => cn(close(), attrs.class as string));
+const closeLabel = computed(() => (attrs["aria-label"] as string | undefined) ?? props.label);
 </script>
 
 <template>
   <Button
     v-bind="{ ...attrs, class: undefined }"
-    type="button"
     variant="ghost"
     size="icon-md"
-    :aria-label="label"
+    :aria-label="closeLabel"
     :class="rootClass"
     data-banner-close=""
     @click="emit('click', $event)"

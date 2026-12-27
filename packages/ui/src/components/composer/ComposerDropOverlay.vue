@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cn } from "../../lib/cn";
 import { composerDropOverlay } from "./composer-drop-overlay.recipe";
 
 defineOptions({ name: "RaftComposerDropOverlay", inheritAttrs: false });
@@ -14,7 +13,7 @@ const classes = computed(() =>
 </script>
 
 <template>
-  <div v-bind="attrs" :class="classes" data-slot="composer-drop-overlay">
+  <div data-slot="composer-drop-overlay" v-bind="attrs" :class="classes">
     <slot />
   </div>
 </template>

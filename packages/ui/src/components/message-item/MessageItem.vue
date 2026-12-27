@@ -2,6 +2,7 @@
 import { Primitive } from "reka-ui";
 
 import { toElement } from "../../lib/dom";
+import { ownerWindow } from "../../lib/owner-window";
 import { messageItem } from "./message-item.recipe";
 import { provideMessageItemLabels, type MessageItemLabelPart } from "./message-item-context";
 
@@ -22,27 +23,64 @@ const props = withDefaults(
 );
 const attrs = useAttrs();
 
-const rootEl = ref<HTMLDivElement | null>(null);
 const parts: Record<MessageItemLabelPart, string[]> = { sender: [], time: [] };
+let root: HTMLElement | null = null;
+let mutations: MutationObserver | null = null;
+let wroteRole = false;
+let wroteLabelledBy: string | null = null;
 
 function syncLabels() {
-  const el = toElement(rootEl.value);
+  const el = root;
   if (!el) return;
   const ids = [...parts.sender, ...parts.time].join(" ");
-  const consumerRole = props.role ?? el.getAttribute("role") ?? undefined;
-  const consumerLabelledBy = props.ariaLabelledby;
-  const consumerLabel = props.ariaLabel;
+  const attrRole = el.getAttribute("role") ?? undefined;
+  const attrLabelledBy = el.getAttribute("aria-labelledby") ?? undefined;
+  const attrLabel = el.getAttribute("aria-label") ?? undefined;
+  const consumerRole = props.role ?? (wroteRole && attrRole === "article" ? undefined : attrRole);
+  const consumerLabelledBy =
+    props.ariaLabelledby ??
+    (wroteLabelledBy !== null && attrLabelledBy === wroteLabelledBy ? undefined : attrLabelledBy);
+  const consumerLabel = props.ariaLabel ?? attrLabel;
   if (consumerRole === undefined) {
     const named = ids !== "" || consumerLabel !== undefined || consumerLabelledBy !== undefined;
-    if (named) el.setAttribute("role", "article");
-    else el.removeAttribute("role");
+    if (named) {
+      if (el.getAttribute("role") !== "article") el.setAttribute("role", "article");
+      wroteRole = true;
+    } else {
+      if (el.hasAttribute("role")) el.removeAttribute("role");
+      wroteRole = false;
+    }
+  } else {
+    wroteRole = false;
   }
   if (consumerLabelledBy === undefined) {
     const nameable =
       consumerRole === undefined || !["none", "presentation", "generic"].includes(consumerRole);
-    if (consumerLabel === undefined && nameable && ids) el.setAttribute("aria-labelledby", ids);
-    else el.removeAttribute("aria-labelledby");
+    if (consumerLabel === undefined && nameable && ids) {
+      if (el.getAttribute("aria-labelledby") !== ids) {
+        el.setAttribute("aria-labelledby", ids);
+      }
+      wroteLabelledBy = ids;
+    } else {
+      if (el.hasAttribute("aria-labelledby")) el.removeAttribute("aria-labelledby");
+      wroteLabelledBy = null;
+    }
+  } else {
+    wroteLabelledBy = null;
   }
+}
+
+function setRoot(value: unknown) {
+  const element = toElement<HTMLElement>(value);
+  if (!element || element === root) return;
+  mutations?.disconnect();
+  root = element;
+  mutations = new (ownerWindow(element).MutationObserver)(syncLabels);
+  mutations.observe(element, {
+    attributeFilter: ["role", "aria-label", "aria-labelledby"],
+    attributes: true,
+  });
+  syncLabels();
 }
 
 provideMessageItemLabels((part, id) => {
@@ -60,21 +98,26 @@ const rootClass = computed(() =>
 );
 
 onMounted(syncLabels);
-watch(() => [props.role, props.ariaLabel, props.ariaLabelledby], syncLabels, {
-  flush: "post",
+onUpdated(syncLabels);
+onBeforeUnmount(() => {
+  mutations?.disconnect();
+});
+onUnmounted(() => {
+  mutations = null;
+  root = null;
 });
 </script>
 
 <template>
   <Primitive
-    ref="rootEl"
+    :ref="setRoot"
     :as="as"
     :as-child="asChild"
     v-bind="attrs"
-    data-slot="message-item"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-item'"
     data-message-item=""
-    :data-compact="compact ? 'true' : undefined"
-    :data-located="located ? '' : undefined"
+    :data-compact="(attrs['data-compact'] as string | undefined) ?? (compact ? 'true' : undefined)"
+    :data-located="(attrs['data-located'] as string | undefined) ?? (located ? '' : undefined)"
     :class="rootClass"
     :role="role"
     :aria-label="ariaLabel"

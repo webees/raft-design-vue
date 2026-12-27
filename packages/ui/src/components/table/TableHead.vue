@@ -22,7 +22,7 @@ const headClass = computed(() =>
     v-bind="{ ...attrs, class: undefined }"
     :class="headClass"
     :scope="scope"
-    data-slot="table-head"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'table-head'"
   >
     <slot />
   </th>

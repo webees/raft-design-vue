@@ -5,6 +5,7 @@ import Themes from "./pages/Themes.vue";
 import DesignDocs from "./pages/DesignDocs.vue";
 import Parity from "./pages/Parity.vue";
 import manifest from "../../../tooling/upstream/component-manifest.json";
+import themes from "../../../packages/ui/src/themes.json";
 
 type Tab = "gallery" | "tokens" | "themes" | "docs" | "parity";
 
@@ -18,7 +19,8 @@ const tabs: { id: Tab; label: string }[] = [
 
 const active = ref<Tab>("gallery");
 const dark = ref(false);
-const theme = ref("boring");
+const themeNames = Object.keys(themes.themes);
+const theme = ref(themeNames[0] ?? "boring");
 
 const componentRows = computed(() => Object.entries(manifest.components));
 const componentCount = computed(() => componentRows.value.length);
@@ -56,18 +58,7 @@ function applyTheme() {
           <span>主题</span>
           <select v-model="theme" @change="applyTheme">
             <option
-              v-for="name in [
-                'boring',
-                'bots',
-                'critters',
-                'space',
-                'desk',
-                'food',
-                'quest',
-                'weather',
-                'plants',
-                'spooky',
-              ]"
+              v-for="name in themeNames"
               :key="name"
               :value="name"
             >

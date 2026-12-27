@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { CSSProperties } from "vue";
 
-import { cn } from "../../lib/cn";
 import { comment } from "./comment.recipe";
 import { useCommentMargin } from "./comment-margin-context";
 
@@ -53,7 +52,7 @@ onBeforeUnmount(() => {
     :class="classes"
     :data-active="props.active ? '' : undefined"
     :data-animate="margin?.animate() ? '' : undefined"
-    data-slot="comment-margin-item"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'comment-margin-item'"
     :data-top="String(resolved)"
     :style="itemStyle"
   >

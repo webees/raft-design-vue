@@ -11,7 +11,7 @@ const senderClass = computed(() => messageReplies().sender({ className: attrs.cl
   <span
     v-bind="{ ...attrs, class: undefined }"
     :class="senderClass"
-    data-slot="message-replies-item-sender"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-replies-item-sender'"
   >
     <slot />
   </span>

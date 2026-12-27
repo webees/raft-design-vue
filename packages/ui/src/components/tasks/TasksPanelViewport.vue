@@ -12,12 +12,15 @@ const props = defineProps<{
 const attrs = useAttrs();
 const scrollAttrs = computed(() => omitAttrs(attrs, "class"));
 const rootClass = computed(() => tasksPanel().viewport({ className: attrs.class as string }));
+const slotName = computed(
+  () => (attrs["data-slot"] as string | undefined) ?? "tasks-panel-viewport",
+);
 </script>
 
 <template>
   <ScrollArea
     v-bind="scrollAttrs"
-    data-slot="tasks-panel-viewport"
+    :data-slot="slotName"
     :orientation="props.orientation ?? 'both'"
     :overscroll="props.overscroll ?? 'contain'"
     :class="rootClass"

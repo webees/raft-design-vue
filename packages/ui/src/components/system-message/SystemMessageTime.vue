@@ -10,7 +10,7 @@ const rootClass = computed(() => messageSystem().systemTime({ className: attrs.c
 <template>
   <span
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="system-message-item-time"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'system-message-item-time'"
     :class="rootClass"
   >
     <slot />

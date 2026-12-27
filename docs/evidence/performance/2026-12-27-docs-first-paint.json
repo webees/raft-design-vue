@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "kind": "raft-docs-first-paint",
+  "recordedAt": "2026-12-27T08:29:12.143Z",
+  "command": "bun run --cwd packages/ui measure:docs-first-paint -- --output=docs/evidence/performance/2026-12-27-docs-first-paint.json",
+  "environment": {
+    "bun": "1.4.4",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "browser": "161.0.8219.4",
+    "viewport": "1440x900",
+    "deviceScaleFactor": 1,
+    "locale": "en-US",
+    "colorScheme": "light",
+    "reducedMotion": "reduce",
+    "transport": "localhost HTTP without compression"
+  },
+  "entry": {
+    "assets": [
+      {
+        "path": "/static/css/index.861fdce58a.css",
+        "rawBytes": 477140,
+        "gzipBytes": 73756
+      },
+      {
+        "path": "/static/js/i.10a328900c.js",
+        "rawBytes": 380635,
+        "gzipBytes": 119483
+      },
+      {
+        "path": "/static/js/index.898b1c7dd0.js",
+        "rawBytes": 3255227,
+        "gzipBytes": 952272
+      },
+      {
+        "path": "/static/js/lib-vue.986f65d8b7.js",
+        "rawBytes": 123161,
+        "gzipBytes": 46813
+      }
+    ],
+    "rawBytes": 4236163,
+    "gzipBytes": 1192324,
+    "budgets": {
+      "gzipBytes": 1300000
+    }
+  },
+  "samples": [
+    {
+      "sample": 1,
+      "wallMs": 1016.3794579999999,
+      "timeToFirstByteMs": 3.6000000089406967,
+      "domContentLoadedMs": 187.80000001192093,
+      "loadMs": 506.5,
+      "firstPaintMs": 208,
+      "firstContentfulPaintMs": 208,
+      "largestContentfulPaintMs": 208,
+      "resourceCount": 11,
+      "transferBytes": 4332678,
+      "decodedBytes": 4329378
+    },
+    {
+      "sample": 2,
+      "wallMs": 892.4145409999999,
+      "timeToFirstByteMs": 1,
+      "domContentLoadedMs": 150.1000000089407,
+      "loadMs": 375.6000000089407,
+      "firstPaintMs": 164,
+      "firstContentfulPaintMs": 164,
+      "largestContentfulPaintMs": 164,
+      "resourceCount": 11,
+      "transferBytes": 4332678,
+      "decodedBytes": 4329378
+    },
+    {
+      "sample": 3,
+      "wallMs": 1002.9083340000002,
+      "timeToFirstByteMs": 0.7999999970197678,
+      "domContentLoadedMs": 148.59999999403954,
+      "loadMs": 486.69999998807907,
+      "firstPaintMs": 164,
+      "firstContentfulPaintMs": 164,
+      "largestContentfulPaintMs": 164,
+      "resourceCount": 11,
+      "transferBytes": 4332678,
+      "decodedBytes": 4329378
+    }
+  ],
+  "summary": {
+    "wallMs": {
+      "p50": 1002.9083340000002,
+      "p95": 1016.3794579999999,
+      "max": 1016.3794579999999
+    },
+    "timeToFirstByteMs": {
+      "p50": 1,
+      "p95": 3.6000000089406967,
+      "max": 3.6000000089406967
+    },
+    "domContentLoadedMs": {
+      "p50": 150.1000000089407,
+      "p95": 187.80000001192093,
+      "max": 187.80000001192093
+    },
+    "loadMs": {
+      "p50": 486.69999998807907,
+      "p95": 506.5,
+      "max": 506.5
+    },
+    "firstPaintMs": {
+      "p50": 164,
+      "p95": 208,
+      "max": 208
+    },
+    "firstContentfulPaintMs": {
+      "p50": 164,
+      "p95": 208,
+      "max": 208
+    },
+    "largestContentfulPaintMs": {
+      "p50": 164,
+      "p95": 208,
+      "max": 208
+    }
+  }
+}

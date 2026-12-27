@@ -1,3 +1,4 @@
+import { ownerWindow } from "../../lib/owner-window";
 import type { ScrollAreaOrientation, ScrollAreaScrollToElementOptions } from "./types";
 
 type ScrollAlign = NonNullable<ScrollAreaScrollToElementOptions["block"]>;
@@ -79,7 +80,7 @@ export function scrollToElement(
   }
 
   if (orientation !== "vertical") {
-    const rtl = getComputedStyle(container).direction === "rtl";
+    const rtl = ownerWindow(container).getComputedStyle(container).direction === "rtl";
     const max = container.scrollWidth - container.clientWidth;
     const inline = orientation === "horizontal";
     let align: ScrollAlign = inline ? block : "nearest";

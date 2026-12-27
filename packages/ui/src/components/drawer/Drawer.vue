@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { DrawerRoot } from "reka-ui";
 
-import { OverlayLayer, useEnclosingOverlayKind } from "../../lib/overlay-depth";
-import { useIsControlled } from "../../lib/use-controlled-state";
+import { OverlayLayer } from "../../lib/overlay-depth";
+import { useOpenAfterMount } from "../../lib/use-open-after-mount";
 import { provideDrawerConfig } from "./drawer-context";
 
 defineOptions({ name: "RaftDrawer", inheritAttrs: false });
@@ -34,8 +34,7 @@ const swipeAxis = computed<"x" | "y">(() =>
   props.swipeDirection === "up" || props.swipeDirection === "down" ? "y" : "x",
 );
 
-const controlled = useIsControlled("open");
-const openProps = computed(() => (controlled.value ? { open: props.open === true } : {}));
+const openProps = useOpenAfterMount(props, (open) => emit("update:open", open));
 
 provideDrawerConfig(
   reactive({
@@ -43,22 +42,23 @@ provideDrawerConfig(
     swipeAxis,
     swipeDirection: computed(() => props.swipeDirection),
     hasSnapPoints: computed(() => (props.snapPoints?.length ?? 0) > 0),
-    nested: computed(() => useEnclosingOverlayKind() === "dialog"),
+    nested: false,
   }),
 );
 </script>
 
 <template>
   <DrawerRoot
-    v-bind="{ ...$attrs, ...openProps }"
-    :default-open="defaultOpen"
+    v-bind="$attrs"
+    :open="openProps.open.value"
+    :default-open="openProps.defaultOpen"
     :modal="modal"
     :swipe-direction="swipeDirection"
     :snap-points="snapPoints"
     :snap-point="snapPoint"
     :default-snap-point="defaultSnapPoint"
     :snap-to-sequential-points="snapToSequentialPoints"
-    @update:open="emit('update:open', $event)"
+    @update:open="openProps.handleOpenChange"
     @update:open-complete="emit('update:openComplete', $event)"
     @update:snap-point="emit('update:snapPoint', $event)"
   >

@@ -5,6 +5,7 @@ export { default as AvatarBadge } from "./AvatarBadge.vue";
 export { AvatarGroup } from "./parts";
 export { default as AvatarGroupButton } from "./AvatarGroupButton.vue";
 export { default as AvatarGroupCount } from "./AvatarGroupCount.vue";
+export { AvatarOrigin } from "./AvatarOrigin";
 export { avatarVariants } from "./avatar.variants";
-export type { AvatarSize, AvatarType } from "./avatar.variants";
+export type { AvatarBadgePosition, AvatarSize, AvatarType } from "./avatar.variants";
 export type { AvatarBadgeOffset } from "./avatar.types";

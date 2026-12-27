@@ -13,6 +13,10 @@ const props = defineProps<{
 const attrs = useAttrs();
 const styles = workspaceButton();
 const rootClass = computed(() => cn(styles.root(), props.class));
+const forwardedAttrs = computed(() => {
+  const { class: _class, ...rest } = attrs;
+  return rest;
+});
 </script>
 
 <template>
@@ -21,7 +25,7 @@ const rootClass = computed(() => cn(styles.root(), props.class));
     size="md"
     data-slot="workspace-button"
     :class="rootClass"
-    v-bind="attrs"
+    v-bind="forwardedAttrs"
   >
     <slot />
     <ChevronDown

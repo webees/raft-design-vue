@@ -20,7 +20,7 @@ if (!lock) {
   const message = "No upstream.lock.json found. Run `bun run sync:upstream`.";
   if (json) console.log(JSON.stringify({ status: "missing-lock", message }));
   else console.error(message);
-  process.exit(1);
+  process.exit(2);
 }
 
 if (lock.commit === latest) {
@@ -91,4 +91,4 @@ if (json) {
     ].join("\n"),
   );
 }
-process.exit(1);
+process.exit(2);

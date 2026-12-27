@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { DropdownMenuSubContent } from "reka-ui";
 import { useDropdownContent } from "./use-dropdown-content";
+import MenuScrollContent from "../../lib/MenuScrollContent.vue";
 
 defineOptions({ name: "RaftDropdownMenuSubContent", inheritAttrs: false });
 
@@ -11,13 +12,15 @@ withDefaults(
     alignOffset?: number;
     avoidCollisions?: boolean;
     forceMount?: boolean;
+    sticky?: "partial" | "always";
   }>(),
   {
     sideOffset: 4,
     align: "start",
-    alignOffset: 0,
+    alignOffset: -4,
     avoidCollisions: true,
     forceMount: undefined,
+    sticky: "always",
   },
 );
 
@@ -31,11 +34,12 @@ const { positionerClass, contentClass, contentAttrs, vars } = useDropdownContent
     :align="align"
     :align-offset="alignOffset"
     :avoid-collisions="avoidCollisions"
+    :sticky="sticky"
     :force-mount="forceMount"
     :class="positionerClass"
   >
-    <div data-slot="dropdown-menu-content" :class="contentClass" :style="vars">
+    <MenuScrollContent slot-prefix="dropdown-menu" :class="contentClass" :style="vars">
       <slot />
-    </div>
+    </MenuScrollContent>
   </DropdownMenuSubContent>
 </template>

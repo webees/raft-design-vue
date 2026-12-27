@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { StyleValue } from "vue";
+import { normalizeStyle, type StyleValue } from "vue";
 
 import { cn } from "../../lib/cn";
 import { appShell } from "./app-shell.variants";
@@ -30,13 +30,6 @@ const open = computed(() =>
   controlled.value ? Boolean(props.sidebarOpen) : uncontrolledOpen.value,
 );
 
-watch(
-  () => props.defaultSidebarOpen,
-  (value) => {
-    if (!controlled.value) uncontrolledOpen.value = value;
-  },
-);
-
 const sidebarWidth = ref(0);
 const sidebarId = ref<string | undefined>(undefined);
 
@@ -53,18 +46,26 @@ const setSidebarWidth = (width: number) => {
 
 provide(
   appShellSidebarKey,
-  reactive({
-    collapsible: props.sidebarCollapsible,
-    open,
+  reactive<import("./app-shell-context").AppShellSidebarContextValue>({
+    get collapsible() {
+      return props.sidebarCollapsible;
+    },
+    get open() {
+      return open.value;
+    },
     setOpen,
-    sidebarId,
+    get sidebarId() {
+      return sidebarId.value;
+    },
     setSidebarId: (id: string | undefined) => {
       sidebarId.value = id;
     },
-    sidebarWidth,
+    get sidebarWidth() {
+      return sidebarWidth.value;
+    },
     setSidebarWidth,
     toggle: () => setOpen(!open.value),
-  }) as unknown as import("./app-shell-context").AppShellSidebarContextValue,
+  }),
 );
 
 const rootClass = computed(() =>
@@ -72,21 +73,21 @@ const rootClass = computed(() =>
 );
 
 const rootStyle = computed<StyleValue>(() => {
-  if (!props.sidebarCollapsible) return attrs.style as StyleValue;
-  return {
-    ...(attrs.style as Record<string, string> | undefined),
-    "--app-shell-sidebar-width": `${sidebarWidth.value}px`,
-  };
+  const base = normalizeStyle(attrs.style);
+  if (!props.sidebarCollapsible) return base;
+  const width = { "--app-shell-sidebar-width": `${sidebarWidth.value}px` };
+  if (Array.isArray(base)) return [...base, width];
+  return base && typeof base === "object" ? { ...base, ...width } : width;
 });
 </script>
 
 <template>
   <div
-    v-bind="{ ...attrs, class: undefined, style: undefined }"
     data-slot="app-shell-root"
     :data-state="sidebarCollapsible ? (open ? 'expanded' : 'collapsed') : undefined"
     :class="rootClass"
     :style="rootStyle"
+    v-bind="{ ...attrs, class: undefined, style: undefined }"
   >
     <slot />
   </div>

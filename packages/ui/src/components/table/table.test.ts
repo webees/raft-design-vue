@@ -76,6 +76,8 @@ describe("Table", () => {
 
     const button = wrapper.find("[data-slot=table-sort-button]");
     expect(button.attributes("type")).toBe("button");
+    expect(button.classes()).toContain("px-3");
+    expect(button.classes()).toContain("py-2");
     expect(wrapper.find("th").attributes("aria-sort")).toBeUndefined();
 
     await button.trigger("click");
@@ -94,6 +96,16 @@ describe("Table", () => {
 
     expect(wrapper.find("[data-slot=table-sort-arrow]").exists()).toBe(false);
     expect(wrapper.find("[data-slot=table-sort-arrow-space]").exists()).toBe(true);
+  });
+
+  it("preserves caller button semantics and data-slot overrides", () => {
+    const wrapper = mount({
+      components,
+      template: `<TableSortButton type="submit" data-slot="custom-sort">Name</TableSortButton>`,
+    });
+
+    expect(wrapper.attributes("type")).toBe("submit");
+    expect(wrapper.attributes("data-slot")).toBe("custom-sort");
   });
 
   it("renders a horizontal ScrollArea with the table as its own child", () => {

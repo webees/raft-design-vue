@@ -12,7 +12,7 @@ const props = withDefaults(
     wrap?: boolean;
     interactive?: boolean;
   }>(),
-  { active: false, tone: undefined, wrap: false, interactive: true },
+  { active: false, tone: "default", wrap: false, interactive: true },
 );
 
 const attrs = useAttrs();
@@ -29,13 +29,13 @@ const classes = computed(() =>
 <template>
   <component
     :is="interactive ? 'button' : 'div'"
-    v-bind="{ ...attrs, class: undefined }"
     :type="interactive ? 'button' : undefined"
     data-slot="sidebar-item"
     :data-active="active ? 'true' : undefined"
-    :data-tone="tone"
+    :data-tone="tone === 'default' ? undefined : tone"
     :data-wrap="wrap ? 'true' : undefined"
     :class="classes"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </component>

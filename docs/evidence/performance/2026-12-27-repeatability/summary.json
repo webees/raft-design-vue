@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-27T08:16:24Z",
+  "command": "PERFORMANCE_REPORT_DIR=docs/evidence/performance/2026-12-27-repeatability/run-N bun run --cwd packages/ui test:performance",
+  "environment": "Darwin arm64; Bun 1.4.4; Headless Chromium 161.0.8219.4; 18 logical CPUs; 32 GB memory; 414x896; DPR 1",
+  "budgets": {
+    "interactionP95Ms": 150,
+    "lifecycleP95Ms": 500,
+    "virtualMountP95Ms": 500,
+    "virtualScrollP95Ms": 100,
+    "peakDomRows": 160
+  },
+  "runs": [
+    {
+      "run": 1,
+      "interactions": {
+        "measuredAt": "2026-12-27T08:16:16.011Z",
+        "maxP95Ms": 16.7,
+        "heapDeltaBytes": 2865052
+      },
+      "virtualList": {
+        "measuredAt": "2026-12-27T08:16:17.488Z",
+        "maxMountP95Ms": 19.4,
+        "maxScrollP95Ms": 2.1,
+        "maxRendersPerScroll": 38.03,
+        "peakDomRows": 54,
+        "maxDroppedFrameRatio": 0,
+        "longTasks": 0,
+        "heapDeltaBytes": 1366824
+      }
+    },
+    {
+      "run": 2,
+      "interactions": {
+        "measuredAt": "2026-12-27T08:16:19.426Z",
+        "maxP95Ms": 17.1,
+        "heapDeltaBytes": 2865220
+      },
+      "virtualList": {
+        "measuredAt": "2026-12-27T08:16:20.902Z",
+        "maxMountP95Ms": 18.8,
+        "maxScrollP95Ms": 2.2,
+        "maxRendersPerScroll": 38.03,
+        "peakDomRows": 54,
+        "maxDroppedFrameRatio": 0,
+        "longTasks": 0,
+        "heapDeltaBytes": 1366776
+      }
+    },
+    {
+      "run": 3,
+      "interactions": {
+        "measuredAt": "2026-12-27T08:16:22.775Z",
+        "maxP95Ms": 16.9,
+        "heapDeltaBytes": 2865012
+      },
+      "virtualList": {
+        "measuredAt": "2026-12-27T08:16:24.221Z",
+        "maxMountP95Ms": 18.7,
+        "maxScrollP95Ms": 2.6,
+        "maxRendersPerScroll": 38.03,
+        "peakDomRows": 54,
+        "maxDroppedFrameRatio": 0,
+        "longTasks": 0,
+        "heapDeltaBytes": 1366796
+      }
+    }
+  ],
+  "observedMaximum": {
+    "interactionP95Ms": 17.1,
+    "virtualMountP95Ms": 19.4,
+    "virtualScrollP95Ms": 2.6,
+    "maxRendersPerScroll": 38.03,
+    "peakDomRows": 54,
+    "maxDroppedFrameRatio": 0,
+    "longTasks": 0,
+    "interactionHeapDeltaBytes": 2865220,
+    "virtualListHeapDeltaBytes": 1366824
+  },
+  "rawReports": [
+    "run-1/interactions.json",
+    "run-1/virtual-list.json",
+    "run-2/interactions.json",
+    "run-2/virtual-list.json",
+    "run-3/interactions.json",
+    "run-3/virtual-list.json"
+  ]
+}

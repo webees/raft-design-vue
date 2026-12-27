@@ -37,7 +37,9 @@ const handleClass = computed(() => cn(styles.handle(), props.class));
     :disabled="disabled"
     :aria-label="ariaLabel"
     :data-orientation="handleOrientation"
-    data-slot="resizable-handle"
+    :data-slot="(attrs['data-slot'] as string) ?? 'resizable-handle'"
     :class="handleClass"
-  />
+  >
+    <slot />
+  </SplitterResizeHandle>
 </template>

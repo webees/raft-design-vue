@@ -21,7 +21,7 @@ const rootClass = computed(() =>
 <template>
   <AvatarRoot
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="avatar"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'avatar'"
     :data-size="size"
     :data-type="type"
     :class="rootClass"

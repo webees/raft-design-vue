@@ -9,7 +9,8 @@ export const tasksPanel = tv({
     toolbar: [
       "grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2",
       "@min-md/tasks:flex @min-md/tasks:flex-wrap @min-md/tasks:items-center @min-md/tasks:justify-between",
-      "min-h-(--header-height) border-b border-line-seam bg-layer-canvas px-(--surface-inset) py-3",
+      "min-h-list-toolbar border-b border-line-seam bg-layer-canvas px-(--surface-inset) py-list-toolbar-air",
+      "**:data-[slot=segmented-control]:my-[-3px]",
       "md:pointer-fine:@min-[40rem]/tasks:py-0",
       "@max-md/tasks:px-4",
     ],
@@ -28,7 +29,7 @@ export const tasksPanel = tv({
     toolbarLabel: [
       "inline-flex items-center",
       "[&_svg]:size-3.5 [&_svg]:shrink-0 [&>svg:last-child]:size-3",
-      "h-8 md:pointer-fine:h-control gap-1.5 rounded-control px-2.5",
+      "h-control-small gap-1.5 rounded-control px-2.5",
       "bg-transparent inset-ring inset-ring-line-seam",
       "font-sans text-footnote font-semibold text-foreground-muted whitespace-nowrap",
     ],

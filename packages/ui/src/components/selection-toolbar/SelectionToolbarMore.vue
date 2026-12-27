@@ -29,7 +29,6 @@ const moreClass = computed(() =>
 <template>
   <Button
     v-bind="{ ...attrs, class: undefined, ...fit.props.value }"
-    data-slot="button"
     data-selection-toolbar-more=""
     variant="ghost"
     size="md"

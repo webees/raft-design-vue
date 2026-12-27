@@ -19,9 +19,9 @@ const button = appLinkCard().placeholderButton();
 
 <template>
   <div
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="app-link-card-placeholder"
     aria-busy="true"
+    v-bind="{ ...attrs, class: undefined }"
     :class="frameClass"
   >
     <slot />

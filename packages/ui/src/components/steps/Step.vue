@@ -8,6 +8,7 @@ defineOptions({ name: "RaftStep", inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
     title?: string;
+    subtitle?: string;
     description?: string;
     status?: StepStatus;
     icon?: unknown;
@@ -17,6 +18,7 @@ const props = withDefaults(
   }>(),
   {
     title: undefined,
+    subtitle: undefined,
     description: undefined,
     status: undefined,
     icon: undefined,
@@ -50,7 +52,7 @@ const status = computed<StepStatus>(() => {
 
 const isCurrent = computed(() => steps.current !== undefined && index.value === steps.current);
 const clickable = computed(() => steps.select !== undefined && !props.disabled);
-const body = computed(() => slots.default?.() ?? props.description);
+const body = computed(() => slots.default?.() ?? props.description ?? props.subtitle);
 
 const rootClass = computed(() =>
   cn(

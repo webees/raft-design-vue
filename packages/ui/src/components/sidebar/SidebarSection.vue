@@ -22,12 +22,13 @@ const rootClass = computed(() =>
 
 <template>
   <CollapsibleRoot
-    v-bind="{ ...attrs, class: undefined }"
+    as="section"
     data-slot="sidebar-section"
     :default-open="defaultOpen"
     :open="open"
     :class="rootClass"
     @update:open="emit('update:open', $event)"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </CollapsibleRoot>

@@ -22,7 +22,7 @@ const corners = [
     :as-child="asChild"
     v-bind="{ ...attrs, class: undefined }"
     :class="rootClass"
-    data-slot="code-block-body"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'code-block-body'"
   >
     <span
       v-for="point in corners"

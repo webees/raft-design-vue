@@ -13,12 +13,18 @@ interface TaskTreePartsOptions {
   /** `data-slot` prefix, e.g. `task-board-column`. */
   namespace: string;
   recipe: () => Record<string, Slot>;
+  defaultChevron?: boolean;
 }
 
 const kebab = (value: string) => value.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
 
 /** The parts shared by a task board column and a task list section. */
-export function createTaskTreeParts({ prefix, namespace, recipe }: TaskTreePartsOptions) {
+export function createTaskTreeParts({
+  prefix,
+  namespace,
+  recipe,
+  defaultChevron = false,
+}: TaskTreePartsOptions) {
   const part = (name: string, slot: string, tag: string) =>
     defineComponent({
       name: `${prefix}${name}`,
@@ -29,7 +35,8 @@ export function createTaskTreeParts({ prefix, namespace, recipe }: TaskTreeParts
             tag,
             {
               ...attrs,
-              "data-slot": `${namespace}-${kebab(name)}`,
+              "data-slot":
+                (attrs["data-slot"] as string | undefined) ?? `${namespace}-${kebab(name)}`,
               class: recipe()[slot]!({ className: attrs.class as string }),
             },
             slots.default?.(),
@@ -47,7 +54,7 @@ export function createTaskTreeParts({ prefix, namespace, recipe }: TaskTreeParts
           "span",
           {
             ...attrs,
-            "data-slot": `${namespace}-badge`,
+            "data-slot": (attrs["data-slot"] as string | undefined) ?? `${namespace}-badge`,
             class: cn(recipe().badge!(), attrs.class as string),
           },
           [h(TaskStatusIcon, { status: props.status }), slots.default?.()],
@@ -64,10 +71,11 @@ export function createTaskTreeParts({ prefix, namespace, recipe }: TaskTreeParts
           "span",
           {
             ...attrs,
-            "data-slot": `${namespace}-chevron`,
+            "data-slot": (attrs["data-slot"] as string | undefined) ?? `${namespace}-chevron`,
             class: recipe().chevron!({ className: attrs.class as string }),
           },
-          slots.default?.() ?? [h(ChevronDown, { "aria-hidden": "true" })],
+          slots.default?.() ??
+            (defaultChevron ? [h(ChevronDown, { "aria-hidden": "true" })] : undefined),
         );
     },
   });

@@ -143,4 +143,19 @@ describe("Panel", () => {
     expect(wrapper.attributes("data-slot")).toBe("panel-header");
     expect(wrapper.text()).toBe("Nav");
   });
+
+  it("lets callers override panel slots and the split action role", () => {
+    const notice = mount(PanelNotice, { attrs: { "data-slot": "custom-notice" } });
+    const split = mount(PanelSplitAction, {
+      attrs: { role: "toolbar", "data-slot": "custom-split" },
+    });
+    const viewport = mount(PanelScrollViewport, {
+      attrs: { "data-slot": "custom-viewport" },
+    });
+
+    expect(notice.attributes("data-slot")).toBe("custom-notice");
+    expect(split.attributes("role")).toBe("toolbar");
+    expect(split.attributes("data-slot")).toBe("custom-split");
+    expect(viewport.attributes("data-slot")).toBe("custom-viewport");
+  });
 });

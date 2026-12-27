@@ -20,4 +20,30 @@ describe("WebTopBar", () => {
     expect(wrapper.get("[data-slot=web-top-bar-center]").text()).toBe("Search");
     expect(wrapper.get("[data-slot=web-top-bar-end]").text()).toBe("End");
   });
+
+  it("supports polymorphic rendering and caller attribute overrides", () => {
+    const wrapper = mount(WebTopBarRoot, {
+      props: { as: "header" },
+      attrs: {
+        "data-slot": "app-top-bar",
+        class: ["caller-class"],
+        "aria-label": "Workspace",
+      },
+      slots: { default: "Top bar" },
+    });
+    expect(wrapper.element.tagName).toBe("HEADER");
+    expect(wrapper.attributes("data-slot")).toBe("app-top-bar");
+    expect(wrapper.attributes("aria-label")).toBe("Workspace");
+    expect(wrapper.classes()).toContain("caller-class");
+  });
+
+  it("merges asChild props onto the caller element", () => {
+    const wrapper = mount(WebTopBarRoot, {
+      props: { asChild: true },
+      attrs: { "data-slot": "composed-top-bar" },
+      slots: { default: '<section class="composed">Top bar</section>' },
+    });
+    expect(wrapper.get(".composed").attributes("data-slot")).toBe("composed-top-bar");
+    expect(wrapper.get(".composed").classes()).toContain("grid");
+  });
 });

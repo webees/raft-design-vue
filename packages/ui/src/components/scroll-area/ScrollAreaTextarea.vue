@@ -18,10 +18,12 @@ const props = withDefaults(
     class?: string;
     hideDelay?: number;
     onEdgeChange?: (edges: ScrollAreaEdges) => void;
+    onInput?: (event: Event) => void;
     overscroll?: ScrollAreaOverscroll;
     size?: ScrollAreaSize;
     trigger?: ScrollAreaTrigger;
     wrapperClass?: string;
+    wrapperClassName?: string;
     wrapperStyle?: CSSProperties;
   }>(),
   {
@@ -37,11 +39,11 @@ const attrs = useAttrs();
 const area = useScrollAreaContainer({
   fade: false,
   guttersPosition: "absolute",
-  hideDelay: props.hideDelay,
+  hideDelay: () => props.hideDelay,
   onEdgeChange: (edges) => props.onEdgeChange?.(edges),
-  overscroll: props.overscroll,
-  size: props.size,
-  trigger: props.trigger,
+  overscroll: () => props.overscroll,
+  size: () => props.size,
+  trigger: () => props.trigger,
 });
 
 const textarea = ref<HTMLTextAreaElement | null>(null);
@@ -56,13 +58,18 @@ const setTextarea = (element: unknown) => {
 };
 
 const frameClass = computed(() =>
-  cn(area.blockClassName.value, "r-scroll-area--textarea", props.wrapperClass),
+  cn(
+    area.blockClassName.value,
+    "r-scroll-area--textarea",
+    props.wrapperClassName ?? props.wrapperClass,
+  ),
 );
 
 const frameStyle = computed(() => [props.wrapperStyle, area.blockStyle.value]);
 
-const handleInput = () => {
+const handleInput = (event: Event) => {
   area.measure();
+  props.onInput?.(event);
 };
 
 onMounted(() => area.measure());

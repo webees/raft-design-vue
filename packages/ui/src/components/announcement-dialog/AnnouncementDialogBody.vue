@@ -12,8 +12,7 @@ const bodyClass = computed(() => announcement().body({ className: attrs.class as
   <ScrollArea
     v-bind="{ ...attrs, class: undefined }"
     :class="bodyClass"
-    data-slot="announcement-body"
-    tabindex="-1"
+    :data-slot="(attrs['data-slot'] as string) ?? 'announcement-body'"
   >
     <slot />
   </ScrollArea>

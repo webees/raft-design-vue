@@ -1,21 +1,17 @@
 <script setup lang="ts">
-import { Primitive } from "reka-ui";
+import { cn } from "../../lib/cn";
+import { primitivePartAttrs } from "../../lib/primitive-part";
 import { kbdButton } from "./kbd-button.variants";
 
 defineOptions({ name: "RaftKbdButtonCaret", inheritAttrs: false });
 
-defineProps<{ as?: string }>();
-
 const attrs = useAttrs();
-const caretClass = computed(() => kbdButton().caret({ className: attrs.class as string }));
+const caretClass = computed(() => cn(kbdButton().caret(), attrs.class as string | undefined));
+const rootAttrs = computed(() =>
+  primitivePartAttrs(attrs, "kbd-button-caret", { "aria-hidden": "true" }),
+);
 </script>
 
 <template>
-  <Primitive
-    :as="as ?? 'span'"
-    v-bind="{ ...attrs, class: undefined }"
-    aria-hidden="true"
-    data-slot="kbd-button-caret"
-    :class="caretClass"
-  />
+  <span v-bind="rootAttrs" :class="caretClass" />
 </template>

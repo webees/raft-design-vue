@@ -1,5 +1,4 @@
 import { createSlotPart, recipePart } from "../../lib/slot-part";
-import { useFitItem } from "../fit-toolbar/use-fit-item";
 import { selectionToolbar } from "./selection-toolbar.recipe";
 
 function part(
@@ -24,16 +23,6 @@ export const SelectionToolbarCountValue = part(
   "selection-toolbar-count-value",
   "countValue",
 );
-export const SelectionToolbarHint = createSlotPart({
-  name: "RaftSelectionToolbarHint",
-  tag: "span",
-  dataSlot: "selection-toolbar-hint",
-  className: () => selectionToolbar().hint(),
-  rootProps: () => {
-    const item = useFitItem({ label: 10 });
-    return { ...item.props.value, ref: item.ref };
-  },
-});
 export const SelectionToolbarActions = part(
   "RaftSelectionToolbarActions",
   "div",

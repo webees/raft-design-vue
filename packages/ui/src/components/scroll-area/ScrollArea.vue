@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Ref } from "vue";
+import type { ClassValue, Ref } from "vue";
 
 import { cn } from "../../lib/cn";
 import ScrollAreaGutters from "./ScrollAreaGutters.vue";
@@ -10,9 +10,10 @@ defineOptions({ name: "RaftScrollArea", inheritAttrs: false });
 
 const props = withDefaults(
   defineProps<
-    Omit<ScrollAreaOwnProps, "actionsRef" | "class" | "contentClass"> & {
+    Omit<ScrollAreaOwnProps, "actionsRef" | "class" | "contentClass" | "contentClassName"> & {
       actionsRef?: Ref<ScrollAreaActions | null> | null;
       contentClass?: string;
+      contentClassName?: string;
     }
   >(),
   {
@@ -27,17 +28,23 @@ const props = withDefaults(
 );
 
 const attrs = useAttrs();
+const rootAttrs = computed(() => {
+  const bound = { ...attrs };
+  delete bound.class;
+  delete bound.style;
+  return bound;
+});
 
 const area = useScrollAreaContainer({
-  actionsRef: props.actionsRef ?? undefined,
-  fade: props.fade,
-  hideDelay: props.hideDelay,
+  actionsRef: props.actionsRef || void 0,
+  fade: () => props.fade,
+  hideDelay: () => props.hideDelay,
   onEdgeChange: (edges) => props.onEdgeChange?.(edges),
-  orientation: props.orientation,
-  overscroll: props.overscroll,
-  railInset: props.railInset,
-  size: props.size,
-  trigger: props.trigger,
+  orientation: () => props.orientation,
+  overscroll: () => props.overscroll,
+  railInset: () => props.railInset ?? null,
+  size: () => props.size,
+  trigger: () => props.trigger,
 });
 
 const setRoot = (element: unknown) => {
@@ -53,12 +60,19 @@ const setContent = (element: unknown) => {
 };
 
 const hasContentWrapper = computed(
-  () => props.contentClass !== undefined || props.contentStyle !== undefined || props.fade,
+  () =>
+    props.contentClass !== undefined ||
+    props.contentClassName !== undefined ||
+    props.contentStyle !== undefined ||
+    props.fade,
 );
 
-const rootClass = computed(() => cn(area.blockClassName.value, "r-scroll-area__viewport"));
+const rootClass = computed(() =>
+  cn(area.blockClassName.value, "r-scroll-area__viewport", attrs.class as ClassValue | undefined),
+);
 
 const rootStyle = computed(() => [area.blockStyle.value, props.style]);
+const contentClass = computed(() => props.contentClassName ?? props.contentClass);
 
 defineExpose({
   measure: area.measure,
@@ -71,19 +85,19 @@ defineExpose({
   <component
     :is="props.as"
     :ref="setRoot"
-    data-slot="scroll-area"
+    v-bind="rootAttrs"
+    :data-slot="(attrs['data-slot'] as string) ?? 'scroll-area'"
     :class="rootClass"
     :style="rootStyle"
     :tabindex="props.tabIndex ?? (area.scrollable() ? 0 : undefined)"
     @scroll="props.onScroll"
-    v-bind="attrs"
   >
     <ScrollAreaGutters :binding="area.binding" />
     <div
       v-if="hasContentWrapper"
       :ref="setContent"
       data-slot="scroll-area-content"
-      :class="cn('r-scroll-area__content', props.contentClass)"
+      :class="cn('r-scroll-area__content', contentClass)"
       :style="props.contentStyle"
     >
       <slot />

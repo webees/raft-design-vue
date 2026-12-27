@@ -16,12 +16,12 @@ const classes = computed(() => cn(combobox().clear(), props.className, attrs.cla
   <button
     v-bind="{ ...attrs, class: undefined }"
     type="button"
-    data-slot="combobox-clear"
+    :data-slot="(attrs['data-slot'] as string) ?? 'combobox-clear'"
     :data-visible="values.length ? '' : undefined"
     :aria-label="label"
     :class="classes"
     @click="context?.clear()"
   >
-    <slot><X aria-hidden="true" /></slot>
+    <slot><X aria-hidden="true" class="size-3.5 shrink-0" /></slot>
   </button>
 </template>

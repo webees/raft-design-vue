@@ -2,9 +2,14 @@ import { tv } from "../../lib/tv";
 
 export const composerSuggestionList = tv({
   slots: {
+    positioner: [
+      "isolate z-popup w-(--anchor-width) outline-none",
+      "data-anchor-hidden:pointer-events-none data-anchor-hidden:invisible",
+    ],
+    popup: ["outline-none"],
     root: [
-      "absolute inset-x-0 bottom-full w-auto",
-      "mb-2 max-h-60 overflow-x-hidden rounded-container p-1",
+      "w-full",
+      "max-h-[min(15rem,var(--available-height))] overflow-x-hidden rounded-container p-1",
       "bg-layer-popover text-foreground ring-1 ring-line-seam shadow-float",
     ],
     group: ["flex flex-col"],
@@ -13,7 +18,7 @@ export const composerSuggestionList = tv({
       "px-2.5 pt-2 pb-1 font-sans text-caption font-bold text-foreground-hint",
     ],
     item: [
-      "flex w-full items-center text-left",
+      "flex w-full items-center text-left select-none",
       "min-h-option cursor-pointer gap-2.5 rounded-chip px-2.5 py-1",
       "font-sans text-callout font-medium text-foreground",
       "hover:bg-brand-soft data-[highlighted=true]:bg-brand-soft",

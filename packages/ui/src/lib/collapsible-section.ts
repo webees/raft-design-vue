@@ -28,7 +28,7 @@ export function createCollapsibleSection(name: string, dataSlot: string, recipe:
             as: "section",
             open: openState.value,
             "onUpdate:open": (open: boolean) => (openState.value = open),
-            "data-slot": dataSlot,
+            "data-slot": (rest["data-slot"] as string | undefined) ?? dataSlot,
             "data-panel-open": openState.value ? "" : undefined,
             disabled: props.disabled,
             class: rootClass.value,

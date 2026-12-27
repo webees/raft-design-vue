@@ -5,6 +5,7 @@ export type CoachMarkContext = {
   popupRef: Ref<HTMLElement | null>;
   nextRef: Ref<HTMLElement | null>;
   dismiss: () => void;
+  ignoreNextDismiss: () => void;
   registerNext: (element: HTMLElement) => void;
 };
 

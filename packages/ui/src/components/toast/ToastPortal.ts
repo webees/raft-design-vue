@@ -5,5 +5,4 @@ export const ToastPortal = createOverlayPortal({
   name: "RaftToastPortal",
   portal: RekaToastPortal,
   dataSlot: "toast-portal",
-  to: "body",
 });

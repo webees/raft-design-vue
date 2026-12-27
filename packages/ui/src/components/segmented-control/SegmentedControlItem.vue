@@ -32,6 +32,10 @@ const itemEl = ref<HTMLElement | null>(null);
 const setItemEl = (value: unknown) => {
   itemEl.value = toElement(value);
 };
+function onElement(element: HTMLElement | null) {
+  tapRef(element);
+  setItemEl(element);
+}
 
 function onTooltipOpen(open: boolean) {
   if (!open) {
@@ -55,22 +59,17 @@ const itemClass = computed(() => segmentedControlItem(props.class));
 <template>
   <TooltipProvider>
     <Tooltip :open="tooltipOpen" :disabled="!iconsOnly" @update:open="onTooltipOpen">
-      <SegmentedControlItemTrigger
-        :ref="
-          (el: unknown) => {
-            const node = toElement(el);
-            tapRef(node);
-            setItemEl(node);
-          }
-        "
-      >
+      <SegmentedControlItemTrigger :on-element="onElement">
         <RadioGroupItem
-          v-bind="{ ...attrs, class: undefined }"
           :value="value"
           :disabled="disabled"
-          :tabindex="toolbarStop === false ? -1 : undefined"
           data-slot="segmented-control-item"
           :class="itemClass"
+          v-bind="{
+            ...(toolbarStop === false ? { tabindex: -1 } : {}),
+            ...attrs,
+            class: undefined,
+          }"
         >
           <slot />
         </RadioGroupItem>

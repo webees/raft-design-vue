@@ -7,6 +7,8 @@ import {
   onUpdated,
   ref,
   useAttrs,
+  type PropType,
+  type VNodeChild,
 } from "vue";
 import { Primitive } from "reka-ui";
 
@@ -17,6 +19,10 @@ import { useMessageItemLabelId } from "./message-item-context";
 import { observeTrailing, stampTrailingSlot } from "./message-item-trailing";
 import { messageItem } from "./message-item.recipe";
 import { messageMultiSelect } from "./message-multi-select.recipe";
+import { useInsideTooltipTrigger } from "../tooltip/tooltip-context";
+import RaftTooltip from "../tooltip/Tooltip.vue";
+import TooltipContent from "../tooltip/TooltipContent.vue";
+import TooltipTrigger from "../tooltip/TooltipTrigger.vue";
 
 const part = fixedPartFactory(messageItem);
 const multiPart = fixedPartFactory(messageMultiSelect);
@@ -58,9 +64,13 @@ function labelledPart(
           tag,
           {
             ...attrs,
-            ...(type ? { type } : {}),
+            ...(type
+              ? {
+                  type: (attrs.type as "button" | "submit" | "reset" | undefined) ?? type,
+                }
+              : {}),
             id: labelId.value,
-            "data-slot": dataSlot,
+            "data-slot": (attrs["data-slot"] as string | undefined) ?? dataSlot,
             class: messageItem()[slotName]({ className: props.class }),
           },
           slots.default?.(),
@@ -150,7 +160,7 @@ export const MessageItemTrailing = defineComponent({
           ref: setElement,
           as: props.as,
           asChild: props.asChild,
-          "data-slot": "message-item-trailing",
+          "data-slot": (attrs["data-slot"] as string | undefined) ?? "message-item-trailing",
           class: messageItem().trailing({ className: props.class }),
         },
         { default: () => slots.default?.() },
@@ -169,23 +179,60 @@ export const MessageItemToolbarButton = defineComponent({
     asChild: { type: Boolean, default: false },
     class: { type: String, default: undefined },
     active: { type: Boolean, default: false },
+    tooltip: {
+      type: [String, Number, Object, Array, Boolean] as PropType<VNodeChild>,
+      default: undefined,
+    },
+    shortcut: {
+      type: [String, Number, Object, Array] as PropType<VNodeChild>,
+      default: undefined,
+    },
   },
   setup(props, { slots }) {
     const attrs = useAttrs();
+    const insideTooltipTrigger = useInsideTooltipTrigger();
     const classes = computed(() => messageItem().toolbarButton({ className: props.class }));
-    return () =>
+    const element = () =>
       h(
         Primitive,
         {
           ...attrs,
           as: props.as,
           asChild: props.asChild,
-          type: "button",
-          "data-slot": "message-item-toolbar-button",
-          "data-active": props.active ? "true" : undefined,
+          type: (attrs.type as "button" | "submit" | "reset" | undefined) ?? "button",
+          "data-slot": (attrs["data-slot"] as string | undefined) ?? "message-item-toolbar-button",
+          "data-active":
+            (attrs["data-active"] as string | undefined) ?? (props.active ? "true" : undefined),
           class: classes.value,
         },
         { default: () => slots.default?.() },
       );
+    return () => {
+      const label = props.tooltip === undefined ? attrs["aria-label"] : props.tooltip;
+      if (
+        insideTooltipTrigger ||
+        label === false ||
+        label == null ||
+        label === "" ||
+        (Array.isArray(label) && label.length === 0)
+      ) {
+        return element();
+      }
+      return h(RaftTooltip, null, {
+        default: () => [
+          h(
+            TooltipTrigger,
+            {
+              asChild: true,
+              "data-popup-open": attrs["data-popup-open"] ?? undefined,
+            },
+            { default: element },
+          ),
+          h(TooltipContent, null, {
+            default: () => [label, props.shortcut],
+          }),
+        ],
+      });
+    };
   },
 });

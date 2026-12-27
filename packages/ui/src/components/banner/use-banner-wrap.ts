@@ -1,14 +1,17 @@
 import { onBeforeUnmount, onMounted, ref, type Ref } from "vue";
+import { isProduction } from "../../lib/env";
 import { laidOutChildren } from "../../lib/laid-out-children";
+import { ownerDocument, ownerWindow } from "../../lib/owner-window";
 
 function lineCount(element: Element) {
-  const lineHeight = Number.parseFloat(getComputedStyle(element).lineHeight);
+  const view = ownerWindow(element);
+  const lineHeight = Number.parseFloat(view.getComputedStyle(element).lineHeight);
   if (!(lineHeight > 0)) return 1;
   return Math.round(element.getBoundingClientRect().height / lineHeight);
 }
 
 function contentWidth(element: Element) {
-  const range = document.createRange();
+  const range = ownerDocument(element).createRange();
   range.selectNodeContents(element);
   return range.getBoundingClientRect().width;
 }
@@ -35,9 +38,10 @@ export function useBannerWrap(action: Ref<HTMLElement | null>) {
   const wraps = ref(false);
   let resizeObserver: ResizeObserver | undefined;
   let mutationObserver: MutationObserver | undefined;
+  let fonts: FontFaceSet | undefined;
   let frame = 0;
+  let frameWindow: Window | undefined;
   let live = true;
-  const fonts = typeof document === "undefined" ? undefined : document.fonts;
 
   function measure() {
     const element = action.value;
@@ -61,7 +65,7 @@ export function useBannerWrap(action: Ref<HTMLElement | null>) {
       return;
     }
     if (lines > 1) return;
-    const gap = Number.parseFloat(getComputedStyle(root).columnGap) || 0;
+    const gap = Number.parseFloat(ownerWindow(root).getComputedStyle(root).columnGap) || 0;
     if (
       contentWidth(text) + actionsWidth(element) + gap + 1 <=
       text.getBoundingClientRect().width
@@ -71,22 +75,32 @@ export function useBannerWrap(action: Ref<HTMLElement | null>) {
   }
 
   function schedule() {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(measure);
+    const view = ownerWindow(action.value);
+    frameWindow?.cancelAnimationFrame(frame);
+    frameWindow = view;
+    frame = view.requestAnimationFrame(measure);
   }
 
   onMounted(() => {
     const element = action.value;
     const root = element?.parentElement;
     if (!element || !root) return;
+    if (!isProduction() && root.querySelector(":scope > [data-banner-close]")) {
+      console.warn(
+        "raft-ui: a Banner has both BannerAction and BannerClose. Use BannerClose only on a banner with no button; close one that has a button with a ghost Dismiss button in BannerAction.",
+      );
+    }
+    const view = ownerWindow(element);
+    const doc = ownerDocument(element);
+    fonts = doc.fonts;
     measure();
-    if (typeof ResizeObserver !== "undefined") {
-      resizeObserver = new ResizeObserver(schedule);
+    if (typeof view.ResizeObserver !== "undefined") {
+      resizeObserver = new view.ResizeObserver(schedule);
       resizeObserver.observe(root);
       for (const child of root.children) resizeObserver.observe(child);
     }
-    if (typeof MutationObserver !== "undefined") {
-      mutationObserver = new MutationObserver(schedule);
+    if (typeof view.MutationObserver !== "undefined") {
+      mutationObserver = new view.MutationObserver(schedule);
       mutationObserver.observe(root, {
         childList: true,
         characterData: true,
@@ -101,7 +115,7 @@ export function useBannerWrap(action: Ref<HTMLElement | null>) {
 
   onBeforeUnmount(() => {
     live = false;
-    cancelAnimationFrame(frame);
+    frameWindow?.cancelAnimationFrame(frame);
     resizeObserver?.disconnect();
     mutationObserver?.disconnect();
     fonts?.removeEventListener("loadingdone", schedule);

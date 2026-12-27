@@ -9,6 +9,8 @@ export const PreviewCardDescription = recipePart(
   "preview-card-description",
   (className) => previewCard().description({ className }),
 );
+/** @alias PreviewCardDescription */
+export const PreviewCardSubtitle = PreviewCardDescription;
 
 export const PreviewCardSeparator = createSlotComponent({
   name: "RaftPreviewCardSeparator",
@@ -24,13 +26,6 @@ export const PreviewCardActions = recipePart(
   "div",
   "preview-card-actions",
   (className) => messageCard().actions({ className }),
-);
-
-export const PreviewCardBody = recipePart(
-  "RaftPreviewCardBody",
-  "div",
-  "preview-card-body",
-  (className) => messageCard().body({ className }),
 );
 
 export const PreviewCardEyebrow = recipePart(
@@ -59,11 +54,4 @@ export const PreviewCardMeta = recipePart(
   "p",
   "preview-card-meta",
   (className) => messageCard().meta({ className }),
-);
-
-export const PreviewCardTitle = recipePart(
-  "RaftPreviewCardTitle",
-  "p",
-  "preview-card-title",
-  (className) => previewCard().title({ className }),
 );

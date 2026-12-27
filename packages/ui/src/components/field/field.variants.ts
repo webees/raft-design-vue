@@ -12,17 +12,17 @@ export const fieldVariants = tv({
     ],
     label: [
       "block wrap-anywhere",
-      "group-data-[disabled]/field:text-foreground-disabled",
+      "group-data-disabled/field:text-foreground-disabled",
       "font-sans font-semibold text-foreground-muted",
     ],
     description: [
       "wrap-anywhere",
-      "group-data-[disabled]/field:text-foreground-disabled",
+      "group-data-disabled/field:text-foreground-disabled",
       "text-caption text-foreground-hint",
     ],
     error: [
       "wrap-anywhere",
-      "group-data-[disabled]/field:text-foreground-disabled",
+      "group-data-disabled/field:text-foreground-disabled",
       "text-caption font-semibold text-danger-strong",
     ],
   },

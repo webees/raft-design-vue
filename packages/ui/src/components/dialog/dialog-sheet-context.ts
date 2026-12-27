@@ -100,10 +100,11 @@ export const DialogSheetProvider = defineComponent({
 export const dialogSheet = tv({
   slots: {
     content: [
-      "fixed inset-x-0 top-auto bottom-0 left-0 h-[90dvh] max-h-none w-full max-w-none translate-none",
+      "fixed inset-x-0 top-auto bottom-0 left-0 w-full max-w-none translate-none",
+      "h-(--dialog-sheet-height,auto) max-h-[90dvh]",
       "rounded-none rounded-t-dialog",
       "pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]",
-      "transition-transform duration-240 ease-slide data-ending-style:duration-180",
+      "transition-[translate,height] duration-[240ms,200ms] ease-slide data-ending-style:duration-180",
       "data-starting-style:translate-y-full data-ending-style:translate-y-full",
       "motion-reduce:transition-none",
     ],
@@ -125,9 +126,7 @@ export const dialogSheet = tv({
       "px-4 pt-4 first:pt-4 pb-[max(16px,env(safe-area-inset-bottom,0px))]",
     ],
     barBody: ["block overflow-y-auto"],
-    bodyEnd: [
-      "mt-4 empty:hidden",
-      "text-start font-sans text-footnote text-foreground-muted *:data-[slot=text-link]:text-footnote",
-    ],
+    bodyEnd: ["mt-4 empty:hidden", "text-start font-sans text-footnote text-foreground-muted"],
+    bodyEndLink: ["w-full"],
   },
 });

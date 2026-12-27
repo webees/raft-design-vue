@@ -13,7 +13,9 @@ const labelClass = computed(() =>
   <div
     v-bind="{ ...attrs, class: undefined }"
     :class="labelClass"
-    data-slot="message-item-translation-original-label"
+    :data-slot="
+      (attrs['data-slot'] as string | undefined) ?? 'message-item-translation-original-label'
+    "
   >
     <slot />
   </div>

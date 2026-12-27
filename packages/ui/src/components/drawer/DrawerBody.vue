@@ -14,20 +14,20 @@ const props = withDefaults(
     as?: string;
     asChild?: boolean;
     class?: string;
-    scrollArea?: boolean;
+    unstableScrollArea?: boolean;
     tabIndex?: number;
     wrapperClassName?: string;
   }>(),
   {
     as: "div",
     asChild: false,
-    scrollArea: false,
+    unstableScrollArea: false,
   },
 );
 
 const attrs = useAttrs();
 const config = useDrawerConfig();
-const scrollMode = computed(() => props.scrollArea && config.swipeAxis === "x");
+const scrollMode = computed(() => props.unstableScrollArea && config.swipeAxis === "x");
 
 const area = useScrollAreaContainer({
   guttersPosition: "absolute",
@@ -67,8 +67,8 @@ const effectiveTabIndex = computed(() => {
       :as="as"
       :as-child="asChild"
       :ref="area.setContainer"
-      v-bind="{ ...attrs, class: undefined }"
       data-slot="drawer-body"
+      v-bind="{ ...attrs, class: undefined }"
       :class="scrollClasses"
       :tabindex="effectiveTabIndex"
     >
@@ -80,8 +80,8 @@ const effectiveTabIndex = computed(() => {
     v-else
     :as="as"
     :as-child="asChild"
-    v-bind="{ ...attrs, class: undefined }"
     data-slot="drawer-body"
+    v-bind="{ ...attrs, class: undefined }"
     :class="classes"
     :tabindex="tabIndex"
   >

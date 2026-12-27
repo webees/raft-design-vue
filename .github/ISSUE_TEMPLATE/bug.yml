@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: Version
-      placeholder: "@webees/raft-design-vue 0.1.0"
+      placeholder: "@webees/raft-design-vue 0.1.x or commit SHA"
     validations:
       required: true
   - type: textarea
@@ -30,5 +30,23 @@ body:
     id: actual
     attributes:
       label: Actual behaviour
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chromium (CI-supported)
+        - Firefox
+        - Safari / WebKit
+        - Not browser-specific
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system, screen reader or assistive technology
+      description: Include versions when accessibility is affected; write “none” otherwise.
     validations:
       required: true

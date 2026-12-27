@@ -10,6 +10,8 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative } from "node:path";
+import { behaviorDiffExitCode, behaviorMarkers, stripComments } from "./behavior-markers";
+import { INTENTIONAL_UPSTREAM_EXCLUSIONS } from "./exclusions";
 import {
   LOCK_PATH,
   SPEC_DIR,
@@ -27,58 +29,14 @@ const upstreamComponents = join(
 );
 const localComponents = join(SPEC_DIR, "components");
 const json = args.json === true;
+const check = args.check === true;
 
-const stripComments = (source: string) =>
-  source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:\\])\/\/.*$/gm, "$1");
 const read = (file: string) => readFileSync(file, "utf8");
 const readCode = (file: string) => stripComments(read(file));
 const isTest = (file: string) => /\.(?:test|spec|browser\.test)\./.test(file);
 const isDoc = (file: string) => /\.(md|mdx|css)$/.test(file);
 const isFixture = (file: string) =>
   /(?:test-scenes|test-fixture|\.parity\.|provenance\.json)/.test(file);
-
-const listeners = (source: string) =>
-  new Set([
-    ...[...source.matchAll(/addEventListener\(\s*["'`]([\w:-]+)["'`]/g)].map((m) => m[1]!),
-    // Vue template listeners (`@wheel`, `@keydown.escape`, …).
-    ...[...source.matchAll(/@([\w-]+)(?:\.[\w-]+)?\s*=/g)].map((m) => m[1]!),
-  ]);
-const keys = (source: string) =>
-  new Set([
-    ...[
-      ...source.matchAll(
-        /["'`](Arrow\w+|Enter|Escape|Tab|Home|End|PageUp|PageDown|Space|Backspace|Delete)["'`]/g,
-      ),
-    ].map((m) => m[1]!),
-    // Vue key modifiers (`@keydown.enter`, `@keydown.up`).
-    ...[...source.matchAll(/@keydown\.([\w-]+)/g)].map((m) => {
-      const name = m[1]!.toLowerCase();
-      return name === "up"
-        ? "ArrowUp"
-        : name === "down"
-          ? "ArrowDown"
-          : name === "left"
-            ? "ArrowLeft"
-            : name === "right"
-              ? "ArrowRight"
-              : name[0]!.toUpperCase() + name.slice(1);
-    }),
-  ]);
-const count = (source: string, pattern: RegExp) => [...source.matchAll(pattern)].length;
-
-const markers = (source: string) => ({
-  listeners: listeners(source),
-  keys: keys(source),
-  timers: count(source, /\bset(?:Timeout|Interval)\s*\(/g),
-  raf: count(source, /requestAnimationFrame\s*\(/g),
-  observers: count(source, /new\s+(?:Resize|Mutation|Intersection)Observer\b/g),
-  pointer: count(
-    source,
-    /\bon(?:Pointer|Touch|Mouse|Wheel)\w*\b|addEventListener\(\s*["'`](?:pointer|touch|mouse|wheel)/g,
-  ),
-  document: count(source, /\bdocument\./g),
-  window: count(source, /\bwindow\./g),
-});
 
 interface Finding {
   component: string;
@@ -99,15 +57,20 @@ for (const component of walk(upstreamComponents, () => true)
   const localDir = join(localComponents, component);
   if (!existsSync(localDir)) continue;
 
+  const excluded = new Set(INTENTIONAL_UPSTREAM_EXCLUSIONS[component]);
   const upstreamFiles = walk(
     upstreamDir,
-    (file) => !isTest(file) && !isDoc(file) && !isFixture(file),
+    (file) =>
+      !isTest(file) &&
+      !isDoc(file) &&
+      !isFixture(file) &&
+      !excluded.has(relative(upstreamDir, file)),
   );
   const localFiles = walk(localDir, (file) => /\.(vue|ts)$/.test(file) && !isTest(file));
   const upstreamSource = upstreamFiles.map(readCode).join("\n");
   const localSource = closure(localFiles, join(SPEC_DIR, ".."));
-  const up = markers(upstreamSource);
-  const lo = markers(localSource);
+  const up = behaviorMarkers(upstreamSource);
+  const lo = behaviorMarkers(localSource);
   let n = 0;
 
   for (const key of up.listeners) {
@@ -206,3 +169,5 @@ if (json) {
   const clean = rows.filter((row) => row.findings === 0).length;
   console.log(`\n${clean}/${rows.length} components have no missing behavior category.`);
 }
+
+if (behaviorDiffExitCode(check, findings.length)) process.exitCode = 1;

@@ -1,19 +1,26 @@
 <script setup lang="ts">
-import { DialogContent, DialogOverlay } from "reka-ui";
+import {
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogTitle,
+  VisuallyHidden,
+} from "reka-ui";
 
 import { toElement } from "../../lib/dom";
+import { isElement, isHTMLElement, ownerWindow } from "../../lib/owner-window";
 import { LightboxPortal } from "./LightboxPortal";
 import { lightbox } from "./lightbox.recipe";
-import { useLightboxModal } from "./lightbox-context";
-import { useParentOverlayKind } from "../../lib/overlay-depth";
+import { useLightboxModal, useLightboxOpen } from "./lightbox-context";
+import { useStackedOnKind } from "../../lib/overlay-depth";
 import { PopupSheetReset } from "../../lib/popup-boundary";
 
 defineOptions({ name: "RaftLightboxContent", inheritAttrs: false });
 
 const props = defineProps<{
   class?: string;
-  finalFocus?: boolean | HTMLElement | null;
-  initialFocus?: boolean | HTMLElement | null;
+  finalFocus?: boolean | HTMLElement | null | (() => boolean | HTMLElement | null | undefined);
+  initialFocus?: boolean | HTMLElement | null | (() => boolean | HTMLElement | null | undefined);
 }>();
 
 const emit = defineEmits<{
@@ -27,19 +34,59 @@ const emit = defineEmits<{
 
 const attrs = useAttrs();
 const modal = useLightboxModal();
+const open = useLightboxOpen();
 
-const nested = computed(() => useParentOverlayKind() !== null);
+const stackedOn = useStackedOnKind();
+const nested = computed(() => stackedOn.value !== null);
 const documentMode = computed(() => modal.value === "trap-focus");
 
-const contentRef = ref<HTMLElement | null>(null);
+const contentRef = ref<unknown>(null);
 const classes = computed(() => lightbox({ nested: nested.value }).content({ class: props.class }));
 const backdropClasses = computed(() => lightbox({ nested: nested.value }).backdrop());
+const title = computed(() =>
+  typeof attrs["aria-label"] === "string" ? attrs["aria-label"] : "Lightbox preview",
+);
 
 const LINE_STEP = 40;
 const PAGE_FRACTION = 0.875;
+const TABBABLE_SELECTOR = [
+  "a[href]",
+  "area[href]",
+  "button:not([disabled])",
+  'input:not([disabled]):not([type="hidden"])',
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "iframe",
+  "object",
+  "embed",
+  '[contenteditable]:not([contenteditable="false"])',
+  "audio[controls]",
+  "video[controls]",
+  "summary",
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
+function tabbableElements(popup: HTMLElement) {
+  return Array.from(popup.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR)).filter(
+    (element) => element.tabIndex >= 0 && element.getClientRects().length > 0,
+  );
+}
+
+function trapAltTab(event: KeyboardEvent, popup: HTMLElement) {
+  if (event.key !== "Tab" || !event.altKey) return false;
+  const elements = tabbableElements(popup);
+  const target = isHTMLElement(event.target) ? event.target : null;
+  const index = target ? elements.indexOf(target) : -1;
+  if (index === -1) return false;
+  const next = index + (event.shiftKey ? -1 : 1);
+  if (next >= 0 && next < elements.length) return false;
+  event.preventDefault();
+  elements[(next + elements.length) % elements.length]?.focus();
+  return true;
+}
 
 function takesKey(element: Element, key: string) {
-  if (element instanceof HTMLElement && element.isContentEditable) return true;
+  if (isHTMLElement(element) && element.isContentEditable) return true;
   if (element.closest("input, textarea, select")) return true;
   return key === " " && element.closest('button, summary, [role="button"]') !== null;
 }
@@ -47,8 +94,8 @@ function takesKey(element: Element, key: string) {
 function inScroller(target: Element | null, popup: Element) {
   let node = target;
   while (node && node !== popup) {
-    const style = getComputedStyle(node as HTMLElement);
     const element = node as HTMLElement;
+    const style = ownerWindow(element).getComputedStyle(element);
     if (/(auto|scroll)/.test(style.overflowY) && element.scrollHeight > element.clientHeight)
       return true;
     if (/(auto|scroll)/.test(style.overflowX) && element.scrollWidth > element.clientWidth)
@@ -60,10 +107,10 @@ function inScroller(target: Element | null, popup: Element) {
 
 function onKeyDown(event: KeyboardEvent) {
   if (!documentMode.value) return;
-  const popup =
-    contentRef.value instanceof HTMLElement ? contentRef.value : toElement(contentRef.value);
-  const target = event.target as Element | null;
+  const popup = toElement(contentRef.value);
+  const target = isElement(event.target) ? event.target : null;
   if (!popup || event.defaultPrevented || !target || !popup.contains(target)) return;
+  if (trapAltTab(event, popup)) return;
   if (takesKey(target, event.key) || inScroller(target, popup)) return;
 
   const body = popup.querySelector<HTMLElement>('[data-slot="lightbox-body"]');
@@ -111,20 +158,25 @@ function scrollKeyTarget(event: KeyboardEvent, scroller: HTMLElement) {
 function onOpenAutoFocus(event: Event) {
   emit("openAutoFocus", event);
   if (event.defaultPrevented) return;
-  const initial = props.initialFocus ?? (documentMode.value ? "auto" : false);
+  const initial =
+    typeof props.initialFocus === "function"
+      ? props.initialFocus()
+      : (props.initialFocus ?? !!documentMode.value);
   if (initial === false) {
     event.preventDefault();
     return;
   }
-  if (initial instanceof HTMLElement) {
+  if (isHTMLElement(initial)) {
     event.preventDefault();
     initial.focus();
     return;
   }
-  requestAnimationFrame(() => {
-    const popup =
-      contentRef.value instanceof HTMLElement ? contentRef.value : toElement(contentRef.value);
-    const body = popup?.querySelector<HTMLElement>('[data-slot="lightbox-body"]');
+  const popup = toElement(contentRef.value);
+  const view = popup ? ownerWindow(popup) : undefined;
+  const raf = view?.requestAnimationFrame?.bind(view) ?? globalThis.requestAnimationFrame;
+  raf?.(() => {
+    const current = toElement(contentRef.value);
+    const body = current?.querySelector<HTMLElement>('[data-slot="lightbox-body"]');
     if (!body) return;
     body.focus({ preventScroll: true });
   });
@@ -133,12 +185,15 @@ function onOpenAutoFocus(event: Event) {
 function onCloseAutoFocus(event: Event) {
   emit("closeAutoFocus", event);
   if (event.defaultPrevented) return;
-  const final = props.finalFocus ?? documentMode.value;
+  const final =
+    typeof props.finalFocus === "function"
+      ? props.finalFocus()
+      : (props.finalFocus ?? documentMode.value);
   if (final === false) {
     event.preventDefault();
     return;
   }
-  if (final instanceof HTMLElement) {
+  if (isHTMLElement(final)) {
     event.preventDefault();
     final.focus();
   }
@@ -148,10 +203,18 @@ function onCloseAutoFocus(event: Event) {
 <template>
   <LightboxPortal>
     <DialogOverlay
+      v-if="modal === true"
       data-slot="lightbox-backdrop"
       :data-nested="nested ? '' : undefined"
       force-mount
       :class="backdropClasses"
+    />
+    <div
+      v-else-if="open"
+      data-slot="lightbox-backdrop"
+      :data-nested="nested ? '' : undefined"
+      :class="backdropClasses"
+      style="pointer-events: auto"
     />
     <DialogContent
       ref="contentRef"
@@ -169,6 +232,12 @@ function onCloseAutoFocus(event: Event) {
       @interact-outside="emit('interactOutside', $event)"
     >
       <PopupSheetReset>
+        <VisuallyHidden>
+          <DialogTitle>{{ title }}</DialogTitle>
+          <DialogDescription>
+            Inspect the image or document. Use the arrow keys to scroll and Escape to close.
+          </DialogDescription>
+        </VisuallyHidden>
         <slot />
       </PopupSheetReset>
     </DialogContent>

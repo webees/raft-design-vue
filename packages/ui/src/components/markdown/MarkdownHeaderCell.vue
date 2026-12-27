@@ -11,7 +11,7 @@ const headerCellClass = computed(() => markdown().headerCell({ className: attrs.
   <th
     v-bind="{ ...attrs, class: undefined }"
     :class="headerCellClass"
-    data-slot="markdown-header-cell"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'markdown-header-cell'"
   >
     <slot />
   </th>

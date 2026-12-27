@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { cn } from "../../lib/cn";
 import { comment } from "./comment.recipe";
 
 defineOptions({ name: "RaftCommentEntryBody", inheritAttrs: false });
@@ -10,7 +9,7 @@ const props = withDefaults(
     clamp?: boolean;
     class?: string;
   }>(),
-  { as: "p", clamp: false },
+  { as: "div", clamp: false },
 );
 
 const attrs = useAttrs();
@@ -26,7 +25,7 @@ const classes = computed(() =>
     :is="props.as"
     v-bind="attrs"
     :class="classes"
-    data-slot="comment-entry-body"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'comment-entry-body'"
     :data-clamp="props.clamp ? '' : undefined"
   >
     <slot />

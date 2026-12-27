@@ -1,7 +1,7 @@
-import { computed, defineComponent, h, useAttrs, type PropType } from "vue";
+import { defineComponent, h, useAttrs, type PropType } from "vue";
 
 import { createSlotPart } from "../../lib/slot-part";
-import { badgeVariants } from "../badge/badge.variants";
+import { badgeVariants, type BadgeAppearance, type BadgeVariant } from "../badge/badge.variants";
 import { messageFooter } from "./message-footer.recipe";
 
 function footerPart(
@@ -9,14 +9,14 @@ function footerPart(
   tag: string,
   dataSlot: string,
   slot: "savedIndicator" | "readReceipt" | "badgeSeparator",
-  staticAttrs: Record<string, string> = {},
+  rootProps: Record<string, string> = {},
 ) {
   return createSlotPart({
     name,
     tag,
     dataSlot,
     className: (className) => messageFooter()[slot]({ className }),
-    rootProps: () => staticAttrs,
+    rootProps: () => rootProps,
   });
 }
 
@@ -41,7 +41,9 @@ export const MessageItemSavedIndicator = defineComponent({
         "span",
         {
           ...attrs,
-          "data-slot": "message-item-saved-indicator",
+          "data-slot": (attrs["data-slot"] as string | undefined) ?? "message-item-saved-indicator",
+          "data-icon-only":
+            (attrs["data-icon-only"] as string | undefined) ?? (props.iconOnly ? "" : undefined),
           class: messageFooter({ iconOnly: props.iconOnly }).savedIndicator({
             className: props.class,
           }),
@@ -66,24 +68,32 @@ export const MessageItemBadge = defineComponent({
   },
   setup(props, { slots }) {
     const attrs = useAttrs();
-    const classes = computed(() =>
-      badgeVariants({ appearance: "soft", variant: "muted" }).root({
+    return () => {
+      const appearance =
+        (attrs.appearance as BadgeAppearance | undefined) ??
+        (attrs["data-appearance"] as BadgeAppearance | undefined) ??
+        "soft";
+      const variant =
+        (attrs.variant as BadgeVariant | undefined) ??
+        (attrs["data-variant"] as BadgeVariant | undefined) ??
+        "muted";
+      const { appearance: _appearance, variant: _variant, ...rest } = attrs;
+      const classes = badgeVariants({ appearance, variant }).root({
         className: messageFooter({ badgeStatus: props.status }).badge({
           className: props.class,
         }),
-      }),
-    );
-    return () =>
-      h(
+      });
+      return h(
         "span",
         {
-          ...attrs,
-          "data-slot": "message-item-badge",
-          "data-appearance": "soft",
-          "data-variant": "muted",
-          class: classes.value,
+          ...rest,
+          "data-slot": (attrs["data-slot"] as string | undefined) ?? "message-item-badge",
+          "data-appearance": (attrs["data-appearance"] as string | undefined) ?? appearance,
+          "data-variant": (attrs["data-variant"] as string | undefined) ?? variant,
+          class: classes,
         },
         slots.default?.(),
       );
+    };
   },
 });

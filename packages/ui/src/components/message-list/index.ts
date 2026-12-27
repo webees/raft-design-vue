@@ -4,9 +4,9 @@ export {
   MessageListEndFade,
   MessageListHistoryLimited,
   MessageListJumpControls,
-  MessageListJumpPill,
   MessageListJumpPillDismiss,
   MessageListJumpPillGroup,
   MessageListNotice,
 } from "./parts";
+export { default as MessageListJumpPill } from "./MessageListJumpPill.vue";
 export { messageList, messageListJump } from "./message-list.recipe";

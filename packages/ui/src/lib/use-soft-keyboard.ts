@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref, watch, type Ref } from "vue";
+import { onBeforeUnmount, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
 
 /**
  * What is visible while the on-screen keyboard is up: the visual viewport's
@@ -15,6 +15,7 @@ export type SoftKeyboardViewport = {
 
 /** The keyboard takes more than this; a browser's toolbars take less. */
 const KEYBOARD_MIN_PX = 100;
+type View = Window & typeof globalThis;
 
 const NOT_TYPED = new Set([
   "button",
@@ -29,10 +30,17 @@ const NOT_TYPED = new Set([
   "submit",
 ]);
 
-function isTextEditable(element: Element | null) {
-  if (element instanceof HTMLTextAreaElement) return true;
-  if (element instanceof HTMLInputElement) return !NOT_TYPED.has(element.type);
-  return element instanceof HTMLElement && element.isContentEditable;
+function resolveView(view?: MaybeRefOrGetter<Window | undefined>): View | undefined {
+  return (toValue(view) ?? (typeof window === "undefined" ? undefined : window)) as
+    | View
+    | undefined;
+}
+
+function isTextEditable(element: Element | null, view: View) {
+  if (!element) return false;
+  if (element instanceof view.HTMLTextAreaElement) return true;
+  if (element instanceof view.HTMLInputElement) return !NOT_TYPED.has(element.type);
+  return element instanceof view.HTMLElement && element.isContentEditable;
 }
 
 /**
@@ -42,17 +50,22 @@ function isTextEditable(element: Element | null) {
  * viewport is more than 100px shorter than the window. It measures at most
  * once a frame, on the visual viewport's resize/scroll and on focus changes.
  */
-export function useSoftKeyboard(active: Ref<boolean> | boolean): Ref<SoftKeyboardViewport | null> {
+export function useSoftKeyboard(
+  active: Ref<boolean> | boolean,
+  view?: MaybeRefOrGetter<Window | undefined>,
+): Ref<SoftKeyboardViewport | null> {
   const keyboard = ref<SoftKeyboardViewport | null>(null);
   const isActive = typeof active === "boolean" ? ref(active) : active;
   let frame = 0;
+  let attachedWindow: View | undefined;
   let viewport: VisualViewport | null = null;
 
-  const update = () => {
-    if (typeof window === "undefined") return;
-    const windowHeight = window.innerHeight;
+  const update = (target: View) => {
+    const windowHeight = target.innerHeight;
     const height = viewport?.height ?? windowHeight;
-    const up = windowHeight - height > KEYBOARD_MIN_PX && isTextEditable(document.activeElement);
+    const up =
+      windowHeight - height > KEYBOARD_MIN_PX &&
+      isTextEditable(target.document.activeElement, target);
     const next = up
       ? {
           top: Math.round(Math.max(viewport?.offsetTop ?? 0, 0)),
@@ -73,42 +86,50 @@ export function useSoftKeyboard(active: Ref<boolean> | boolean): Ref<SoftKeyboar
     keyboard.value = next;
   };
 
-  const schedule = () => {
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
+  const schedule = (target: View) => {
+    if (frame || !attachedWindow) return;
+    frame = target.requestAnimationFrame(() => {
       frame = 0;
-      update();
+      if (attachedWindow) update(attachedWindow);
     });
   };
 
-  const attach = () => {
-    if (typeof window === "undefined") return;
-    viewport = window.visualViewport ?? null;
+  const attach = (target: View) => {
+    attachedWindow = target;
+    viewport = target.visualViewport ?? null;
     if (!viewport) return;
-    schedule();
-    viewport.addEventListener("resize", schedule);
-    viewport.addEventListener("scroll", schedule, { passive: true });
-    document.addEventListener("focusin", schedule);
-    document.addEventListener("focusout", schedule);
+    const onViewport = () => schedule(target);
+    viewport.addEventListener("resize", onViewport);
+    viewport.addEventListener("scroll", onViewport, { passive: true });
+    const doc = target.document;
+    doc.addEventListener("focusin", onViewport);
+    doc.addEventListener("focusout", onViewport);
+    viewportCleanup = () => {
+      viewport?.removeEventListener("resize", onViewport);
+      viewport?.removeEventListener("scroll", onViewport);
+      doc.removeEventListener("focusin", onViewport);
+      doc.removeEventListener("focusout", onViewport);
+    };
+    schedule(target);
   };
 
+  let viewportCleanup = () => {};
   const detach = () => {
-    if (typeof window === "undefined") return;
-    cancelAnimationFrame(frame);
+    const target = attachedWindow;
+    viewportCleanup();
+    viewportCleanup = () => {};
+    if (target && frame) target.cancelAnimationFrame(frame);
     frame = 0;
-    viewport?.removeEventListener("resize", schedule);
-    viewport?.removeEventListener("scroll", schedule);
-    document.removeEventListener("focusin", schedule);
-    document.removeEventListener("focusout", schedule);
+    attachedWindow = undefined;
     viewport = null;
     keyboard.value = null;
   };
 
   watch(
-    isActive,
-    (on) => {
+    [isActive, () => resolveView(view)],
+    ([on, target]) => {
       detach();
-      if (on) attach();
+      if (on && target) attach(target);
     },
     { immediate: true },
   );

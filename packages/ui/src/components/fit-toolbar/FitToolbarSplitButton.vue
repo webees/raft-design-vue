@@ -32,8 +32,8 @@ const attrs = useAttrs();
 const slots = useSlots();
 const styles = fitToolbar();
 const item = useFitItem({
-  label: slots.icon === undefined ? undefined : props.labelOrder,
-  plus: props.plusOrder,
+  label: () => (slots.icon === undefined ? undefined : props.labelOrder),
+  plus: () => props.plusOrder,
 });
 
 const labelTaken = computed(() => item.taken("label"));

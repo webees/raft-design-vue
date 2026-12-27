@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { normalizeStyle, type StyleValue } from "vue";
+
 import { cn } from "../../lib/cn";
 
 defineOptions({ name: "RaftTimeline", inheritAttrs: false });
@@ -25,22 +27,25 @@ const rootClass = computed(() =>
   ),
 );
 
-const mergedStyle = computed(() =>
-  props.iconSize === undefined
-    ? attrs.style
-    : {
-        ...(attrs.style as Record<string, string> | undefined),
-        "--r-timeline-custom-icon-size": `${props.iconSize}px`,
-      },
-);
+const mergedStyle = computed<StyleValue>(() => {
+  const base = normalizeStyle(attrs.style);
+  if (props.iconSize === undefined) return base;
+  const size = { "--r-timeline-custom-icon-size": `${props.iconSize}px` };
+  if (Array.isArray(base)) return [...base, size];
+  return base && typeof base === "object" ? { ...base, ...size } : size;
+});
+const restAttrs = computed(() => {
+  const { class: _class, style: _style, ...rest } = attrs;
+  return rest;
+});
 </script>
 
 <template>
   <ol
-    v-bind="{ ...attrs, class: undefined, style: undefined }"
     data-slot="timeline"
     :class="rootClass"
     :style="mergedStyle"
+    v-bind="restAttrs"
   >
     <slot />
   </ol>

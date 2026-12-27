@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CSSProperties } from "vue";
+import type { CSSProperties, StyleValue } from "vue";
 
 import { fillOnSurface, oklchToRgb, parseHexColor, type Rgb } from "../../lib/fill-contrast";
 import { Badge, type BadgeVariant } from "../badge";
@@ -13,7 +13,7 @@ const props = withDefaults(
     surface?: "card" | "popover";
     variant?: BadgeVariant;
     class?: string;
-    style?: CSSProperties;
+    style?: StyleValue;
   }>(),
   {
     fill: undefined,
@@ -49,11 +49,12 @@ const fillVars = computed<CSSProperties | null>(() => {
     "--badge-fill-text": FILL_TEXT[light.text],
     "--badge-ring-light": light.ring ? "var(--line-hairline)" : "transparent",
     "--badge-ring-dark": dark.ring ? "var(--line-hairline)" : "transparent",
-    ...props.style,
   } as CSSProperties;
 });
 
-const mergedStyle = computed(() => (fillVars.value ? fillVars.value : props.style));
+const mergedStyle = computed<StyleValue>(() =>
+  fillVars.value ? [fillVars.value, props.style] : props.style,
+);
 const badgeClass = computed(() =>
   fillVars.value ? appLinkCard().badgeFill({ className: props.class }) : props.class,
 );
@@ -61,8 +62,7 @@ const badgeClass = computed(() =>
 
 <template>
   <Badge
-    v-bind="{ ...attrs, class: undefined, style: undefined }"
-    appearance="soft"
+    v-bind="{ appearance: 'soft', ...attrs, class: undefined, style: undefined }"
     :variant="props.variant"
     :class="badgeClass"
     :style="mergedStyle"

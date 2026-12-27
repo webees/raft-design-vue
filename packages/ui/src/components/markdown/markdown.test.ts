@@ -22,11 +22,15 @@ import MarkdownTableScroll from "./MarkdownTableScroll.vue";
 
 describe("markdown", () => {
   it("renders headings with the requested level and slot", () => {
-    const h2 = mount(MarkdownHeading, { props: { level: 2 }, slots: { default: "Title" } });
+    const h2 = mount(MarkdownHeading, {
+      props: { level: 2 },
+      attrs: { "data-slot": "article-title" },
+      slots: { default: "Title" },
+    });
     const h6 = mount(MarkdownHeading, { props: { level: 6 }, slots: { default: "Note" } });
 
     expect(h2.element.tagName).toBe("H2");
-    expect(h2.attributes("data-slot")).toBe("markdown-heading");
+    expect(h2.attributes("data-slot")).toBe("article-title");
     expect(h2.classes()).toContain("text-headline");
     expect(h6.element.tagName).toBe("H6");
     expect(h6.classes()).toContain("text-footnote");
@@ -97,6 +101,17 @@ describe("markdown", () => {
     expect(wrapper.get("[data-slot=markdown-cell]").text()).toBe("1");
   });
 
+  it("lets table parts override their data-slot", () => {
+    const scroll = mount(MarkdownTableScroll, { attrs: { "data-slot": "code-table" } });
+    const head = mount(MarkdownHeaderCell, {
+      attrs: { "data-slot": "code-table-head" },
+      slots: { default: "A" },
+    });
+
+    expect(scroll.attributes("data-slot")).toBe("code-table");
+    expect(head.attributes("data-slot")).toBe("code-table-head");
+  });
+
   it("keeps task-list checkboxes read-only", async () => {
     const wrapper = mount(MarkdownCheckbox, { props: { defaultChecked: false } });
     const input = wrapper.get("[data-slot=checkbox]");
@@ -104,5 +119,16 @@ describe("markdown", () => {
     expect(input.attributes("aria-checked")).toBe("false");
     await input.trigger("click");
     expect(input.attributes("aria-checked")).toBe("false");
+  });
+
+  it("honors an explicit writable task checkbox", async () => {
+    const wrapper = mount(MarkdownCheckbox, {
+      props: { defaultChecked: false, readOnly: false },
+    });
+    const input = wrapper.get("[data-slot=checkbox]");
+
+    expect(input.attributes("aria-readonly")).toBeUndefined();
+    await input.trigger("click");
+    expect(input.attributes("aria-checked")).toBe("true");
   });
 });

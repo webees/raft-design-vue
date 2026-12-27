@@ -52,4 +52,18 @@ describe("message-replies", () => {
     expect(wrapper.get("[data-slot=message-replies-item-content]").text()).toBe("Ship it");
     expect(wrapper.get("[data-slot=message-replies-item-time]").element.tagName).toBe("TIME");
   });
+
+  it("allows reply slots and the root button type to be overridden", () => {
+    const wrapper = mount(MessageReplies, {
+      attrs: { type: "submit", "data-slot": "custom-replies" },
+      slots: { default: "3 replies" },
+    });
+    const item = mount(MessageRepliesItem, {
+      attrs: { "data-slot": "custom-reply-item" },
+    });
+
+    expect(wrapper.attributes("type")).toBe("submit");
+    expect(wrapper.attributes("data-slot")).toBe("custom-replies");
+    expect(item.attributes("data-slot")).toBe("custom-reply-item");
+  });
 });

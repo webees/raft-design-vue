@@ -10,14 +10,16 @@ const direction = useDirection();
 </script>
 
 <template>
-  <PopoverArrow
-    :data-dir="direction"
-    v-bind="{ ...attrs, class: undefined }"
-    :width="8"
-    :height="8"
-    data-slot="popover-arrow"
-    :class="arrowClass"
-  >
-    <path d="M4 0 8 4 4 8 0 4Z" />
+  <PopoverArrow as-child>
+    <div
+      :data-dir="direction"
+      :width="8"
+      :height="8"
+      data-slot="popover-arrow"
+      v-bind="{ ...attrs, class: undefined }"
+      :class="arrowClass"
+    >
+      <slot />
+    </div>
   </PopoverArrow>
 </template>

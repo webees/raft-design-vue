@@ -18,9 +18,9 @@ const classes = computed(() =>
 
 <template>
   <label
+    data-slot="composer-toolbar-label"
     v-bind="{ ...attrs, class: undefined }"
     :class="classes"
-    data-slot="composer-toolbar-label"
   >
     <slot />
   </label>

@@ -46,8 +46,8 @@ function createAppLinkCardPart(part: Part) {
         h(
           tags[part],
           {
-            ...rest,
             "data-slot": `app-link-card-${part}`,
+            ...rest,
             class: rootClass.value,
           },
           slots.default?.(),
@@ -58,6 +58,7 @@ function createAppLinkCardPart(part: Part) {
 
 export const AppLinkCard = defineComponent({
   name: "RaftAppLinkCard",
+  inheritAttrs: false,
   props: {
     class: { type: String as PropType<string>, default: undefined },
   },
@@ -71,9 +72,9 @@ export const AppLinkCard = defineComponent({
       h(
         "div",
         {
-          ...rest,
           role: "group",
           "data-slot": "app-link-card",
+          ...rest,
           class: rootClass.value,
         },
         slots.default?.(),

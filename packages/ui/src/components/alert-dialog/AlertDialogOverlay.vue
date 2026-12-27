@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { AlertDialogOverlay } from "reka-ui";
-import { useParentOverlayKind } from "../../lib/overlay-depth";
+import { useStackedOnKind } from "../../lib/overlay-depth";
 import { alertDialog } from "./alert-dialog.variants";
 
 defineOptions({ name: "RaftAlertDialogOverlay", inheritAttrs: false });
 
 const props = withDefaults(defineProps<{ nested?: boolean }>(), { nested: false });
 const attrs = useAttrs();
-const nested = computed(() => props.nested || useParentOverlayKind() !== null);
+const stackedOn = useStackedOnKind();
+const nested = computed(() => props.nested || stackedOn.value !== null);
 const overlayClass = computed(() =>
   alertDialog({ nested: nested.value }).overlay({ className: attrs.class as string }),
 );

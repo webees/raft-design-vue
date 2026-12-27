@@ -20,6 +20,8 @@ export {
   DEFAULT_TOAST_TIMEOUT_MS,
   createToastManager,
   defaultToastManager,
+  useToast,
+  type ToastCommands,
   resolveToastActionTimeout,
   setDefaultToastActionTimeout,
   toast,

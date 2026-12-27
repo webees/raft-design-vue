@@ -10,12 +10,12 @@ const arrowClass = computed(() => tooltip().arrow({ class: attrs.class as string
 
 <template>
   <TooltipArrow
-    v-bind="{ ...attrs, class: undefined }"
     :width="12"
     :height="6"
     data-slot="tooltip-arrow"
+    v-bind="{ ...attrs, class: undefined }"
     :class="arrowClass"
   >
-    <path d="M0 6 6 0l6 6Z" />
+    <path d="M1 0H11L6 5.25Z" class="fill-layer-hud" />
   </TooltipArrow>
 </template>

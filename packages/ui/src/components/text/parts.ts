@@ -6,15 +6,16 @@ import {
   monoVariants,
   sansVariants,
   type HeadingLevel,
+  type TextHeadingVariant,
   type TextMonoSize,
   type TextSansSize,
   type TextVariant,
 } from "./text.variants";
 
-export interface TextProps<Size extends string> extends Record<string, unknown> {
+export type TextProps<Size extends string> = {
   variant?: TextVariant;
   size?: Size;
-}
+};
 
 const text = <Size extends string>(
   name: string,
@@ -27,6 +28,7 @@ const text = <Size extends string>(
     tag: "p",
     dataSlot,
     asChild: true,
+    helperText: (props) => (props.variant === "muted" ? `${name} variant="muted"` : undefined),
     props: {
       variant: { type: String as PropType<TextVariant> },
       size: { type: String as unknown as PropType<Size>, default: defaultSize },
@@ -43,7 +45,7 @@ export const TextMono = text<TextMonoSize>("TextMono", "text-mono", "code", mono
 
 export const TextHeading = createSlotComponent<
   undefined,
-  { level?: HeadingLevel; variant?: TextVariant }
+  { level?: HeadingLevel; variant?: TextHeadingVariant }
 >({
   name: "RaftTextHeading",
   tag: "h1",
@@ -52,7 +54,7 @@ export const TextHeading = createSlotComponent<
   asChild: true,
   props: {
     level: { type: Number as PropType<HeadingLevel>, default: 1 },
-    variant: { type: String as PropType<TextVariant> },
+    variant: { type: String as PropType<TextHeadingVariant> },
   },
   classes: (className, _, props) => headingVariants({ ...props, class: className }),
   rootProps: (props) => ({

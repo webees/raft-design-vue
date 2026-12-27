@@ -20,16 +20,20 @@ const rootClass = computed(() =>
 );
 
 const rootStyle = computed<StyleValue>(() =>
-  props.layout?.reserved ? { ...props.layout.reserved } : (attrs.style as StyleValue),
+  props.layout?.reserved
+    ? [props.layout.reserved, attrs.style as StyleValue]
+    : (attrs.style as StyleValue),
 );
 </script>
 
 <template>
   <div
     v-bind="{ ...attrs, class: undefined, style: undefined }"
-    :data-fit="layout?.fit"
-    :data-single="layout?.reserved ? 'true' : undefined"
-    :data-slot="(attrs['data-slot'] as string) ?? 'message-image-gallery-item'"
+    :data-fit="(attrs['data-fit'] as string | undefined) ?? layout?.fit"
+    :data-single="
+      (attrs['data-single'] as string | undefined) ?? (layout?.reserved ? 'true' : undefined)
+    "
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'message-image-gallery-item'"
     :class="rootClass"
     :style="rootStyle"
   >

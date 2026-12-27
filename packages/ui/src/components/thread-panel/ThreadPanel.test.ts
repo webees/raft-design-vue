@@ -66,4 +66,18 @@ describe("ThreadPanel", () => {
     expect(wrapper.element.tagName).toBe("H1");
     expect(wrapper.attributes("data-slot")).toBe("thread-panel-title");
   });
+
+  it("lets callers override primitive part slots and default data attributes", () => {
+    const title = mount(ThreadPanelTitle, {
+      attrs: { "data-slot": "custom-title" },
+      slots: { default: "Title" },
+    });
+    const actions = mount(ThreadPanelActions, {
+      attrs: { "data-icon-inset": "custom", "data-slot": "custom-actions" },
+    });
+
+    expect(title.attributes("data-slot")).toBe("custom-title");
+    expect(actions.attributes("data-slot")).toBe("custom-actions");
+    expect(actions.attributes("data-icon-inset")).toBe("custom");
+  });
 });

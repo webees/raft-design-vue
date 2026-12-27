@@ -16,7 +16,7 @@ const rootClass = computed(() => threadPanel().root({ className: attrs.class as 
     :as="as"
     :as-child="asChild"
     v-bind="{ ...attrs, class: undefined }"
-    data-slot="thread-panel-root"
+    :data-slot="(attrs['data-slot'] as string | undefined) ?? 'thread-panel-root'"
     :class="rootClass"
   >
     <slot />

@@ -6,12 +6,12 @@ export const searchMessage = tv({
   slots: {
     message: [
       "w-full text-left",
-      "block rounded-none border-0 py-3 text-foreground",
-      "md:pointer-fine:py-2",
+      "block rounded-none border-0 text-foreground",
+      "py-list-row-inset",
       listCell,
       listCellStates,
       "disabled:cursor-default",
-      "data-[selected=true]:before:bg-brand-soft",
+      "data-[selected=true]:before:bg-brand-soft data-[selected=true]:selection-on-brand",
       listCellFocus,
     ],
     messageHeader: [

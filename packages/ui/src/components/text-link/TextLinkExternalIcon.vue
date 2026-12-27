@@ -3,10 +3,15 @@ import { ArrowUpRight } from "lucide-vue-next";
 
 import TextLinkIcon from "./TextLinkIcon.vue";
 
-defineOptions({ name: "RaftTextLinkExternalIcon" });
+defineOptions({ name: "RaftTextLinkExternalIcon", inheritAttrs: false });
 defineProps<{ label?: string }>();
 </script>
 
 <template>
-  <TextLinkIcon :icon="ArrowUpRight" dataSlot="text-link-external-icon" :label="label" />
+  <TextLinkIcon
+    v-bind="$attrs"
+    :icon="ArrowUpRight"
+    dataSlot="text-link-external-icon"
+    :label="label"
+  />
 </template>

@@ -17,15 +17,18 @@ const index = computed(
 );
 
 const sortable = useSortableItem({
-  id: key.value,
-  data: { value: props.value },
+  id: key,
+  data: () => ({ value: props.value }),
   target: tabRef,
-  disabled: props.disabled,
+  disabled: () => !context || props.disabled,
 });
 
-if (context) {
-  context.copies.set(key.value, () => slots.default?.());
-}
+watchEffect((onCleanup) => {
+  if (!context) return;
+  const id = key.value;
+  context.copies.set(id, () => slots.default?.());
+  onCleanup(() => context.copies.delete(id));
+});
 
 const dragging = computed(() => sortable.dragging.value);
 const home = computed(() => !context?.activeId.value || context.activeId.value === key.value);
@@ -51,6 +54,12 @@ const style = computed(() => {
     transition: "transform 160ms cubic-bezier(0.25, 1, 0.5, 1)",
   };
 });
+
+const handleKeydown = (event: KeyboardEvent) => {
+  if (!context) return;
+  if (props.disabled && context.activeId.value !== key.value) return;
+  sortable.onKeydown(event);
+};
 </script>
 
 <template>
@@ -62,13 +71,13 @@ const style = computed(() => {
     :as="as"
     :as-child="asChild"
     :style="style"
-    :data-reorderable="context ? '' : undefined"
+    :data-reorderable="context ? 'true' : undefined"
     :data-dragging-active="dragging ? 'true' : undefined"
     :data-dragging-source="dragging ? 'true' : undefined"
     :data-drag-origin="dragging && home ? '' : undefined"
     :drop-place="dragging && !home"
     @pointerdown="sortable.onPointerDown"
-    @keydown.capture="sortable.onKeydown"
+    @keydown.capture="handleKeydown"
   >
     <slot />
   </TabsTab>

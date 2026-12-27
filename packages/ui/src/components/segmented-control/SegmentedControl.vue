@@ -62,8 +62,10 @@ watch(
     const element = track.value;
     const checked = element?.querySelector<HTMLElement>("[data-state=checked]");
     if (!element || !checked) return;
-    const start = checked.offsetLeft;
-    const end = start + checked.offsetWidth;
+    const trackRect = element.getBoundingClientRect();
+    const checkedRect = checked.getBoundingClientRect();
+    const start = checkedRect.left - trackRect.left + element.scrollLeft;
+    const end = start + checkedRect.width;
     if (start < element.scrollLeft) element.scrollLeft = start;
     else if (end > element.scrollLeft + element.clientWidth) {
       element.scrollLeft = end - element.clientWidth;
@@ -84,7 +86,6 @@ const rootClass = computed(() =>
 
 <template>
   <RadioGroupRoot
-    v-bind="{ ...attrs, class: undefined }"
     :ref="setTrack"
     :model-value="modelValue"
     :default-value="defaultValue"
@@ -97,6 +98,7 @@ const rootClass = computed(() =>
     :data-overflowing="overflowing ? '' : undefined"
     :class="rootClass"
     @update:model-value="emit('update:modelValue', $event as string)"
+    v-bind="{ ...attrs, class: undefined }"
   >
     <slot />
   </RadioGroupRoot>

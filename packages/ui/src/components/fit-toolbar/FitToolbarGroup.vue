@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import type { VNode } from "vue";
 import { cn } from "../../lib/cn";
+import { isElement, isHTMLElement, ownerWindow } from "../../lib/owner-window";
+import { VNodeList } from "../../lib/vnode-list";
 import ScrollArea from "../scroll-area/ScrollArea.vue";
 import { useFitItem } from "./use-fit-item";
 import { fitToolbar } from "./fit-toolbar.recipe";
+import { warnEndWithoutScroll } from "./fit-toolbar-measure";
 
 defineOptions({ name: "RaftFitToolbarGroup", inheritAttrs: false });
 
@@ -35,15 +38,16 @@ const props = withDefaults(
 const attrs = useAttrs();
 const slots = useSlots();
 const item = useFitItem({
-  wrap: props.wrapOrder,
-  collapse: props.collapsed === undefined ? undefined : (props.collapseOrder ?? 0),
-  more: props.moreOrder,
-  moreItem: props.moreItem,
+  wrap: () => props.wrapOrder,
+  collapse: () => (props.collapsed === undefined ? undefined : (props.collapseOrder ?? 0)),
+  more: () => props.moreOrder,
+  moreItem: () => props.moreItem,
 });
 
 const group = ref<HTMLElement | null>(null);
 const scroller = ref<InstanceType<typeof ScrollArea> | null>(null);
 const pinned = computed(() => props.overflow === "scroll" && slots.end !== undefined);
+if (slots.end !== undefined && !pinned.value) warnEndWithoutScroll();
 const rootStyles = computed(() =>
   fitToolbar({ scroll: props.overflow === "scroll", pinned: pinned.value }),
 );
@@ -53,7 +57,7 @@ const scrollContentClass = computed(() => rootStyles.value.scrollContent());
 
 function scrollerElement(): HTMLElement | null {
   const value = scroller.value as unknown;
-  if (value instanceof HTMLElement) return value;
+  if (isHTMLElement(value)) return value;
   return group.value?.querySelector<HTMLElement>("[data-slot=scroll-area]") ?? group.value;
 }
 
@@ -77,8 +81,9 @@ function bindScrollGroup(): () => void {
     edges();
   };
   const reveal = (item: Element | null) => {
-    if (!(item instanceof HTMLElement) || !element.contains(item)) return;
-    const fade = parseFloat(getComputedStyle(element).getPropertyValue("--fade-edge")) || 24;
+    if (!isHTMLElement(item) || !element.contains(item)) return;
+    const view = ownerWindow(element);
+    const fade = parseFloat(view.getComputedStyle(element).getPropertyValue("--fade-edge")) || 24;
     const left = item.getBoundingClientRect().left - element.getBoundingClientRect().left;
     const start = left + element.scrollLeft;
     const end = start + item.offsetWidth;
@@ -109,13 +114,14 @@ function bindScrollGroup(): () => void {
   const onFocus = (event: FocusEvent) => reveal(event.target as Element);
   revealActive();
   edges();
+  const view = ownerWindow(element);
   element.addEventListener("scroll", onScroll, { passive: true });
   element.addEventListener("wheel", onWheel, { passive: false });
   element.addEventListener("focusin", onFocus);
   const resize =
-    typeof ResizeObserver === "undefined"
+    typeof view.ResizeObserver === "undefined"
       ? null
-      : new ResizeObserver(() => {
+      : new view.ResizeObserver(() => {
           // Its first layouts (the toolbar measuring, the group wrapping)
           // keep the active item in view, until the person scrolls it.
           if (!scrolledByPerson) revealActive();
@@ -125,17 +131,17 @@ function bindScrollGroup(): () => void {
   // Only an item becoming active brings it back into view: a count or a
   // label changing inside the group leaves where the person scrolled it.
   const activated = (node: Node) =>
-    node instanceof Element
+    isElement(node)
       ? node.hasAttribute("data-active")
         ? node
         : node.querySelector("[data-active]")
       : null;
-  const changes = new MutationObserver((records) => {
+  const changes = new view.MutationObserver((records) => {
     const newly = records
       .flatMap((record) =>
         record.type === "attributes"
           ? [
-              record.target instanceof Element && record.target.hasAttribute("data-active")
+              isElement(record.target) && record.target.hasAttribute("data-active")
                 ? record.target
                 : null,
             ]
@@ -194,7 +200,7 @@ onBeforeUnmount(() => {
     ref="group"
     v-bind="{ ...attrs, ...item.props.value, class: undefined }"
     role="group"
-    data-slot="fit-toolbar-group"
+    :data-slot="(attrs['data-slot'] as string) ?? 'fit-toolbar-group'"
     :data-fit-row="props.overflow === 'scroll' ? undefined : ''"
     :data-fit-scroll="props.overflow === 'scroll' ? '' : undefined"
     :data-fit-first-line="props.firstLine ? '' : undefined"
@@ -229,7 +235,7 @@ onBeforeUnmount(() => {
         <slot />
       </span>
       <span data-slot="fit-toolbar-group-collapsed" :class="rootStyles.short()">
-        {{ props.collapsed }}
+        <VNodeList :nodes="[props.collapsed]" />
       </span>
     </template>
   </div>

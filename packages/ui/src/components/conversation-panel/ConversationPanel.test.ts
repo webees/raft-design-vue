@@ -59,4 +59,47 @@ describe("ConversationPanel", () => {
     expect(wrapper.element.tagName).toBe("MAIN");
     expect(wrapper.classes()).toContain("custom");
   });
+
+  it("renders the upstream default tags and keeps panel part slots stable", () => {
+    const root = mount(ConversationPanelRoot, {
+      attrs: {
+        "aria-label": "Launch week",
+        "data-slot": "custom-root",
+        class: "custom-root",
+      },
+    });
+    const body = mount(ConversationPanelBody, {
+      attrs: { id: "messages", "data-slot": "custom-body", class: "custom-body" },
+    });
+    const footer = mount(ConversationPanelFooter, {
+      attrs: { id: "composer", "data-slot": "custom-footer", class: "custom-footer" },
+    });
+
+    expect(root.element.tagName).toBe("SECTION");
+    expect(root.attributes("aria-label")).toBe("Launch week");
+    expect(root.attributes("data-slot")).toBe("conversation-panel-root");
+    expect(root.classes()).toEqual(
+      expect.arrayContaining(["custom-root", "bg-layer-canvas", "group/panel-frame"]),
+    );
+
+    expect(body.element.tagName).toBe("DIV");
+    expect(body.attributes("id")).toBe("messages");
+    expect(body.attributes("data-slot")).toBe("conversation-panel-body");
+    expect(body.classes()).toEqual(expect.arrayContaining(["custom-body", "relative", "min-h-0"]));
+
+    expect(footer.element.tagName).toBe("DIV");
+    expect(footer.attributes("id")).toBe("composer");
+    expect(footer.attributes("data-slot")).toBe("conversation-panel-footer");
+    expect(footer.classes()).toEqual(expect.arrayContaining(["custom-footer", "pt-0"]));
+  });
+
+  it("lets useRender-style parts override data-slot while retaining caller classes", () => {
+    const wrapper = mount(ConversationPanelTabs, {
+      attrs: { "data-slot": "custom-tabs", class: "custom-tabs" },
+      slots: { default: () => "Tabs" },
+    });
+
+    expect(wrapper.attributes("data-slot")).toBe("custom-tabs");
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(["custom-tabs", "shrink-0"]));
+  });
 });

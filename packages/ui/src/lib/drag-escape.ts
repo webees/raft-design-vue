@@ -15,9 +15,9 @@ type Cancel = (event: KeyboardEvent) => void;
 /** The drags in progress in each window, each with its own cancel. */
 const holds = new WeakMap<Window, Map<object, Cancel>>();
 
-function onKeydown(this: Window, event: KeyboardEvent) {
+function onKeydown(win: Window, event: KeyboardEvent) {
   if (event.key !== "Escape" && event.code !== "Escape") return;
-  const drags = holds.get(this);
+  const drags = holds.get(win);
   if (!drags || drags.size === 0) return;
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -29,7 +29,7 @@ function guard(win: Window) {
   if (!drags) {
     drags = new Map();
     holds.set(win, drags);
-    win.addEventListener("keydown", onKeydown, { capture: true });
+    win.addEventListener("keydown", (event) => onKeydown(win, event), { capture: true });
   }
   return drags;
 }

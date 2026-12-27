@@ -2,10 +2,10 @@ import { tv } from "../../lib/tv";
 
 export const pickerTriggerButton = tv({
   base: [
-    "relative inline-flex h-8 md:pointer-fine:h-control shrink-0 items-center justify-center",
+    "relative inline-flex h-control-small shrink-0 items-center justify-center",
     "after:absolute after:inset-x-0 after:-inset-y-1.5 md:pointer-fine:after:hidden",
     "whitespace-nowrap select-none",
-    "outline-[1px] outline-offset-2 outline-transparent transition-colors duration-100 focus-visible:outline-transparent",
+    "outline-[1px] outline-offset-2 outline-transparent focus-visible:outline-transparent",
     "disabled:pointer-events-none disabled:transform-none",
     "has-data-[icon=inline-start]:pl-2.5 has-data-[icon=inline-end]:pr-2.5",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 **:data-icon:size-[1em]",
@@ -15,6 +15,7 @@ export const pickerTriggerButton = tv({
     "hover:bg-fill-medium active:bg-fill-medium",
     "data-has-value:bg-info-soft data-has-value:text-foreground data-has-value:inset-ring-0",
     "data-has-value:hover:bg-info-soft data-has-value:hover:overlay-medium data-has-value:active:overlay-medium",
+    "aria-expanded:bg-fill-medium data-has-value:aria-expanded:bg-info-soft data-has-value:aria-expanded:overlay-medium",
     "data-invalid:inset-ring data-invalid:inset-ring-danger-strong",
     "focus-visible:shadow-focus",
     "disabled:bg-fill-muted disabled:text-foreground-disabled disabled:opacity-100 disabled:inset-ring-0",

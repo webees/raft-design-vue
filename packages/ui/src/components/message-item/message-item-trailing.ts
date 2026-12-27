@@ -1,3 +1,5 @@
+import { ownerWindow } from "../../lib/owner-window";
+
 const TRAILING_GAP_PX = 8;
 const BODY_SELECTOR = '[data-slot="message-item-body"]';
 const TEXT_BLOCKS = new Set(["P", "H1", "H2", "H3", "H4", "H5", "H6", "SPAN"]);
@@ -16,11 +18,12 @@ const BLOCKS = new Set([
 const slotOfBody = new WeakMap<Element, Element>();
 const pendingWidths = new Map<HTMLElement, number>();
 const pendingStamps = new Map<HTMLElement, Element>();
-let frame = 0;
-let sharedObserver: ResizeObserver | null = null;
+const activeTargets = new WeakSet<Element>();
+const observers = new Map<Window, { observer: ResizeObserver; targets: Set<Element> }>();
+let frame: { view: Window; id: number } | null = null;
 
 function flush() {
-  frame = 0;
+  frame = null;
   for (const [body, width] of pendingWidths) {
     body.style.setProperty("--message-trailing-width", `${Math.ceil(width) + TRAILING_GAP_PX}px`);
   }
@@ -33,30 +36,65 @@ function flush() {
   pendingStamps.clear();
 }
 
-function trailingObserver(): ResizeObserver | null {
-  if (typeof ResizeObserver === "undefined") {
+function scheduleFrame(target: Element) {
+  if (frame) return;
+  const view = ownerWindow(target);
+  frame = { view, id: view.requestAnimationFrame(flush) };
+}
+
+function cancelIdleFrame() {
+  if (!frame || pendingWidths.size > 0 || pendingStamps.size > 0) return;
+  frame.view.cancelAnimationFrame(frame.id);
+  frame = null;
+}
+
+function trailingObserver(target: Element): ResizeObserver | null {
+  const view = ownerWindow(target);
+  if (typeof view.ResizeObserver === "undefined") {
     return null;
   }
-  sharedObserver ??= new ResizeObserver((entries) => {
-    for (const entry of entries) {
-      const target = entry.target as HTMLElement;
-      const slot = slotOfBody.get(target);
-      if (slot) {
-        pendingStamps.set(target, slot);
-        continue;
+  let entry = observers.get(view);
+  if (!entry) {
+    const observer = new view.ResizeObserver((entries) => {
+      for (const record of entries) {
+        const target = record.target as HTMLElement;
+        if (!activeTargets.has(target)) continue;
+        const slot = slotOfBody.get(target);
+        if (slot) {
+          pendingStamps.set(target, slot);
+          scheduleFrame(target);
+          continue;
+        }
+        const body = target.closest<HTMLElement>(BODY_SELECTOR);
+        if (!body) continue;
+        const box = record.borderBoxSize?.[0];
+        pendingWidths.set(body, box ? box.inlineSize : record.contentRect.width);
+        scheduleFrame(body);
       }
-      const body = target.closest<HTMLElement>(BODY_SELECTOR);
-      if (!body) {
-        continue;
-      }
-      const box = entry.borderBoxSize?.[0];
-      pendingWidths.set(body, box ? box.inlineSize : entry.contentRect.width);
-    }
-    if (!frame) {
-      frame = requestAnimationFrame(flush);
-    }
-  });
-  return sharedObserver;
+    });
+    entry = { observer, targets: new Set() };
+    observers.set(view, entry);
+  }
+  return entry.observer;
+}
+
+function observeTarget(target: Element, observer: ResizeObserver) {
+  activeTargets.add(target);
+  const entry = observers.get(ownerWindow(target));
+  entry?.targets.add(target);
+  observer.observe(target);
+}
+
+function unobserveTarget(target: Element, observer: ResizeObserver) {
+  activeTargets.delete(target);
+  const view = ownerWindow(target);
+  const entry = observers.get(view);
+  observer.unobserve(target);
+  entry?.targets.delete(target);
+  if (entry?.targets.size === 0) {
+    observer.disconnect();
+    observers.delete(view);
+  }
 }
 
 function lastBlock(body: Element, slot: Element): Element | null {
@@ -119,24 +157,26 @@ export function observeTrailing(slot: HTMLElement) {
   if (body) {
     stampLastLine(body, slot);
   }
-  const observer = trailingObserver();
+  const observer = trailingObserver(slot);
   if (!observer) {
     return () => undefined;
   }
-  observer.observe(slot);
+  observeTarget(slot, observer);
   if (body) {
     slotOfBody.set(body, slot);
-    observer.observe(body);
+    observeTarget(body, observer);
   }
   return () => {
-    observer.unobserve(slot);
+    unobserveTarget(slot, observer);
     if (!body) {
+      cancelIdleFrame();
       return;
     }
-    observer.unobserve(body);
+    unobserveTarget(body, observer);
     slotOfBody.delete(body);
     pendingWidths.delete(body);
     pendingStamps.delete(body);
+    cancelIdleFrame();
     body.querySelector("[data-trailing-line]")?.removeAttribute("data-trailing-line");
     delete body.dataset.trailing;
     body.style.removeProperty("--message-trailing-width");

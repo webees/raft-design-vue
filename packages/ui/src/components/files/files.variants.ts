@@ -7,7 +7,6 @@ export const files = tv({
     list: ["flex flex-col gap-2 px-(--surface-inset) py-3", "max-md:px-4"],
     row: [
       "group/file-row flex w-full min-w-0 gap-3 px-3",
-      "transition-colors",
       "items-center rounded-container border border-line-hairline bg-layer-card py-2.5 pr-1.5 pl-2.5 shadow-none",
       "[@media(hover:hover)]:has-[[data-slot=file-row-open]:hover]:overlay-subtle has-[[data-slot=file-row-open]:active]:overlay-medium",
       "has-data-popup-open:overlay-subtle",

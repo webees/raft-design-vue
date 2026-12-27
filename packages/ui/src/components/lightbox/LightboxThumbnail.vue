@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Primitive } from "reka-ui";
 
-import { cn } from "../../lib/cn";
 import { lightbox } from "./lightbox.recipe";
 
 defineOptions({ name: "RaftLightboxThumbnail", inheritAttrs: false });

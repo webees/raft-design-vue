@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-12-27T02:48:32.091Z",
+  "kind": "raft-performance-benchmark",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+    "language": "en-US",
+    "hardwareConcurrency": 18,
+    "deviceMemory": 32,
+    "viewport": {
+      "width": 414,
+      "height": 896
+    },
+    "devicePixelRatio": 1
+  },
+  "metrics": [
+    {
+      "rows": 1000,
+      "mountP50Ms": 10.8,
+      "mountP95Ms": 16.7,
+      "scrollP50Ms": 1,
+      "scrollP95Ms": 1.2,
+      "rendersPerScroll": 38.03,
+      "peakDomRows": 54,
+      "droppedFrameRatio": 0,
+      "heapDeltaBytes": 1077620
+    },
+    {
+      "rows": 10000,
+      "mountP50Ms": 15.7,
+      "mountP95Ms": 17.3,
+      "scrollP50Ms": 0.7,
+      "scrollP95Ms": 0.8,
+      "rendersPerScroll": 17.93,
+      "peakDomRows": 18,
+      "droppedFrameRatio": 0,
+      "heapDeltaBytes": 246192
+    },
+    {
+      "rows": 100000,
+      "mountP50Ms": 16.4,
+      "mountP95Ms": 19.8,
+      "scrollP50Ms": 0.7,
+      "scrollP95Ms": 0.9,
+      "rendersPerScroll": 17.93,
+      "peakDomRows": 18,
+      "droppedFrameRatio": 0,
+      "heapDeltaBytes": 18924
+    }
+  ],
+  "peakDomRows": 54,
+  "longTaskSupport": true,
+  "longTasks": {
+    "count": 0,
+    "maxMs": 0
+  },
+  "heap": {
+    "source": "CDP Runtime.getHeapUsage after HeapProfiler.collectGarbage",
+    "beforeBytes": 4293428,
+    "totalBeforeBytes": 5259264,
+    "afterBytes": 5660476,
+    "totalAfterBytes": 6832128,
+    "deltaBytes": 1367048
+  },
+  "budgets": {
+    "mountP95Ms": 500,
+    "scrollP95Ms": 100,
+    "domRows": 160
+  }
+}

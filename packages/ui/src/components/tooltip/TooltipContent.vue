@@ -5,11 +5,9 @@ import { TooltipContent, TooltipPortal } from "reka-ui";
 import TooltipArrow from "./TooltipArrow.vue";
 import { tooltip } from "./tooltip.variants";
 import { omitAttrs } from "../../lib/attrs";
-import {
-  BASE_COLLISION_PADDING,
-  useContentCollision,
-  type PopupPositionerProps,
-} from "../../lib/frame-insets";
+import { cn } from "../../lib/cn";
+import { BASE_COLLISION_PADDING, type PopupPositionerProps } from "../../lib/frame-insets";
+import { usePopupPositioner } from "../../lib/popup-positioner";
 
 defineOptions({ name: "RaftTooltipContent", inheritAttrs: false });
 
@@ -37,11 +35,15 @@ const props = withDefaults(
 
 const attrs = useAttrs();
 const slots = useSlots();
-const { bindings, ref: setPositioner } = useContentCollision(props, {
-  padding: () => undefined,
-  defaultPadding: () => props.collisionPadding ?? BASE_COLLISION_PADDING,
-  gap: 0,
-});
+const { bindings, setPositioner } = usePopupPositioner(
+  props,
+  {
+    padding: () => void 0,
+    defaultPadding: () => props.collisionPadding ?? BASE_COLLISION_PADDING,
+    gap: 0,
+  },
+  "close-on-gone",
+);
 
 const RenderedNodes = defineComponent({
   name: "RaftRenderedNodes",
@@ -90,17 +92,22 @@ const partition = computed(() => {
 const hasLeadingIcon = computed(() => partition.value.icons.length > 0);
 
 const contentClass = computed(() =>
-  tooltip().content({ class: attrs.class as string | undefined }),
+  cn(tooltip().content({ class: attrs.class as string | undefined }), tooltip().positioner()),
 );
 const bodyClass = computed(() =>
   tooltip().body({
     hasLeadingIcon: hasLeadingIcon.value,
-    class: attrs.bodyClass as string | undefined,
+    class: (attrs.bodyClass ?? attrs["body-class"]) as string | undefined,
   }),
 );
 const bodyIconClass = tooltip().bodyIcon();
 const bodyTextClass = tooltip().bodyText();
-const contentAttrs = computed(() => omitAttrs(attrs, "class", "bodyClass"));
+const contentAttrs = computed(() =>
+  omitAttrs(attrs, "class", "bodyClass", "body-class", "data-slot"),
+);
+const contentSlot = computed(() =>
+  typeof attrs["data-slot"] === "string" ? attrs["data-slot"] : "tooltip-content",
+);
 </script>
 
 <template>
@@ -108,8 +115,9 @@ const contentAttrs = computed(() => omitAttrs(attrs, "class", "bodyClass"));
     <TooltipContent
       :ref="setPositioner"
       v-bind="{ ...contentAttrs, ...bindings }"
+      :reference="anchor ?? undefined"
       :force-mount="forceMount"
-      data-slot="tooltip-content"
+      :data-slot="contentSlot"
       :class="contentClass"
       style="
         --available-width: var(--reka-popper-available-width);
