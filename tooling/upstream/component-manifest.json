@@ -1,7 +1,7 @@
 {
   "repository": "botiverse/raft-design",
-  "commit": "c7045d63f72c5c7cac06685415323948e5a32f15",
-  "generatedAt": "2026-11-19T03:58:23.970Z",
+  "commit": "828a97be86d57979b11c7499ac4893d2f4192d21",
+  "generatedAt": "2026-12-28T09:53:02.912Z",
   "components": {
     "activity-inbox": {
       "status": "ported",
@@ -512,6 +512,70 @@
       "status": "ported",
       "upstreamPath": "packages/ui/src/components/workspace-button",
       "localPath": "packages/ui/src/components/workspace-button"
+    },
+    "corner-tag": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/corner-tag"
+    },
+    "filter-menu": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/filter-menu"
+    },
+    "origin-band": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/origin-band"
+    },
+    "page-loading-line": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/page-loading-line"
+    },
+    "pane": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/pane"
+    },
+    "pane-drop-overlay": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/pane-drop-overlay"
+    },
+    "pane-grid": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/pane-grid"
+    },
+    "panel-stack": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/panel-stack"
+    },
+    "quote": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/quote"
+    },
+    "scrubber": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/scrubber"
+    },
+    "site-domain": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/site-domain"
+    },
+    "tab": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/tab"
+    },
+    "tab-bar": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/tab-bar"
+    },
+    "tag-filter": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/tag-filter"
+    },
+    "timecode": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/timecode"
+    },
+    "video-controls": {
+      "status": "planned",
+      "upstreamPath": "packages/ui/src/components/video-controls"
     }
   }
 }
